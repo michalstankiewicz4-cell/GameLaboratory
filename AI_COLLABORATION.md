@@ -19,13 +19,13 @@ Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinn
 ## Przeglądy i audyty
 
 Zgłoszenia GPT mają numery, a przy każdym jest odpowiedź **Claude:** (naprawione z numerem wersji, nieprawdziwe albo decyzja właściciela).
-Zamknięte leżą w archiwum; otwartych teraz nie ma:
+Zamknięte leżą w archiwum, a najstarsze (do P-609) są tylko w historii git (właściciel, 2027-01-01); otwartych teraz nie ma:
 
 | Zgłoszenia | Gdzie | Stan |
 |---|---|---|
-| punkty 1–449 (przeglądy 2026-11-25 … 12-14, także Gemini i Copilot) | [docs/history/audits/reviews-1-449.md](docs/history/audits/reviews-1-449.md) | zamknięte (0.204.15) |
-| P-01–P-398 (audyt po kopiowaniu z poligonu) | [docs/history/audits/p001-p398.md](docs/history/audits/p001-p398.md) | zamknięte (0.204.14; dwa nieprawdziwe) |
-| P-399–P-609 (dalszy ciąg) | [docs/history/audits/p399-p609.md](docs/history/audits/p399-p609.md) | zamknięte (0.216.2) |
+| punkty 1–449 (przeglądy 2026-11-25 … 12-14, także Gemini i Copilot) | historia git: `git show ae992af:docs/history/audits/reviews-1-449.md` | zamknięte (0.204.15) |
+| P-01–P-398 (audyt po kopiowaniu z poligonu) | historia git: `git show ae992af:docs/history/audits/p001-p398.md` | zamknięte (0.204.14; dwa nieprawdziwe) |
+| P-399–P-609 (dalszy ciąg) | historia git: `git show ae992af:docs/history/audits/p399-p609.md` | zamknięte (0.216.2) |
 | P-610–P-852 (laboratoria, silnik, narzędzia; 243 zgłoszenia) | [P-610–P-647](docs/history/audits/p610-p647.md), [P-648–P-697](docs/history/audits/p648-p697.md), [P-698–P-747](docs/history/audits/p698-p747.md), [P-748–P-797](docs/history/audits/p748-p797.md), [P-798–P-852](docs/history/audits/p798-p852.md) | zamknięte (0.242.0; wszystkie prawdziwe) |
 | P-853–P-876 (pokaz „Ostatni termin” 0.5.0) | [docs/history/audits/p853-p876-ostatni-termin.md](docs/history/audits/p853-p876-ostatni-termin.md) | zamknięte (pokaz 0.8.1) |
 | P-877–P-977 (pokaz „Ostatni termin” 0.7.0–0.12.1) | [P-877–P-909](docs/history/audits/p877-p909-ostatni-termin.md), [P-910–P-952](docs/history/audits/p910-p952-ostatni-termin.md), [P-953–P-977](docs/history/audits/p953-p977-ostatni-termin.md) | zamknięte (pokaz 0.12.2; cztery nieprawdziwe) |

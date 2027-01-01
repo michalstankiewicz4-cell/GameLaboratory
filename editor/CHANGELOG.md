@@ -3,6 +3,10 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.90.3 — 2027-01-01
+
+- API sceny podzielone na części (`js/scene/api/`). Działanie bez zmian.
+
 ## 0.90.2 — 2027-01-01
 
 - Three.js r188; bez nieużywanego kodu. Wygląd i działanie bez zmian.

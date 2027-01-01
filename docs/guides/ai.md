@@ -32,7 +32,7 @@ Jednostki: metry, stopnie, sekundy; Y w górę; kurs 0 — wzdłuż +Z. Teksty i
 
 ### Silnik to narzędzie, nie granica 🤖
 
-(Właściciel, 2026-12-03, z propozycji GPT, `docs/history/audits/reviews-1-449.md`.) Silnik jest jednym z narzędzi AI, a nie listą
+(Właściciel, 2026-12-03, z propozycji GPT, przeglądy GPT, punkty 1–449.) Silnik jest jednym z narzędzi AI, a nie listą
 jedynych dozwolonych rozwiązań.
 
 - **Najpierw sprawdź, co już jest:** prefabrykaty, polecenia API, zasoby z nazwą, laboratoria (`help`, `prefabs`,

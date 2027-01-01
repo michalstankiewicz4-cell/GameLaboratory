@@ -91,7 +91,7 @@ Silnik (wspólny, poza folderem edytora — będą z niego korzystać też labor
 | `js/scene/prefabs.js` | prefabrykaty: każdy model z kitów, który da się postawić w scenie (id, nazwa, rodzina, gdzie stoi, laboratorium, budowa → `{ root, kit, dispose }`) |
 | `js/scene/space.js` | kosmos: ładowanie kitów ze Space przy pierwszej potrzebie, gotowe tła nieba |
 | `js/scene/assets.js` | zasoby z nazwą: ustawienia zapisane w laboratoriach pod nazwą (na razie morze z laboratorium wody) |
-| `js/scene/api.js` | API sceny: polecenia JSON na danych sceny (bez Three.js) |
+| `js/scene/api.js` | API sceny: polecenia JSON na danych sceny (bez Three.js); części w `js/scene/api/`: `codes.js` (lista poleceń i kody błędów), `args.js`, `patch.js`, `commands.js`, `journal.js` |
 | `js/scene/doctor.js` | lekarz sceny: problemy w układzie sceny i proponowane poprawki (bez Three.js) |
 | `js/scene/behaviors.js` | zachowania w scenie: okręt na wodzie (`js/behaviors/water/ship.js`), lot (`js/behaviors/air/flight.js`); które pasują do modelu, domyślne |
 | `js/scene/stage.js` | scena bazowa: niebo SkyKit, morze WaterKit albo płaski grunt, słońce z cieniem (wspólna z laboratorium filtrów) |

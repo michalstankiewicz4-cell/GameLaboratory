@@ -470,7 +470,7 @@ Fizyka luźnej części (tryb Fizyka) — moment reakcji z fizyki napędu:
 
 ## Etap 6 — warsztat (czwarty tryb: Warsztat)
 
-- Pusty stół przed łożem (interfejs `js/labs/mechanics/workshop/workshop.js`; modele `js/models/mech/workshop/`, zachowania
+- Pusty stół przed łożem (interfejs `js/labs/mechanics/workshop/workshop.js` z częściami obok: `links.js`, `store.js`, `examples.js`, `pointer.js`, `panel.js`; modele `js/models/mech/workshop/`, zachowania
   `js/behaviors/land/mech/workshop/`): katalog części napędu obrotowego (`catalog.js`: silnik, wał, koło
   zębate, sprzęgło kłowe, koło łańcuchowe, koło pasowe, hamulec, łożysko UCP), wstawianie kliknięciem na stole, przeciąganie,
   obrót o 90°, łączenie portami („Połącz z…”, potem druga część).

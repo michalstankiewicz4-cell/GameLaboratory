@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Kontrola jakości GameLaboratory — jedno narzędzie w JavaScript na powtarzające się rodziny błędów (przegląd GPT
-// z 2026-12-02 i jego analiza, docs/history/audits/reviews-1-449.md). Dwie części:
+// z 2026-12-02 i jego analiza, przeglądy GPT, punkty 1–449). Dwie części:
 //   statyczna — składnia każdego pliku JS (moduł ES naprawdę jako moduł, tools/quality/syntax-worker.mjs), reguły
 //     z próbkami (tools/quality/static.mjs: gest bez anulowania, klawisze bez utraty fokusu, wynik saveAsset(),
 //     style= w stronach, log.js pierwszy, nieudane wczytanie zapamiętane na zawsze), zakres katalogu i próby

@@ -45,11 +45,18 @@ Okno informacji pokazuje: co widzą oczy, najbliższą barwę skóry, barwę ter
 
 Masa modelu jest w górnej części zakresu.
 
+## Oddech
+
+Cykl: wydech, zaraz po nim wdech, potem przerwa z pełnymi płucami [7]. Boki rozchylają się na całej długości żeber, bo u jaszczurek pracują
+wszystkie, także wolne [7]. O ile się rozchylą, wynika z rachunku: jeden oddech ma 0,908 ml na 100 g masy [7], a tę objętość dzielimy przez
+objętość klatki modelu (`breath.amp` w `herpkit.js`: 1,7% szerokości). Pomiarów oddechu kameleona nie znalazłem.
+
 ## Założenia (bez źródła)
 
 Długość fali w spoczynku (500 nm), szerokość pasma odbicia, krawędzie barwników (492 i 585 nm), zakres melaniny, stała czasowa dobrana do
 1–2 minut, zróżnicowanie tempa plam, stałe osłabienie wzoru. Pomiarów chodu nie było: długość i częstość kroku, kołysanie
 (1,1 Hz) i podparcie są przyjęte; źródła mówią tylko, że chód jest powolny i szarpany jak liść na wietrze [3].
+Oddech: 12 na minutę, a objętość, podział cyklu i praca żeber jak u innych jaszczurek.
 
 ## Źródła
 
@@ -59,3 +66,4 @@ Długość fali w spoczynku (500 nm), szerokość pasma odbicia, krawędzie barw
 4. *Flap-necked chameleons change colour to match their background*, Biology Letters 21(8), 2025 (PMC12326199)
 5. Andreone i in. — *Furcifer pardalis* na Nosy Be; madcham.de
 6. Opisy rodziny Chamaeleonidae
+7. Oddech jaszczurek: źródła 6–8 w [sand-lizard.md](sand-lizard.md)

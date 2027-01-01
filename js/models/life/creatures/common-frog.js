@@ -26,6 +26,6 @@ export const COMMON_FROG = {
       c = mix(c, dark, (1.0 - smoothstep(0.00015, 0.00045, abs(p.y - (0.0180 + 0.16 * max(0.0, 0.036 - p.z) * 0.2)))) * smoothstep(0.017, 0.020, p.z) * 0.75);
     } else { float l = p0.x * uScale; float bars = smoothstep(0.35, 0.62, sin(abs(l) * (part > 1.5 ? 560.0 : 760.0) + 1.6 * big)); c = mix(c, dark, bars * smoothstep(-0.2, 0.2, up) * 0.75); c = mix(c, belly * 0.9, (1.0 - smoothstep(-0.6, -0.25, up))); if (part > 2.5) c = vec3(0.27, 0.19, 0.10); }
     return c; }`,
-  pose: { mode: "hop", sit: 0.36, low: 0.0085, angle: 0.73, push: 0.075, rest: 0.9, landT: 0.16, jump: 0.45, tuck: 0.02, reachF: 0.01, bounce: 0.003, breath: 60, throatAmp: 0.0022, throatHz: 2.2, eyeYaw: 0.10, eyePitch: 0.08 },
+  pose: { mode: "hop", sit: 0.36, low: 0.0085, angle: 0.73, push: 0.075, rest: 0.9, landT: 0.16, jump: 0.45, tuck: 0.02, reachF: 0.01, bounce: 0.003, throatAmp: 0.0022, throatHz: 2.2, eyeYaw: 0.10, eyePitch: 0.08 },
 };
 HerpKit.register(COMMON_FROG);

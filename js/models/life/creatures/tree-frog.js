@@ -20,6 +20,6 @@ export const TREE_FROG = {
       float w = mix(0.0008, 0.0016, (1.0 - smoothstep(0.020, 0.034, p.z))); c = mix(c, vec3(0.62, 0.60, 0.42), (1.0 - smoothstep(0.0002, 0.0005, abs(d - w - 0.0004 - loop))) * 0.8); c = mix(c, dark, (1.0 - smoothstep(-0.0002, 0.0002, d - w - loop)) * smoothstep(-w - 0.0004, -w, d));
     } else { c = mix(belly * vec3(0.95, 0.85, 0.60), green, smoothstep(-0.10, 0.12, up)); if (part > 2.5) c = vec3(0.50, 0.46, 0.22); }
     return c; }`,
-  pose: { mode: "hop", sit: 0.36, low: 0.00476, angle: 0.75, push: 0.042, rest: 0.9, landT: 0.16, jump: 0.4, tuck: 0.0112, reachF: 0.0056, bounce: 0.00168, breath: 60, throatAmp: 0.00123, throatHz: 2.2, eyeYaw: 0.10, eyePitch: 0.08 },
+  pose: { mode: "hop", sit: 0.36, low: 0.00476, angle: 0.75, push: 0.042, rest: 0.9, landT: 0.16, jump: 0.4, tuck: 0.0112, reachF: 0.0056, bounce: 0.00168, throatAmp: 0.00123, throatHz: 2.2, eyeYaw: 0.10, eyePitch: 0.08 },
 };
 HerpKit.register(TREE_FROG);

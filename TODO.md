@@ -352,6 +352,9 @@ Sprawdzenie symulacją (protan, deutan, tritan; oba motywy): zielone „działa�
 ## Z remanentu (listopad 2026, do decyzji)
 - [ ] D6: wspólne pomocnicze `$()` / `el()` (np. nowy plik w `js/labkit/`).
 - [ ] F3: dane głowy człowieka jako plik `.bin` (wczytywany asynchronicznie).
+- [ ] Z dawnych przeglądów GPT (VEH-W03): czy preset „głębokość peryskopowa” ma dopasować głębokość do okrętu. Dziś wysokość głowicy peryskopu zależy
+  od danych okrętu.
+- [ ] Z dawnych przeglądów GPT (ART-04): sprawdzić na żywo kliknięcie mikroskopu w laboratorium sztuki przy przeskalowanym widoku.
 
 ## Pomysły na laboratoria przeniesione z TODO.md w Battle
 - [ ] Pixel Studio: edytor i import palet, warstwy, zaznaczanie i przesuwanie, czas klatki, podgląd kafelka 3×3, normalne koron drzew, więcej obiektów 3D.

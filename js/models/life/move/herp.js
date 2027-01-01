@@ -31,6 +31,8 @@ function leg(c, g, T, heel, yaw, pitch) {
 }
 const eyeAim = (S, r, O, t, dt, k) => { S.eye = S.eye || r.eyes.map((e, i) => ({ y: 0, p: 0, ty: 0, tp: 0, t: 0.3 + i * 0.4 })); r.eyes.forEach((e, i) => { const q = S.eye[i], R = e.userData.rest; q.t -= dt; if (q.t < 0) { const a = Math.abs(Math.sin(t * 91.7 + i * 5.3)), b = Math.abs(Math.sin(t * 57.1 + i * 2.9)); q.t = 0.5 + 1.7 * a; q.ty = (b * 2 - 1) * O.eyeYaw; q.tp = (Math.abs(Math.sin(t * 33.3 + i)) * 2 - 1) * O.eyePitch; } const w = 1 - Math.exp(-dt * k); q.y += (q.ty - q.y) * w; q.p += (q.tp - q.p) * w; e.rotation.set(-(R[0] + q.p), R[1] + q.y, 0); }); };
 
+// oddech jaszczurki: wydech, zaraz po nim wdech i przerwa z pełnymi płucami (0 — pełne, 1 — po wydechu)
+const exhaled = (p) => sm(0, 0.25, p) * (1 - sm(0.25, 0.6, p));
 const T3 = V(), H3 = V();
 // ---------- jaszczurka i kameleon: chód ----------
 function walk(c, t, dt, st, S, O, r, branch) {
@@ -38,7 +40,8 @@ function walk(c, t, dt, st, S, O, r, branch) {
   if (branch && want) v = want * (1 + 0.75 * Math.sin(TAU * S.rock)); S.rock = (S.rock + dt * (O.rockHz || 0)) % 1;   // kameleon: krok z kołysaniem przód–tył
   S.v += clamp(v - S.v, -O.acc * dt, O.acc * dt); if (S.v < 1e-5) S.v = 0; S.m += ((want ? 1 : 0) - S.m) * ease(branch ? 3 : 10); S.curv = st.curv || 0;
   const G = O.gait(Math.max(O.vMin, branch ? want || O.vMin : S.v)); G.duty = Math.min(G.duty, O.reach * c.dims.s / G.len); S.G = G; S.phase = (S.phase + dt * S.v / G.len) % 1;
-  const p = S.phase, m = S.m, run = clamp(S.v / O.vRef, 0, 1), A = O.bend * m * (0.55 + 0.45 * run), w = -Math.cos(TAU * p), rest = r.root.userData.rest, k = c.dims.s, br = Math.sin(TAU * (S.breath = (S.breath + dt * O.breath / 60) % 1));
+  const p = S.phase, m = S.m, run = clamp(S.v / O.vRef, 0, 1), A = O.bend * m * (0.55 + 0.45 * run), w = -Math.cos(TAU * p), rest = r.root.userData.rest, k = c.dims.s;
+  if (c.breath) { S.breath = (S.breath + dt * O.breath / 60) % 1; c.breath.uniform.value = -c.breath.amp * exhaled(S.breath) * (branch ? 1 : 1 - run); }   // jaszczurka w biegu prawie nie oddycha
   // miednica i barki skręcają się przeciwnie; suma skrętów tułowia oddaje różnicę
   const nS = r.spine.length - 1, trunk = O.trunk; r.root.position.copy(rest); r.root.position.y += k * (O.rise * m + 0.02 * O.rise * w - (O.low || 0) * (1 - m)); if (branch) r.root.position.x = k * 0.002 * Math.sin(TAU * p) * m; r.root.rotation.set(O.pitch || 0, A * w, (branch ? 0.05 : 0.03) * w * m);
   for (let i = 1; i <= nS; i++) { const b = r.spine[i], isT = i <= trunk; b.rotation.set(i === 1 ? -(O.pitch || 0) * 0.6 : 0, isT ? -2 * A * w / trunk + S.curv * 0.02 * m : 0, 0); }
@@ -82,7 +85,7 @@ function hop(c, t, dt, st, S, O, r) {
   const u = S.ph === "fly" ? clamp(S.tp / S.air, 0, 1) : 0, L = S.ph === "land" ? clamp(S.tp / O.landT, 0, 1) : 0, P = S.ph === "push" ? clamp(S.tp / S.T, 0, 1) : 0;
   // pochylenie ciała: przy odbiciu w górę, w locie za torem, przy lądowaniu przodem w dół
   const sit = O.sit || 0, want = S.ph === "push" ? -sit - 0.30 * P : S.ph === "fly" ? lerp(-0.42, 0.04, sm(0, 1, u)) : S.ph === "land" ? lerp(0.04, -sit, sm(0.2, 1, L)) : -sit; S.pit += (want - S.pit) * ease(S.ph === "sit" ? 12 : 40);
-  r.root.position.copy(rest); r.root.rotation.set(S.pit, 0, 0); r.root.position.y -= k * (O.low || 0) * (S.ph === "sit" ? 1 : S.ph === "land" ? L : S.ph === "push" ? 1 - P : 0); r.root.position.y += k * (S.ph === "land" ? O.bounce * Math.sin(Math.PI * L) : 0); S.breath = (S.breath + dt) % 100;
+  r.root.position.copy(rest); r.root.rotation.set(S.pit, 0, 0); r.root.position.y -= k * (O.low || 0) * (S.ph === "sit" ? 1 : S.ph === "land" ? L : S.ph === "push" ? 1 - P : 0); r.root.position.y += k * (S.ph === "land" ? O.bounce * Math.sin(Math.PI * L) : 0);
   r.spine.forEach((b, i) => { if (i) b.rotation.set(-S.pit * 0.12, 0, 0); }); if (r.throat) r.throat.position.copy(r.throat.userData.rest).y -= k * O.throatAmp * (0.5 + 0.5 * Math.sin(t * TAU * O.throatHz)) * (S.ph === "sit" ? 1 : 0.2);
   c.group.updateMatrixWorld(true);
   r.legs.forEach((g, i) => {

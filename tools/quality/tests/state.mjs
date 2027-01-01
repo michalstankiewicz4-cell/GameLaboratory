@@ -1,5 +1,5 @@
 // Próby naprawionych błędów: zapisy (gra, zniszczenia, zasoby), reguły gry, nagrywanie filmu, narzędzie poligonu. Numery —
-// zgłoszenia z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.3, commit 327d9ac).
+// zgłoszenia z audytu P-01–P-398. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.3, commit 327d9ac).
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';

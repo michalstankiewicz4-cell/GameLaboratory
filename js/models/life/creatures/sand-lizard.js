@@ -33,7 +33,7 @@ export const SAND_LIZARD = {
       float mouth = abs(p.y - (0.0118 + 0.03 * max(0.0, 0.045 - p.z))); c = mix(c, dark, (1.0 - smoothstep(0.0001, 0.00028, mouth)) * smoothstep(0.0355, 0.037, p.z) * 0.8);
     } else { c = mix(green * 0.85, brown * 1.1, smoothstep(0.35, 0.7, up)); c = mix(c, dark, smoothstep(0.62, 0.7, ns(p * 1100.0)) * 0.7); c = mix(c, belly, (1.0 - smoothstep(-0.6, -0.2, up))); }
     return c; }`,
-  pose: { mode: "sprawl", off: [0.5, 0, 0, 0.5], acc: 6, vMin: 0.06, vRef: 0.5, reach: 0.034, bend: 0.36, trunk: 4, rise: 0.0006, low: 0.0034, tailAmp: 0.75, tailLag: 0.55, tailDrop: 0.02, lift: 0.0042, out: 0.35, peel: 0.9, headUp: -0.18, breath: 40, throatAmp: 0.0006, throatHz: 1.6, eyeYaw: 0.12, eyePitch: 0.08,
+  pose: { mode: "sprawl", off: [0.5, 0, 0, 0.5], acc: 6, vMin: 0.06, vRef: 0.5, reach: 0.034, bend: 0.36, trunk: 4, rise: 0.0006, low: 0.0034, tailAmp: 0.75, tailLag: 0.55, tailDrop: 0.02, lift: 0.0042, out: 0.35, peel: 0.9, headUp: -0.18, breath: 30, tidal: 9.08e-6, throatAmp: 0.0006, throatHz: 1.6, eyeYaw: 0.12, eyePitch: 0.08,
     // pomiary jaszczurek: Sceloporus clarkii 3,4 → 5,8 Hz (krok 80 → 143 mm), lacertidy 11,7 Hz i podparcie 0,27 przy 1,7 m/s
     gait(v) { const f = v < 0.83 ? 3.4 + (v - 0.27) * 4.29 : 5.8 + (v - 0.83) * 6.63, fr = Math.max(1.4, f); return { f: fr, len: v / fr, duty: clampD(0.62 - 0.21 * v) }; } },
 };

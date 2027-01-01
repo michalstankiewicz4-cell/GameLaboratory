@@ -1,5 +1,5 @@
 // Próby naprawionych błędów: materiały (MatKit, UV w metrach), uproszczona geometria, cienie drobnych części, potok kamery
-// i efekty. Numery — zgłoszenia z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.9,
+// i efekty. Numery — zgłoszenia z audytu P-01–P-398. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.9,
 // commit 1f7b05e). Laboratoria materiałów, efektów i grafiki: pages.mjs.
 const caught = (fn) => { try { return { v: fn() }; } catch (e) { return { e }; } };
 // renderer, który tylko zapisuje: cel, przycięcie i widok w chwili każdego rysowania; fail — numer rysowania z błędem

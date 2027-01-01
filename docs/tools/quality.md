@@ -1,7 +1,7 @@
 # Kontrola jakości — `tools/quality.mjs`
 
 Jedno narzędzie w JavaScript na rodziny błędów, które już raz znaleźliśmy (przegląd GPT z 2026-12-02 i jego analiza
-w `docs/history/audits/reviews-1-449.md`): przerwane gesty i klawisze, wynik zapisu pominięty po cichu, błędy składni modułów, style
+w przeglądach GPT, punkty 1–449): przerwane gesty i klawisze, wynik zapisu pominięty po cichu, błędy składni modułów, style
 w stronach, kolejność dziennika, strony spoza katalogu i — w przeglądarce — wyjątki, błędy konsoli i brakujące pliki
 każdej strony, także z zepsutym zapisem w pamięci przeglądarki.
 
@@ -91,10 +91,10 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
 
 ## Próby naprawionych błędów (`tools/quality/tests/`)
 
-Każda odtwarza dawny błąd z `docs/history/audits/p001-p398.md` (numer P-…) i sprawdza, że go nie ma; błąd, który wrócił, to
+Każda odtwarza dawny błąd z audytu P-01–P-398 (numer P-…) i sprawdza, że go nie ma; błąd, który wrócił, to
 `tests/regression`. Losowość ma ziarno, więc wynik jest zawsze ten sam.
 
-- `p401.mjs`, `p529.mjs` (P-401–P-609 z `docs/history/audits/p399-p609.md`; sceny i narzędzia z tymi numerami — `scene.mjs`, `tools.mjs`), `p610.mjs` (P-610–P-852), `review-2027-01.mjs` (R-…: przegląd kodu i łatki shaderów Three.js), `numbered.mjs` (punkty #322–#449 z `docs/history/audits/reviews-1-449.md`, numery `N-…`; próby stron z tymi numerami — `pages.mjs`, narzędzi — `tools.mjs`), `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania), `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria), `render.mjs` (materiały, UV, uproszczenia, potok kamery, efekty, piksele), `terrain.mjs` (ląd, fale, okręt, cyklon, ulice, budowle, bloki), `audio.mjs` (mikser, muzyka i MIDI, efekty, głosy, mowa), `vehicles.mjs` (tor, jazda, lądownik, lot, chodzenie, okręt, orbita, bryły sztywne), `tools.mjs` (ścieżki, kontrola jakości, poligon, blog, doktor — na małej kopii repozytorium) i `gameui.mjs` (drzewka ulepszeń) — bez
+- `p401.mjs`, `p529.mjs` (P-401–P-609 z audytu P-399–P-609; sceny i narzędzia z tymi numerami — `scene.mjs`, `tools.mjs`), `p610.mjs` (P-610–P-852), `review-2027-01.mjs` (R-…: przegląd kodu i łatki shaderów Three.js), `numbered.mjs` (punkty #322–#449 z przeglądów GPT, punkty 1–449, numery `N-…`; próby stron z tymi numerami — `pages.mjs`, narzędzi — `tools.mjs`), `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania), `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria), `render.mjs` (materiały, UV, uproszczenia, potok kamery, efekty, piksele), `terrain.mjs` (ląd, fale, okręt, cyklon, ulice, budowle, bloki), `audio.mjs` (mikser, muzyka i MIDI, efekty, głosy, mowa), `vehicles.mjs` (tor, jazda, lądownik, lot, chodzenie, okręt, orbita, bryły sztywne), `tools.mjs` (ścieżki, kontrola jakości, poligon, blog, doktor — na małej kopii repozytorium) i `gameui.mjs` (drzewka ulepszeń) — bez
   przeglądarki, ok. 20 s. Uruchamia je część statyczna, w osobnym procesie (`run.mjs`), bo podstawiają atrapy `document`
   i `Worker` (`env.mjs`). `node tools/quality/tests/run.mjs [folder] [--only=P-61]` — `folder` to inna kopia repozytorium.
 - `pages.mjs` — to, co wymaga strony (biologia, film, player, gra, miasto): tryb `tests` części w przeglądarce.

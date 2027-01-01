@@ -1,5 +1,5 @@
 // Próby naprawionych błędów: tor i dźwięk szyn, jazda po lądzie, lądownik, lot samolotu i jego stery, chodzenie, okręt,
-// orbita oraz bryły sztywne (przedmioty, otoczka, kapsuły). Numery — zgłoszenia z docs/history/audits/p001-p398.md. Na kodzie sprzed
+// orbita oraz bryły sztywne (przedmioty, otoczka, kapsuły). Numery — zgłoszenia z audytu P-01–P-398. Na kodzie sprzed
 // naprawy wykazują błąd (sprawdzone na 0.204.11, commit 6bd5b04). Laboratoria: pages.mjs.
 import { fakeAudio, withNodes } from './world.mjs';
 const caught = (fn) => { try { return { v: fn() }; } catch (e) { return { e }; } };

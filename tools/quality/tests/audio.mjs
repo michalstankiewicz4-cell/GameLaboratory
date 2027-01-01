@@ -1,5 +1,5 @@
 // Próby naprawionych błędów: dźwięk — mikser, muzyka i MIDI, efekty i tła, głosy, mowa z reguł. Numery — zgłoszenia
-// z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.10, commit e686622). Laboratoria
+// z audytu P-01–P-398. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.10, commit e686622). Laboratoria
 // dźwięku: pages.mjs.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';

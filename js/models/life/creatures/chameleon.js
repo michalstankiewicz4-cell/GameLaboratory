@@ -51,7 +51,7 @@ export const CHAMELEON = {
     const K = createSkin(N, rate), paint = () => { for (const { at, I, W } of parts) { const a = at.array; for (let i = 0, n = at.count; i < n; i++) for (let k = 0; k < 2; k++) a[i * 2 + k] = K.A[I[i * 3] * 2 + k] * W[i * 3] + K.A[I[i * 3 + 1] * 2 + k] * W[i * 3 + 1] + K.A[I[i * 3 + 2] * 2 + k] * W[i * 3 + 2]; at.needsUpdate = true; } };
     paint(); c.colour = { K, goal(q) { if (K.goal.a === q.a && K.goal.m === q.m) return; K.goal.a = q.a; K.goal.m = q.m; K.still = false; }, step(dt) { if (K.still) return; stepSkin(K, dt); paint(); }, set(A) { K.A.set(A); K.still = false; paint(); } };
   },
-  pose: { mode: "branch", off: [0.75, 0.25, 0, 0.5], acc: 0.4, vMin: 0.02, vRef: 0.12, reach: 0.052, bend: 0.10, trunk: 4, rise: 0.0010, lift: 0.0110, out: 0.9, peel: 0.5, headUp: 0.02, breath: 12, throatAmp: 0, throatHz: 1, rockHz: 1.1, coil0: 0.012, coil1: 0.62, eyeYaw: 0.95, eyePitch: 0.75,
+  pose: { mode: "branch", off: [0.75, 0.25, 0, 0.5], acc: 0.4, vMin: 0.02, vRef: 0.12, reach: 0.052, bend: 0.10, trunk: 4, rise: 0.0010, lift: 0.0110, out: 0.9, peel: 0.5, headUp: 0.02, breath: 12, tidal: 9.08e-6, throatAmp: 0, throatHz: 1, rockHz: 1.1, coil0: 0.012, coil1: 0.62, eyeYaw: 0.95, eyePitch: 0.75,
     gait(v) { const len = 0.05 + 0.2 * v; return { f: v / len, len, duty: 0.76 }; } },
 };
 HerpKit.register(CHAMELEON);

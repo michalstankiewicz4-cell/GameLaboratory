@@ -63,13 +63,16 @@ const NOISE = `vec2 hs2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.10
 float hs3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float ns(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hs3(i), hs3(i + vec3(1,0,0)), f.x), mix(hs3(i + vec3(0,1,0)), hs3(i + vec3(1,1,0)), f.x), f.y), mix(mix(hs3(i + vec3(0,0,1)), hs3(i + vec3(1,0,1)), f.x), mix(hs3(i + vec3(0,1,1)), hs3(i + vec3(1,1,1)), f.x), f.y), f.z); }
 `;
+// oddech: żebra rozchylają się na boki, równo na całej długości klatki (uRibs — jej tył i przód), łagodnie na końcach
+const ribsAt = (z, a, b) => { const f = (b - a) * 0.3, e = (x) => { const t = clamp(x / f, 0, 1); return t * t * (3 - 2 * t); }; return e(z - a) * e(b - z); };
+const RIBS = `\nuniform float uBreath; uniform vec2 uRibs; float ribsAt(float z) { float f = (uRibs.y - uRibs.x) * 0.3; return smoothstep(0.0, f, z - uRibs.x) * smoothstep(0.0, f, uRibs.y - z); }`;
 function skinMaterial(D, uni) {
   const K = D.skin, m = new THREE.MeshPhysicalMaterial({ roughness: K.rough, clearcoat: K.coat || 0, clearcoatRoughness: K.coatRough ?? 0.25, envMapIntensity: K.env ?? 0.8, metalness: 0 });
   if (K.sheen) { m.sheen = K.sheen; m.sheenRoughness = 0.4; m.sheenColor = hex(K.sheenColor || "#ffffff"); }
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uni);
     const dyn = D.dynamic ? 1 : 0;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nattribute vec2 aS; attribute float aPart; ${dyn ? "attribute vec2 aC; varying vec2 vC;" : ""} varying vec2 vS; varying float vPart; varying vec3 vP; varying vec3 vRN;`).replace("#include <begin_vertex>", `#include <begin_vertex>\n  vS = aS; vPart = aPart; vP = position; vRN = normal; ${dyn ? "vC = aC;" : ""}`);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nattribute vec2 aS; attribute float aPart; ${dyn ? "attribute vec2 aC; varying vec2 vC;" : ""} varying vec2 vS; varying float vPart; varying vec3 vP; varying vec3 vRN;${uni.uBreath ? RIBS : ""}`).replace("#include <begin_vertex>", `#include <begin_vertex>\n  vS = aS; vPart = aPart; vP = position; vRN = normal; ${dyn ? "vC = aC;" : ""}${uni.uBreath ? "\n  if (aPart < 0.5) transformed.x *= 1.0 + uBreath * ribsAt(position.z);" : ""}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 varying vec2 vS; varying float vPart; varying vec3 vP; varying vec3 vRN; ${dyn ? "varying vec2 vC;" : ""} ${Object.keys(uni).map((k) => `uniform ${uni[k].type} ${k};`).join(" ")}
 ${NOISE}${SCALES[K.type]}
@@ -170,6 +173,7 @@ function build(D, P, opts) {
   if (D.extraSkin) D.extraSkin({ THREE, V, S, skin, ix, wAt, r, lerp });
 
   const uni = D.uniforms ? D.uniforms({ THREE, S, r }) : {}; uni.uSeed = { type: "float", value: (P.seed * 7.31) % 100 }; uni.uScale = { type: "float", value: 1 / s };
+  const ribs = D.pose.tidal ? [S(chain[0][2]), S(chain[chain.length - 2][2])] : null; if (ribs) { uni.uBreath = { type: "float", value: 0 }; uni.uRibs = { type: "vec2", value: new THREE.Vector2(...ribs) }; }
   const geo = skin.geometry(); if (D.dynamic) geo.setAttribute("aC", new THREE.BufferAttribute(new Float32Array(skin.count * 2), 2).setUsage(THREE.DynamicDrawUsage));
   const mat = mats.own("skin", true, (T) => { for (const u of Object.values(uni)) if (u.type === "sampler2D") T(u.value); return skinMaterial(D, uni); }), { meshes, skeleton } = U.skinned(group, skel, [{ geo, mat }]);
   // połączenie części gubi własne atrybuty — skóra ma jedną część, więc bierzemy ją bez łączenia
@@ -184,6 +188,8 @@ function build(D, P, opts) {
   const cre = { group, rig, dims: { s, pose: D.pose, L: S(z1 - z0) }, mats, skeleton: skel, meshes: [mesh], params: P, uni, mesh, data: D,
     tips: [["head", 0, S(last[1]) - hp.y, S(last[0]) - hp.z], ["tail" + NT, 0, 0, S(z0 - D.tail[NT - 1][1])], ...legs.map((g) => ["toe" + g.n, g.sg * S((g.G.foot.toes ? Math.max(...g.G.foot.toes.map((t) => t[1])) : 0.004)), 0, 0])],
     info: { mass, svl: S(z1 - D.vent), tail: S(D.vent - z0), length: S(z1 - z0), hind: D.hind ? S(D.hind.a + D.hind.b + D.hind.c) : 0 } };
+  // o ile rozchylają się boki: objętość jednego oddechu (pose.tidal, m³ na kg masy) podzielona przez objętość klatki
+  if (ribs) { let v = 0; for (let i = 1; i < rings.length; i++) { const [z, , rx, vt, vb] = rings[i]; v += Math.PI / 2 * S(rx) * (S(vt) + S(vb)) * ribsAt(S(z), ...ribs) * (S(z) - S(rings[i - 1][0])); } cre.breath = { uniform: uni.uBreath, amp: D.pose.tidal * mass / v }; }
   if (D.after) D.after(cre, { THREE, r });
   return cre;
 }

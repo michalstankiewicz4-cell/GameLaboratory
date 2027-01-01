@@ -1,4 +1,4 @@
-// Próby naprawionych zgłoszeń P-529–P-609 z docs/history/audits/p399-p609.md: jaskinie, skały, ląd i powierzchnia planet, bloki,
+// Próby naprawionych zgłoszeń P-529–P-609 z audytu P-399–P-609: jaskinie, skały, ląd i powierzchnia planet, bloki,
 // minerały, woda, fajerwerki i rakiety — moduły bez przeglądarki. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.212.0).
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e, caught = (fn) => { try { return { v: fn() }; } catch (e) { return { e }; } };
 

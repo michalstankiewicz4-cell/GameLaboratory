@@ -54,6 +54,9 @@ przerobione u nas. Opis narzędzia, rodzaje plików i zapis pochodzenia kopii (`
 - **Jedna pozycja na raz**, każda z wpisem w `CHANGELOG.md`, wersją i opisem `docs/labs/<lab>.md` (opisy z poligonu
   można wziąć i poprawić ścieżki).
 
+- **Pliki podzielone u nas na części** (na poligonie nadal w jednym pliku): PlantKit, SfxKit, SkinKit, a z kuźni i mechaniki — kęs (`land/forge/billet.js` →
+  `billet/`), `labs/forge/forge.js` i Warsztat (`labs/mechanics/workshop/`). Zmianę z poligonu w takim pliku przenieść ręcznie do właściwej części.
+
 ## Decyzje właściciela (2026-12-18)
 
 1. **Strandbeest i Pascaline to sceny edytora**, nie laboratoria, bo składają się z modeli. Modele do

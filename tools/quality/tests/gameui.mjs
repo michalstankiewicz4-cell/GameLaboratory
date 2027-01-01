@@ -1,5 +1,5 @@
 // Próby naprawionych błędów: drzewka ulepszeń (TreeKit) jako dane — import, zakupy, premie, statystyki, lekarz, tło.
-// Numery — zgłoszenia z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.13, commit
+// Numery — zgłoszenia z audytu P-01–P-398. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.13, commit
 // 52103b0). Okna, ekrany i HUD w przeglądarce: pages.mjs.
 const caught = (fn) => { try { return { v: fn() }; } catch (e) { return { e }; } };
 

@@ -1,4 +1,4 @@
-// Próby naprawionych zgłoszeń P-401–P-507 z docs/history/audits/p399-p609.md: film, studio, wnętrza, materiały, efekty, istoty,
+// Próby naprawionych zgłoszeń P-401–P-507 z audytu P-399–P-609: film, studio, wnętrza, materiały, efekty, istoty,
 // układy planet i kontrola jakości — moduły bez przeglądarki. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.212.0).
 import { copy } from './env.mjs';
 

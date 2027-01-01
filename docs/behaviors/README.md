@@ -227,6 +227,8 @@ ją od świata i przywraca model (edytor sceny po „Stop”).
 
 ## Przedmioty na lądzie (`land/items.js`)
 
+Części: `land/items/hulls.js` (bryły wypukłe, SAT), `contacts.js` (punkty styku), `solve.js` (impulsy i tarcie), `pairs.js` (pary i budzenie).
+
 Luźne przedmioty jako bryły sztywne — wspólne dla przeładowarki i maszyn złomowiska (w grze Złomowisko liczył to
 Rapier): bryła z zderzacza gry (`halfExtents`, `shapeOf` w `js/models/junkyard/properties.js`) — **walec** dla opon
 (pierścień: bezwładność pierścienia), beczek, puszek i garnków (graniastosłup o 16 ścianach bocznych dla dużych,

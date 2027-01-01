@@ -31,14 +31,15 @@ stole). Pasek: pauza, tempo czasu ×1 / ×5 / ×20 (nagrzewanie i stygnięcie), 
 
 - `js/behaviors/land/forge/steel.js` — stal: skład, przemiany, płynięcie na gorąco, ciepło, hartowanie, odpuszczanie,
   zgorzelina, barwy nalotowe (bez Three.js — testy w node).
-- `js/behaviors/land/forge/billet.js` — kęs: siatka materiału NX × NY × NZ (96 × 9 × 7), ciepło i struktura w kolumnach przez
+- `js/behaviors/land/forge/billet.js` (czynności w `billet/`: `heat.js`, `blow.js`, `bend.js`, `fold.js`, `section.js`, `grind.js`, `inspect.js`) — kęs: siatka materiału NX × NY × NZ (96 × 9 × 7), ciepło i struktura w kolumnach przez
   grubość, uderzenie młotem (na gładzi i na rogu), gięcie na rogu, cięcie i składanie, skręcanie, szlif (płaszczyzny
   w układzie przekroju: strony, boki, końce, skos ostrza), ocena wyrobu, trawienie, topnik.
 - `js/render/forge/optics.js` — barwa żaru (prawo Plancka × funkcje CIE 1931) i barwy cienkiej warstwy (wzory Airy'ego).
 - `js/render/forge/billet-mesh.js` — obraz kęsa: powierzchnia siatki wygładzona Catmull–Romem, żar, zgorzelina, szlif,
   wzór damastu, linie niezgrzanych styków, barwy nalotowe.
 - `js/models/workshop/forge-tools.js` — kowadło, młotki, kleszcze, piec, zbiorniki, stół (doktor: `workshop/`).
-- `js/labs/forge/forge.js` — scena, ręce, sterowanie, okna; `ForgeApi`.
+- `js/labs/forge/forge.js` — scena, symulacja, pętla, `ForgeApi`; części obok: `billet-place.js` (kęs w pracowni), `tools.js` (młot, ręce), `strike.js`
+  (celowanie i uderzenie), `particles.js`, `controls.js`, `panel.js` (okna). Wspólny stan części — obiekt `shop`.
 - `ui/pages/forge.css`.
 
 ## Stal z tablicy

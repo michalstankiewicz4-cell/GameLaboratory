@@ -1,5 +1,5 @@
 // Próby naprawionych błędów: świat gry — sklejanie siatek i instancje, grafika AUTO, efekty kosmosu, materiały, wejście —
-// oraz pogoda, dźwięk, muzyka i zachowania sceny. Numery — zgłoszenia z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy
+// oraz pogoda, dźwięk, muzyka i zachowania sceny. Numery — zgłoszenia z audytu P-01–P-398. Na kodzie sprzed naprawy
 // wykazują błąd (sprawdzone na 0.204.7, commit 10f977a). Pętla klatek świata: pages.mjs.
 import { copy } from './env.mjs';
 

@@ -1,6 +1,7 @@
 // Próby błędów znalezionych w przeglądzie całego kodu (2027-01-01): kod połknięty przez komentarz, łatki shaderów,
 // które nic nie zmieniały, bo fragment był już rozwinięty albo dopiero miał być wczytany. Każda na kodzie sprzed
-// naprawy (0.242.0) wykazuje błąd; R-05 pilnuje, że łatki pasują po każdej aktualizacji Three.js.
+// naprawy (0.242.0) wykazuje błąd; R-05 pilnuje, że łatki pasują po każdej aktualizacji Three.js. R-06 — oddech
+// gadów: był liczony, ale nie ruszał niczym (0.247.0).
 export default async function tests(env) {
   const { imp, THREE } = env;
   const has = (g, x, z, r = 3) => { let n = 0; g.updateMatrixWorld(true); const v = new THREE.Vector3(); g.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 7) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (Math.hypot(v.x - x, v.z - z) < r) n++; } }); return n; };
@@ -27,6 +28,14 @@ export default async function tests(env) {
     { id: 'R-05', name: 'łatki oświetlenia pasują do fragmentów Three.js: przeświecanie, miękkie cienie słońca i lamp', async run(t) {
       const { translucent } = await imp('js/render/translucency.js'), S = await imp('js/render/shadows.js'); const f = compile(translucent(new THREE.MeshPhysicalMaterial()));
       t.ok(f.includes('uTranslOn > 0.0'), 'przeświecanie dołożone do światła bezpośredniego'); t.ok(S.SOFT_SHADOWS_READY, 'miękki cień słońca'); t.ok(S.LAMP_SHADOWS_READY, 'miękki cień lamp');
+    } },
+    { id: 'R-06', name: 'jaszczurka i kameleon oddychają: boki rozchylają się o objętość jednego oddechu, w biegu oddech zanika', async run(t) {
+      await imp('js/models/life/creatures/sand-lizard.js'); await imp('js/models/life/creatures/chameleon.js'); await imp('js/models/life/move/herp.js'); const LK = globalThis.window.LifeKit;
+      for (const id of ['sand-lizard', 'chameleon']) {
+        const c = LK.build(id, { seed: 1 }), go = (act, speed) => { let lo = 0; for (let i = 0; i < 300; i++) { LK.MOVES.herp.animate(c, i / 30, 1 / 30, { act, speed, curv: 0 }); if (i > 120) lo = Math.min(lo, c.breath.uniform.value); } return -lo; };
+        const rest = go('idle', 0); t.ok(rest > 0.01 && rest < 0.04 && Math.abs(rest / c.breath.amp - 1) < 0.05, `${id}: boki rozchylają się o ${(rest * 100).toFixed(1)}%`);
+        if (id === 'sand-lizard') t.ok(go('run', 0.6) < rest * 0.05, 'zwinka w biegu nie oddycha');
+      }
     } },
   ];
 }

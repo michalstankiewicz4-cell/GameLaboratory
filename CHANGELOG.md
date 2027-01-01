@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.247.0 — 2027-01-01 (Oddech jaszczurek, podział kuźni, przedmiotów, Warsztatu i API)
+
+- **Zwinka i kameleon oddychają**: boki rozchylają się przy wdechu o tyle, ile wynika z objętości jednego oddechu (pomiary jaszczurek) i kształtu tułowia: 2,3% i 1,7% szerokości. Zwinka w biegu prawie nie oddycha. Wcześniej oddech był liczony, ale niczego nie poruszał. Źródła: `docs/labs/reptiles/`.
+- Duże pliki podzielone na części, wyniki identyczne jak przed podziałem: kęs kuźni (`js/behaviors/land/forge/billet/`), laboratorium kuźni (`js/labs/forge/`), świat przedmiotów (`js/behaviors/land/items/`), Warsztat (`js/labs/mechanics/workshop/`), API sceny (`js/scene/api/`).
+- Usunięte trzy najstarsze, zamknięte archiwa przeglądów GPT (do P-609, 1,7 MB); zostają w historii git, polecenia w `AI_COLLABORATION.md`. Dwie sprawy bez decyzji przeniesione do `TODO.md`.
+- Nowa próba regresji R-06 (oddech).
+
 ## Program 0.246.0 — 2027-01-01 („Ostatni termin”: wiadomości i telefony, zastępstwa, wypadki)
 
 - „Ostatni termin” 0.15.0 (`pokazy/szkola/`): nic nie dzieje się bez informacji (`lacznosc.js`), zastępstwa i odwołane zajęcia (`wydzial.js`), ciężko ranni i szpital, magazynek, mapy pięter oraz poprawki zachowań. Szczegóły: `pokazy/CHANGELOG.md`.

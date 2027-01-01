@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.246.0",
+  app: "0.247.0",
   labs: {
     "labs/vehicles-space.html": "1.11.11",
     "labs/bodies.html": "1.5.13",
@@ -26,7 +26,7 @@
     "labs/structures.html": "1.8.10",
     "labs/city.html": "1.5.7",
     "labs/streets.html": "1.0.18",
-    "labs/mechanics.html": "1.6.8",
+    "labs/mechanics.html": "1.6.9",
     "labs/watchmaker.html": "0.2.4",
     "labs/water.html": "1.5.15",
     "labs/land.html": "1.13.9",
@@ -62,7 +62,7 @@
     "tools/kitcheck.html": "1.0.13",
     "tools/graphics-options.html": "1.0.3",
     "labs/filters.html": "0.6.16",
-    "editor/index.html": "0.90.2",
+    "editor/index.html": "0.90.3",
     "play.html": "0.5.7",
     "editor/index.html?doctor": "0.33.3",
     "labs/vehicles-water.html": "1.6.21",
@@ -74,7 +74,7 @@
     "labs/gear.html": "1.2.10",
     "labs/birds.html": "0.1.2",
     "labs/rodents.html": "0.1.1",
-    "labs/reptiles.html": "0.1.2",
+    "labs/reptiles.html": "0.2.0",
     "labs/frogs.html": "0.1.2",
     "labs/animal-genetics.html": "0.1.1",
     "labs/oak.html": "0.1.2",
@@ -85,7 +85,7 @@
     "labs/sounding-rocket.html": "0.1.3",
     "labs/orbital-rocket.html": "0.1.3",
     "labs/fireworks.html": "0.1.4",
-    "labs/forge.html": "0.1.4",
+    "labs/forge.html": "0.1.5",
     "labs/terrarium.html": "0.1.3",
     "labs/engine.html": "0.1.3",
     "labs/randomness.html": "0.1.3",

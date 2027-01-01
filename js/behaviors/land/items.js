@@ -43,14 +43,18 @@
 //   przedmiot trzymany (it.held = true) porusza ktoś inny (chwytak): ma nieskończoną masę wobec reszty
 // OBB: { c: Vector3, ax: [3 × Vector3], e: [3 półwymiary], v?: Vector3 (prędkość — ruchome), skip?: przedmiot,
 //   z którym się nie zderza (np. głowica chwytaka z tym, co ściska), J, T — odrzut (ruchome) }
+// Części w items/: hulls.js — bryły wypukłe i oś rozdzielająca, contacts.js — punkty styku, solve.js — impulsy i tarcie,
+// pairs.js — pary do sprawdzenia i budzenie sąsiadów.
 import * as THREE from '../../../vendor/three/three.module.js';
 
 export const ENVIRONMENTS = ['land'];
 import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 import { convexFromPoints } from './convex.js';
-const STEP = 1 / 240, ITER = 8, PITER = 4, WARM = 1, VCAP = 1, SLOP = 0.002, BETA = 0.2, REST = 0.1;
+import { itemContacts } from './items/contacts.js';
+import { itemSolve } from './items/solve.js';
+import { itemPairs } from './items/pairs.js';
+import { BETA, ITER, PITER, REST, SLOP, STEP, V, VCAP, WARM, axisT, dT } from './items/hulls.js';
 const WV = [0, 0, 0];   // wiatr w punkcie (bez alokacji)
-const V = () => new THREE.Vector3();
 
 export const newObb = () => ({ c: V(), ax: [V(), V(), V()], e: [0, 0, 0], v: V(), J: V(), T: V() });
 // OBB z macierzy świata części i opisu w jej układzie (środek, półwymiary, obrót [rx, ry, rz])
@@ -65,8 +69,6 @@ export function obbFrom(matrix, center, half, rot, out = newObb()) {
   return out;
 }
 const tmpS = new THREE.Vector3();
-
-const axisT = V(), dT = V();
 /** Najmniejsze wnikanie B w A (SAT, 15 osi) dla dwóch OBB: głębokość albo null; nOut — normalna od A do B. */
 export function sat(A, B, nOut) {
   let best = Infinity;
@@ -107,38 +109,6 @@ function hullOfObb(o, H = newHull(8, 3, 3)) {
   H.r = Math.hypot(o.e[0], o.e[1], o.e[2]);
   return slabs(H);
 }
-const projMax = (H, L) => { let m = -Infinity; for (let i = 0; i < H.n; i++) { const d = H.verts[i].dot(L); if (d > m) m = d; } return m; };
-/** Najmniejsze wnikanie dwóch brył wypukłych (SAT): głębokość albo null; nOut — normalna od A do B. */
-// sep — pamięć osi rozdzielającej tej pary z poprzedniego kroku (spójność w czasie): rozdziela nadal — koniec od razu
-// (wynik ten sam: rozłączność wzdłuż jednej osi wystarcza); po pełnym teście zapisana nowa oś albo wyzerowana przy styku
-function separatedAlong(A, B, L) {
-  let aMin = Infinity, aMax = -Infinity, bMin = Infinity, bMax = -Infinity;
-  for (let i = 0; i < A.n; i++) { const d = A.verts[i].dot(L); if (d < aMin) aMin = d; if (d > aMax) aMax = d; }
-  for (let i = 0; i < B.n; i++) { const d = B.verts[i].dot(L); if (d < bMin) bMin = d; if (d > bMax) bMax = d; }
-  return aMax < bMin || bMax < aMin;
-}
-function satHull(A, B, nOut, sep = null) {
-  if (sep && sep.lengthSq() > 0.5 && separatedAlong(A, B, sep)) return null;
-  let best = Infinity;
-  const test = (L) => {
-    const len = L.length(); if (len < 1e-6) return true;
-    L.multiplyScalar(1 / len);
-    let aMin = Infinity, aMax = -Infinity, bMin = Infinity, bMax = -Infinity;   // rzuty skrajne (jedno przejście na bryłę)
-    for (let i = 0; i < A.n; i++) { const d = A.verts[i].dot(L); if (d < aMin) aMin = d; if (d > aMax) aMax = d; }
-    for (let i = 0; i < B.n; i++) { const d = B.verts[i].dot(L); if (d < bMin) bMin = d; if (d > bMax) bMax = d; }
-    const o1 = aMax - bMin, o2 = bMax - aMin;   // B po stronie +L / −L
-    if (o1 < 0 || o2 < 0) { if (sep) sep.copy(L); return false; }
-    const o = Math.min(o1, o2);
-    if (o < best) { best = o; nOut.copy(L).multiplyScalar(o1 <= o2 ? 1 : -1); }
-    return true;
-  };
-  for (const f of A.faces) if (!test(axisT.copy(f))) return null;
-  for (const f of B.faces) if (!test(axisT.copy(f))) return null;
-  for (const ea of A.edges) for (const eb of B.edges) if (!test(axisT.crossVectors(ea, eb))) return null;
-  if (sep) sep.set(0, 0, 0);
-  return best;
-}
-const insideHull = (H, p, tol) => { for (let k = 0; k < H.faces.length; k++) { const d = p.dot(H.faces[k]); if (d < H.lo[k] - tol || d > H.hi[k] + tol) return false; } return true; };
 
 // kształt przedmiotu w jego układzie: wierzchołki, normalne ścian i kierunki krawędzi (z półwymiarów)
 function localShape(it) {
@@ -160,6 +130,8 @@ function localShape(it) {
 }
 
 export function createItems({ ground = null, wind = null, step = STEP } = {}) {
+  // stan kroku wspólny z częściami items/: liczby brył i grup, numer kroku, oś przeglądania par (początkowe wartości: items/pairs.js)
+  const st = { groupsN: 0, freeN: 0, solidN: 0, tick: 0, coarseN: 0, gridTick: -1, sweepAx: 'x', fresh: false };
   if (!(Number.isFinite(step) && step >= 1 / 2000 && step <= 1 / 30)) throw new Error('createItems: step — seconds 1/2000…1/30');
   const gh = (x, z) => (ground && ground.height ? ground.height(x, z) : 0);
   const hasGround = !!(ground && ground.height), gN = new THREE.Vector3(), GE = 0.05;
@@ -256,218 +228,14 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     return out.copy(tmpI).applyQuaternion(it.q);
   }
   const muOf = (it) => (it ? (it.mu ?? (it.rubber ? 0.9 : 0.55)) : 0.55);   // tarcie bryły (grunt i maszyny: 0,55)
-  const dyn = (it) => it && !it.held && !it.fixed && !it.sleep2;   // śpiący: nieruchomy w kontakcie (stos stoi)
-
-  // key: z czym styka się bryła b (przedmiot a, prostopadłościan, GROUND), f: cecha punktu (który wierzchołek której bryły) —
-  // ten sam styk w kolejnym kroku ma te same key i f (pamięć impulsów między krokami)
-  function addContact(a, b, p, n, depth, vA, obb, key, f) {   // a: przedmiot albo null (nieruchome / ruchome obb), b: przedmiot; n od a do b
-    const mu = Math.sqrt(muOf(a) * muOf(b));
-    let c = pool[contacts.length];
-    if (!c) { c = { p: V(), n: V(), vAv: V(), t1: V(), t2: V(), jt: [0, 0], rbv: V(), rav: V(), db: false, da: false, key: null, f: 0 }; pool.push(c); }
-    c.a = a; c.b = b; c.p.copy(p); c.n.copy(n); c.depth = depth; c.vA = vA ? c.vAv.copy(vA) : null; c.obb = obb; c.mu = mu;
-    c.rest = Math.max(a ? a.rest ?? REST : REST, b.rest ?? REST); c.jn = 0; c.jt[0] = 0; c.jt[1] = 0; c.key = key; c.f = f;
-    contacts.push(c);
-  }
-  // punkty styku jednej pary: kandydaci (wierzchołek z cechą), potem najwyżej 4 — najgłębszy, najdalszy od niego, największy
-  // trójkąt, punkt najdalej poza trójkątem (największa powierzchnia podparcia); przy remisie (do 0,5 mm i 2 %) wygrywa punkt
-  // wybrany w poprzednim kroku, żeby wybór nie skakał między równymi wierzchołkami (stojący walec: 16 jednakowo głębokich)
-  const cand = []; let candN = 0;
-  function candAdd(p, d, f) { let k = cand[candN]; if (!k) cand[candN] = k = { p: V(), d: 0, f: 0 }; k.p.copy(p); k.d = d; k.f = f; candN++; }
-  function prevOf(b, key) { const m = b._mf; if (!m) return null; const e = m.get(key); return e && e.tick === b._last ? e : null; }
-  function recOf(e, f) { if (e) for (let i = 0; i < e.n; i++) if (e.recs[i].f === f) return e.recs[i]; return null; }
-  const sel = [0, 0, 0, 0], eA = V(), eB = V();
-  function areaN(p, q, r, n) { return eA.subVectors(q, p).cross(eB.subVectors(r, p)).dot(n); }
-  function flush(a, b, n, vA, obb, key) {
-    let m = 0;
-    if (candN <= 4) { for (let i = 0; i < candN; i++) sel[m++] = i; }
-    else {
-      const e = prevOf(b, key), was = (i) => (recOf(e, cand[i].f) ? 1 : 0);
-      let i0 = 0, best = -Infinity;
-      for (let i = 0; i < candN; i++) { const s = cand[i].d + was(i) * 5e-4; if (s > best) { best = s; i0 = i; } }
-      const p0 = cand[i0].p; let i1 = -1; best = 1e-10;
-      for (let i = 0; i < candN; i++) { const s = cand[i].p.distanceToSquared(p0) * (1 + 0.02 * was(i)); if (s > best) { best = s; i1 = i; } }
-      sel[m++] = i0;
-      if (i1 >= 0) {
-        sel[m++] = i1; const p1 = cand[i1].p; let i2 = -1, a2 = 0; best = 1e-10;
-        for (let i = 0; i < candN; i++) { const ar = areaN(p0, p1, cand[i].p, n), s = Math.abs(ar) * (1 + 0.02 * was(i)); if (s > best) { best = s; i2 = i; a2 = ar; } }
-        if (i2 >= 0) {
-          sel[m++] = i2; const p2 = cand[i2].p, sg = a2 > 0 ? 1 : -1; let i3 = -1; best = 1e-10;
-          // poza trójkątem: ujemne pole z którąkolwiek krawędzią (trójkąt zorientowany dodatnio)
-          for (let i = 0; i < candN; i++) {
-            if (i === i0 || i === i1 || i === i2) continue;
-            const q = cand[i].p, o = -Math.min(sg * areaN(p0, p1, q, n), sg * areaN(p1, p2, q, n), sg * areaN(p2, p0, q, n)), s = o * (1 + 0.02 * was(i));
-            if (s > best) { best = s; i3 = i; }
-          }
-          if (i3 >= 0) sel[m++] = i3;
-        }
-      }
-    }
-    for (let k = 0; k < m; k++) { const q = cand[sel[k]]; addContact(a, b, q.p, n, q.d, vA, obb, key, q.f); }
-    candN = 0;
-  }
-  const nT = V(), nnT = V(), tmpE = V(), GROUND = {};   // GROUND — klucz styków z gruntem
-  // HA: bryła A (przedmiotu albo prostopadłościanu), Bit: przedmiot (jego it.hull już policzone)
-  function collideHulls(HA, Bit, aIt, vA, obb) {
-    const HB = Bit.hull, r = HA.r + HB.r;
-    if (HA.c.distanceToSquared(HB.c) > r * r) return;   // szybki test kul
-    hullNow(Bit); if (aIt) hullNow(aIt);
-    let m = HB.sepMap; if (!m) m = HB.sepMap = new Map(); else if (m.size > 48) m.clear();   // osie rozdzielające par tej bryły
-    let sep = m.get(HA); if (!sep) m.set(HA, sep = new THREE.Vector3());
-    const d = satHull(HA, HB, nT, sep); if (d === null) return;
-    // punkty kontaktu: wierzchołki B w A i wierzchołki A w B (głębokość wzdłuż n)
-    // cechy: wierzchołek i bryły B — i, bryły A — 1000 + i, krawędź o krawędź — 2000
-    const key = aIt || obb;
-    const sA = projMax(HA, nT);
-    for (let i = 0; i < HB.n; i++) { const p = HB.verts[i]; if (insideHull(HA, p, 0.004)) candAdd(p, Math.max(0, Math.min(d, sA - p.dot(nT))), i); }
-    nnT.copy(nT).negate(); const sB = projMax(HB, nnT);
-    for (let i = 0; i < HA.n; i++) { const p = HA.verts[i]; if (insideHull(HB, p, 0.004)) candAdd(p, Math.max(0, Math.min(d, sB - p.dot(nnT))), 1000 + i); }
-    if (!candN) candAdd(tmpE.copy(HB.c).addScaledVector(nT, -(sB - nnT.dot(HB.c)) + d / 2), d, 2000);   // krawędź o krawędź
-    flush(aIt, Bit, nT, vA, obb, key);
-  }
-  function collideObb(o, Bit, vA) {
-    if (o.skip === Bit) return;
-    // daleko: kula przedmiotu i kula opisana na prostopadłościanie (e0 + e1 + e2 ≥ pół przekątnej) rozłączne — bez SAT
-    const r = Bit.hull.r + o.e[0] + o.e[1] + o.e[2]; if (Bit.p.distanceToSquared(o.c) > r * r) return;
-    collideHulls(hullOf(o), Bit, null, vA, o);
-  }
-
-  const up = new THREE.Vector3(0, 1, 0), va = V(), vb = V(), t1 = V(), t2 = V(), tmp = V(), tmp2 = V();
-  // kontakt w kroku: ramiona (punkt minus środek bryły) i to, czy bryły są ruchome, liczone raz przed impulsami (w trakcie
-  // impulsów się nie zmieniają — położenia ruszają się dopiero po nich)
-  function prepare(c) { c.rbv.subVectors(c.p, c.b.p); if (c.a) c.rav.subVectors(c.p, c.a.p); c.db = dyn(c.b); c.da = dyn(c.a); }
-  function relVel(c) {
-    vb.copy(c.b.v).add(tmp.crossVectors(c.b.w, c.rbv));
-    if (c.a) va.copy(c.a.v).add(tmp.crossVectors(c.a.w, c.rav)); else va.copy(c.vA || tmp.set(0, 0, 0));
-    return vb.sub(va);
-  }
-  const Jc = V(), kT = V(), fV = V(), qT = new THREE.Quaternion();
-  function applyImpulse(c, J0) {
-    const J = Jc.copy(J0);
-    if (c.obb && c.obb.J) { c.obb.J.sub(J); c.obb.T.sub(tmp.copy(c.p).sub(c.obb.c).cross(J)); }   // odrzut bryły ruchomej
-    if (c.db) { c.b.v.addScaledVector(J, 1 / c.b.mass); c.b.w.add(invIw(c.b, tmp.crossVectors(c.rbv, J), tmp2)); }
-    if (c.da) { c.a.v.addScaledVector(J, -1 / c.a.mass); c.a.w.sub(invIw(c.a, tmp.crossVectors(c.rav, J), tmp2)); }
-  }
-  function kEff(c, d) {   // masa efektywna w kierunku d
-    let k = 0;
-    if (c.db) k += 1 / c.b.mass + d.dot(tmp.crossVectors(invIw(c.b, tmp2.crossVectors(c.rbv, d), kT), c.rbv));
-    if (c.da) k += 1 / c.a.mass + d.dot(tmp.crossVectors(invIw(c.a, tmp2.crossVectors(c.rav, d), kT), c.rav));
-    return k;
-  }
-
-  // tarcie w płaszczyźnie styku (obie styczne razem): długość impulsu najwyżej μ·jn — tak samo w każdym kierunku
-  function friction(c) {
-    if (!(c.k1 > 0 && c.k2 > 0) || (c.jn === 0 && c.jt[0] === 0 && c.jt[1] === 0)) return;   // bez nacisku i bez dotychczasowego tarcia: impuls byłby zerem
-    const vr = relVel(c), max = c.mu * c.jn, a0 = c.jt[0], b0 = c.jt[1];
-    let a = a0 - vr.dot(c.t1) / c.k1, b = b0 - vr.dot(c.t2) / c.k2; const l = Math.hypot(a, b); if (l > max) { a *= max / l; b *= max / l; }
-    c.jt[0] = a; c.jt[1] = b;
-    applyImpulse(c, fV.copy(c.t1).multiplyScalar(a - a0).addScaledVector(c.t2, b - b0));
-  }
-  // pary przedmiotów do sprawdzenia: przedziały [x − r, x + r] po osi x (kolejność z poprzedniego kroku, sortowanie
-  // przez wstawianie — prawie posortowane), potem w kolejności listy (i < j), jak przy sprawdzaniu każdej pary
-  let sweepAx = 'x', groupsN = 0, freeN = 0, solidN = 0, fresh = false, tick = 0, coarseN = 0;
-  const act = [], actP = [];   // bryły liczone w tym kroku (bez czekających w rzadszym kroku); actP — z nich te, które mogą mieć pary
-  const NONE = [];
-  const groupSet = new Set(), gLimit = new Map(), gCount = new Map(), gFull = new Set();
-  function candidatePairs(act) {
-    // kolejność z poprzedniego kroku; zmiana składu (dodane, usunięte, bryły w rzadszym kroku) — od nowa, sortowaniem
-    // stabilnym (ten sam wynik co przez wstawianie, bez kosztu n² przy wielu bryłach)
-    if (order.length !== act.length || order.some((it) => it.removed || it._inAct !== tick)) { order.length = 0; order.push(...act); fresh = true; }
-    // oś zamiatania: ta, wzdłuż której przedmioty są najbardziej rozrzucone (stosy w rzędzie wzdłuż z nie dają par z całego rzędu)
-    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-    for (const it of act) { const p = it.p; if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z; }
-    const ax = z1 - z0 > (x1 - x0) * 1.25 ? 'z' : x1 - x0 > (z1 - z0) * 1.25 ? 'x' : sweepAx; sweepAx = ax;   // z zapasem — oś nie skacze
-    for (let i = 0; i < act.length; i++) { const it = act[i], c = it.p[ax]; it._i = i; it._lo = c - it.hull.r; it._hi = c + it.hull.r + 1e-6; }
-    if (fresh && order.length > 64) { order.sort((a, b) => a._lo - b._lo); fresh = false; }
-    else { fresh = false; for (let i = 1; i < order.length; i++) { const x = order[i]; let j = i - 1; while (j >= 0 && order[j]._lo > x._lo) { order[j + 1] = order[j]; j--; } order[j + 1] = x; } }
-    // bryły w grupie (gruz) nie zderzają się z bryłami tej samej grupy: osobna lista czynnych, przeglądana tylko przez
-    // bryły spoza grupy (albo z innej grupy) — kupa gruzu nie daje par każdy z każdym; _gx — grupa wykluczenia w tym kroku
-    // (null: bryła zderza się ze wszystkimi — bez grupy albo grupa poniżej limitu); bryły solid tej samej grupy zderzają się
-    // ze sobą — trzecia lista (duże odłamki: płyty i belki układają się na sobie, drobnica dalej przez nie przenika)
-    active.length = 0; activeG.length = 0; activeS.length = 0; pairs.length = 0;
-    const n = act.length;
-    const pair = (a, it) => { if ((a.sleep2 || a.held) && (it.sleep2 || it.held)) return; pairs.push(a._i < it._i ? a._i * n + it._i : it._i * n + a._i); };   // dwa śpiące — bez pary
-    for (const it of order) {
-      let w = 0; for (let k = 0; k < active.length; k++) if (active[k]._hi >= it._lo) active[w++] = active[k];
-      active.length = w;
-      for (const a of active) pair(a, it);
-      if (!it._gx || groupsN > 1) {   // lista grupy czyszczona tylko wtedy, gdy się ją przegląda (przedziały rosną po osi)
-        w = 0; for (let k = 0; k < activeG.length; k++) if (activeG[k]._hi >= it._lo) activeG[w++] = activeG[k];
-        activeG.length = w;
-        for (const a of activeG) if (a._gx !== it._gx) pair(a, it);
-      }
-      if (it._gx && it.solid) {
-        w = 0; for (let k = 0; k < activeS.length; k++) if (activeS[k]._hi >= it._lo) activeS[w++] = activeS[k];
-        activeS.length = w;
-        for (const a of activeS) if (a._gx === it._gx) pair(a, it);
-        activeS.push(it);
-      }
-      (it._gx ? activeG : active).push(it);
-    }
-    pairs.sort((x, y) => x - y);
-    return pairs;
-  }
-
-  // rzadszy krok (coarseStep bryły, np. gruz DestructKit 1/60 s w świecie 1/240 s): bryła w grupie, do której w oknie K
-  // kroków nic spoza jej grupy nie może dosięgnąć (inne bryły, prostopadłościany nieruchome i ruchome — z ich prędkością
-  // i zapasem), liczy się raz na okno krokiem K·h: grunt, wiatr, grawitacja — te same prawa, krok jak w świecie
-  // zniszczeń. Bliżej czegoś — wraca do kroku świata na całe okno. Wybór na początku okna, siatką 4 m.
-  const CELL = 4, cellGrid = new Map();
-  let gridTick = -1;
-  const cellKey = (i, j) => i * 73856093 ^ j * 19349663;
-  function gridAdd(x, z, r, o) {
-    for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) {
-      const k = cellKey(i, j); let a = cellGrid.get(k); if (!a) cellGrid.set(k, a = []); a.push(o);
-    }
-  }
-  function buildGrid(T) {
-    gridTick = tick; cellGrid.clear();
-    for (const o of list) if (!o.coarseStep || !o._gx || o.solid) { const r = o.hull.r + o.v.length() * T; gridAdd(o.p.x, o.p.z, r, { p: o.p, r, g: o._gx, s: o.solid }); }
-    for (const o of statics) gridAdd(o.c.x, o.c.z, o.e[0] + o.e[1] + o.e[2], { p: o.c, r: o.e[0] + o.e[1] + o.e[2], g: null, s: false });
-    for (const o of moving) { const r = o.e[0] + o.e[1] + o.e[2] + (o.v ? o.v.length() * T : 0); gridAdd(o.c.x, o.c.z, r, { p: o.c, r, g: null, s: false }); }
-  }
-  function isolated(it, T) {
-    if (it.held || it.fixed || !it._gx) return false;
-    const r = it.hull.r + it.v.length() * T + 0.5 * G * T * T + 0.05;
-    // bryły innej grupy w świecie: też ich rzadszy krok (lista w siatce tylko bez coarseStep); inne grupy z rzadszym — nie
-    if (groupsN > 1) return false;
-    for (let i = Math.floor((it.p.x - r) / CELL); i <= Math.floor((it.p.x + r) / CELL); i++) for (let j = Math.floor((it.p.z - r) / CELL); j <= Math.floor((it.p.z + r) / CELL); j++) {
-      const a = cellGrid.get(cellKey(i, j)); if (!a) continue;
-      for (const o of a) { if (o.p === it.p || (o.g && o.g === it._gx && !(o.s && it.solid))) continue; const d = r + o.r; if (o.p.distanceToSquared(it.p) < d * d) return false; }
-    }
-    return true;
-  }
-  // krok bryły (_hb): czas od jej ostatniego liczenia — krok świata albo całe okno; przerwane okno oddaje czas, który minął
-  const hOf = (it) => it._hb;
-  // zmiana w otoczeniu w środku okna: bryła nowa, puszczona albo chwycona (held zmieniają też inni — chwytak, trąba).
-  // Sąsiedzi w jej zasięgu wracają do kroku świata; bryły śpiące oparte o chwyconą budzą się (jak przy remove)
-  const changed = [];
-  function changes(h) {
-    for (const it of changed) {
-      if (it.held) { it.sleep2 = false; it.sleep = 0; wakeAround(it); }
-      if (coarseN && !(it._gx && !it.solid && groupsN === 1)) for (const o of list) {
-        if (o === it || !o._coarse || (it._gx && it._gx === o._gx && !(it.solid && o.solid))) continue;
-        const T = Math.max(o.coarseStep, h), d = o.hull.r + it.hull.r + (o.v.length() + it.v.length()) * T + 0.5 * G * T * T + 0.05;
-        if (o.p.distanceToSquared(it.p) < d * d) o._coarse = false;
-      }
-    }
-    changed.length = 0;
-  }
-  // śpiące bryły przy tej, która znika albo jest zabierana: mogły na niej leżeć — budzą się (dalej liczy fizyka: stoją, gdy
-  // mają inną podporę); bryły jednej grupy się nie podpierają (nie zderzają się ze sobą)
-  const free = [];   // bryły spoza grup i duże (solid) z ostatniego kroku — tylko one mogą leżeć na drobnym gruzie
-  function wakeAround(it) {
-    const r = radius(it) + 0.05, c = it.hull ? it.hull.c : it.p;   // hull.c — miejsce z ostatniego kroku (chwycona mogła już odjechać)
-    for (const o of it._gx && !it.solid && groupsN === 1 ? free : list) {
-      if (!o.sleep2 || o === it || o.removed || (it.group && it.group === o.group && !(it.solid && o.solid) && !gFull.has(it.group))) continue;
-      const d = r + radius(o); if (o.p.distanceToSquared(c) < d * d) { o.sleep2 = false; o.sleep = 0; }
-    }
-  }
-  const radius = (it) => (it.hull ? it.hull.r : Math.hypot(...it.half));
+  const { dyn, candAdd, prevOf, recOf, flush, GROUND, collideHulls, collideObb } = itemContacts({ contacts, pool, muOf, hullNow, hullOf });
+  const { up, va, vb, t1, t2, tmp, tmp2, prepare, relVel, Jc, qT, applyImpulse, kEff, friction } = itemSolve({ dyn, invIw });
+  const { act, actP, NONE, groupSet, gLimit, gCount, gFull, candidatePairs, buildGrid, isolated, hOf, changed, changes, free, wakeAround } = itemPairs({ st, order, active, activeG, activeS, pairs, list, statics, moving });
 
   function substep(h) {
-    stamp++; tick++;
+    stamp++; st.tick++;
     for (const f of hooks) f(h);   // maszyny i pojazdy najpierw: mogą zabrać bryłę albo dodać nową — skład kroku ustala się po nich
-    groupSet.clear(); freeN = 0; coarseN = 0; solidN = 0;
+    groupSet.clear(); st.freeN = 0; st.coarseN = 0; st.solidN = 0;
     if (gLimit.size) {   // grupy z limitem: liczba czynnych brył, z zapasem 25 % (tryb nie skacze co krok)
       gCount.clear(); for (const it of list) if (it.group && !it.sleep2 && gLimit.has(it.group)) gCount.set(it.group, (gCount.get(it.group) || 0) + 1);
       for (const [g, n] of gLimit) { const c = gCount.get(g) || 0; if (c < n) gFull.add(g); else if (c > n * 1.25) gFull.delete(g); }
@@ -477,22 +245,22 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       const gx = it.group && !gFull.has(it.group) ? it.group : null;
       if (gx !== it._gx) { it._gx = gx; it._coarse = false; }   // inne zasady zderzeń — okno od nowa
       if (it._heldAt !== it.held) { it._heldAt = it.held; changed.push(it); }
-      if (it._gx) { groupSet.add(it._gx); if (it.solid) solidN++; } else freeN++; if (!it._gx || it.solid) free.push(it); if (it.coarseStep) coarseN++;
+      if (it._gx) { groupSet.add(it._gx); if (it.solid) st.solidN++; } else st.freeN++; if (!it._gx || it.solid) free.push(it); if (it.coarseStep) st.coarseN++;
     }
-    groupsN = groupSet.size;
+    st.groupsN = groupSet.size;
     if (changed.length) changes(h);
     // bryły tego kroku: bez rzadszego kroku — wszystkie (wynik przedmiotów jak dotąd)
     act.length = 0;
-    if (!coarseN) { for (const it of list) { it._inAct = tick; it._hb = h; act.push(it); } }
+    if (!st.coarseN) { for (const it of list) { it._inAct = st.tick; it._hb = h; act.push(it); } }
     else for (const it of list) {
       if (it.coarseStep) {
         const K = Math.max(1, Math.round(it.coarseStep / h));   // krok świata może się zmienić (stepFixed)
-        if (K > 1 && tick % K === 0) { if (gridTick !== tick) buildGrid(K * h); it._coarse = isolated(it, K * h); }
+        if (K > 1 && st.tick % K === 0) { if (st.gridTick !== st.tick) buildGrid(K * h); it._coarse = isolated(it, K * h); }
         else if (K === 1 || it.held || it.fixed) it._coarse = false;
-        if (it._coarse && tick % K !== K - 1) { it._wait += h; continue; }   // czeka na koniec okna
+        if (it._coarse && st.tick % K !== K - 1) { it._wait += h; continue; }   // czeka na koniec okna
       }
       it._hb = h + it._wait; it._wait = 0;
-      it._inAct = tick; act.push(it);
+      it._inAct = st.tick; act.push(it);
     }
     for (const o of moving) if (o.J) { o.J.set(0, 0, 0); o.T.set(0, 0, 0); }
     // wiatr (trąba powietrzna, tornado — wind(x, y, z, out) m/s): opór powietrza 0,5·ρ·Cd·A·|v|·v na średnie pole ścian
@@ -536,9 +304,9 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (!slept) for (const o of moving) collideObb(o, it, o.v);
     }
     // pary: bez brył w rzadszym kroku (z definicji nic ich nie dosięga)
-    let PA = act; if (coarseN) { actP.length = 0; for (const it of act) if (!it._coarse) actP.push(it); PA = actP; }
+    let PA = act; if (st.coarseN) { actP.length = 0; for (const it of act) if (!it._coarse) actP.push(it); PA = actP; }
     const n = PA.length;
-    for (const key of (freeN || groupsN > 1 || solidN > 1 ? candidatePairs(PA) : NONE)) {   // wszystkie bryły w jednej grupie: par nie ma
+    for (const key of (st.freeN || st.groupsN > 1 || st.solidN > 1 ? candidatePairs(PA) : NONE)) {   // wszystkie bryły w jednej grupie: par nie ma
       const A = PA[Math.floor(key / n)], B = PA[key % n];
       if ((A.held || A.sleep2) && (B.held || B.sleep2)) continue;
       if (A.held && B.held) continue;
@@ -583,12 +351,12 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     if (WARM > 0) for (const c of contacts) {
       const b = c.b, m = b._mf || (b._mf = new Map());
       let e = m.get(c.key);
-      if (!e) { if (m.size > 24) for (const [k, x] of m) if (x.tick !== tick) m.delete(k); m.set(c.key, e = { tick: -1, n: 0, recs: [] }); }
-      if (e.tick !== tick) { e.tick = tick; e.n = 0; }
+      if (!e) { if (m.size > 24) for (const [k, x] of m) if (x.tick !== st.tick) m.delete(k); m.set(c.key, e = { tick: -1, n: 0, recs: [] }); }
+      if (e.tick !== st.tick) { e.tick = st.tick; e.n = 0; }
       const r = e.recs[e.n] || (e.recs[e.n] = { f: 0, jn: 0, jt: V(), n: V() }); e.n++;
       r.f = c.f; r.jn = c.jn; r.n.copy(c.n); r.jt.copy(c.t1).multiplyScalar(c.jt[0]).addScaledVector(c.t2, c.jt[1]);
     }
-    for (const it of act) it._last = tick;
+    for (const it of act) it._last = st.tick;
     // ruch i usypianie (bryła w spoczynku przez 0,5 s)
     const dampW = Math.exp(-0.15 * h), dampV = Math.exp(-0.05 * h);
     for (const it of act) {

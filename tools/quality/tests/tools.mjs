@@ -1,5 +1,5 @@
 // Próby naprawionych błędów w narzędziach: ścieżki (tools/paths.mjs), kontrola jakości, poligon, blog i doktor modeli.
-// Numery — zgłoszenia z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.12, commit 6bf23e9).
+// Numery — zgłoszenia z audytu P-01–P-398. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.12, commit 6bf23e9).
 // Narzędzia, które liczą swój katalog z położenia pliku, działają tu na małej kopii repozytorium w katalogu tymczasowym;
 // zamiast Playwright — atrapa.
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
