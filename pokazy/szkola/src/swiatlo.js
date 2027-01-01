@@ -3,7 +3,11 @@ import { THREE, PI, TAU, clamp, lerp, ss } from './rdzen.js';
 import { ROOMS, H, LX, NL } from './plan.js';
 import { U2, GLSL_N, GLSL_M, siatki, TANH } from './odbite.js';
 /* Cień słońca: zwykła mapa głębi i własny filtr. Półcień rozszerza się z odległością od przeszkody. */
-{ const C = THREE.ShaderChunk, a = C.shadowmap_pars_fragment, i = a.lastIndexOf('float getShadow('), j = a.indexOf('#endif', a.indexOf('return mix( 1.0, shadow, shadowIntensity );', i)); if (i < 0 || j < 0) console.warn('getShadow'); C.shadowmap_pars_fragment = a.slice(0, i) + /* glsl */`float getShadow( sampler2D m, vec2 sz, float si, float bias, float rad, vec4 c ) { c.xyz/=c.w; c.z+=bias; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.) return 1.; float s=0.;
+{ const C = THREE.ShaderChunk, a = C.shadowmap_pars_fragment, i = a.lastIndexOf('float getShadow('), j = a.indexOf('#endif', a.indexOf('return mix( 1.0, shadow, shadowIntensity );', i)); if (i < 0 || j < 0) console.warn('getShadow'); C.shadowmap_pars_fragment = a.slice(0, i) + /* glsl */`float getShadow( sampler2D m, vec2 sz, float si, float bias, float rad, vec4 c ) { c.xyz/=c.w; c.z+=bias; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.) {
+#ifdef MA_SW
+ if(roomOf(vWp)>0) return 0.; /* poza zasięgiem mapy cieni: wnętrze bez słońca, dwór ze słońcem */
+#endif
+ return 1.; } float s=0.;
 #ifdef MA_SW
  float fr=uRes.z*5.588;
 #else
@@ -74,6 +78,8 @@ export function setTime(sec, focus, clouds = .35) { const dz = day.deszcz; cloud
   const D = U.uSunD.value.set(-Math.sin(az) * Math.cos(alt), Math.sin(alt), Math.cos(az) * Math.cos(alt)); day.alt = alt; day.az = az; const w = ss(-.02, .32, alt), I = 5.4 * ss(-.01, .28, alt) * (1 - clouds * .35) * (1 - .94 * dz), k = ss(-.12, .3, alt);
   sun.color.setRGB(1, lerp(.72, .95, w), lerp(.42, .86, w)); sun.intensity = I; U.uSunC.value.set(sun.color.r, sun.color.g, sun.color.b).multiplyScalar(I); U.uSky.value.set(lerp(.62, .60, w), lerp(.62, .70, w), lerp(.72, .85, w)).multiplyScalar(k * (1.05 + clouds * .5)); if (dz) { const g = (U.uSky.value.x + U.uSky.value.y + U.uSky.value.z) / 3; U.uSky.value.lerp(new THREE.Vector3(g * .96, g, g * 1.05), .75 * dz).multiplyScalar(1 - .5 * dz); } { /* na dworze słońce ma przeważać nad niebem, jak w pogodny dzień */ sun.intensity *= 1.55; U.uSunC.value.multiplyScalar(1.55); U.uSky.value.multiply(new THREE.Vector3(.50, .62, .80)); } U.uGnd.value.set(.26, .25, .20).multiplyScalar((k * .9 + I * .05 * Math.max(sA, 0)) * .7);
   const t = sun.target.position, s = 52 / 3072; t.set(Math.round(focus.x / s / 8) * s * 8, Math.round(focus.y), Math.round(focus.z / s / 8) * s * 8); sun.position.copy(t).addScaledVector(D, 80); sun.target.updateMatrixWorld(); return k; }
+/** środek mapy cieni słońca (52 × 52 m): wewnątrz obejmuje cały budynek albo całą salę gimnastyczną, na dworze idzie za graczem */
+export const srodek = (e, r) => !r || r.out ? e : r.x1 <= 0 ? { x: -14, y: 3, z: 8 } : r.id === 'kor0' && e.x < 9 ? { x: -3, y: 3, z: 8 } : { x: 24, y: 5, z: 8 };
 /** średnie światło w pomieszczeniach: ile wpada oknami i z lamp, z odbiciami; lamps — czy świecą */
 export function rooms(lampsOn) { const S = U.uSky.value; for (const r of ROOMS) { if (r.out) continue; const w = r.x1 - r.x0, d = r.z1 - r.z0, A = 2 * (w * d + w * r.h + d * r.h), flux = r.rects.reduce((k, q) => k + q.area, 0) * 1.7, on = lampsOn(r), alb = .52, g = alb / (1 - alb) / A, L = on ? (r.kind === 'kor' ? .8 : r.kind === 'gim' ? 2.4 : 1.05) : 0, lf = L * w * d; let sunIn = 0; for (const q of r.rects) { const n = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[q.s], D = U.uSunD.value, c = n[0] * D.x + n[1] * D.z; if (c > 0 && q.pl !== 13.4) sunIn += c * q.area * .8; } const C = U.uSunC.value, e = [S.x, S.y, S.z].map((s, i) => g * (s * flux + lf * [1, .95, .86][i] + sunIn * [C.x, C.y, C.z][i] * [1, .93, .8][i] * .8) + .035);
   r.E = (e[0] + e[1] + e[2]) / 3 + L * .6 + S.y * r.rects.reduce((k, q) => k + q.area, 0) / (w * d) * .8; put(r.q, 6, [...e, r.kind === 'kor' ? 1 : 0]); data[((r.q + 1) * COLS + 1) * 4 + 2] = L; } roomT.needsUpdate = true; }

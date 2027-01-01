@@ -61,12 +61,13 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 
 - **Skąd światło.** Lampy i słońce liczy materiał (`swiatlo.js`), a światło odbite promienie: najpierw po głębi ekranu, dalej po siatce budynku (`woksele.js`: 12,5 cm wewnątrz, 37,5 cm na dziedzińcu), a w sali gimnastycznej i szatniach proste światło pokoju.
 - **Siatka a zniszczenia.** `Z.on.wolne` i `C.on.wolne` robią w siatce miejsce po dziurze w murze, zniszczonym albo przewróconym meblu. Nowy rodzaj zniszczenia też ma to wołać. Nowych brył siatka nie dostaje (gruz i leżący regał nie zasłaniają światła odbitego, cień rzucają zwykły).
+- **Cień słońca.** Mapa obejmuje 52 × 52 m. Środek (`srodek` w `swiatlo.js`) zależy od miejsca gracza: cały budynek, sala gimnastyczna albo okolica gracza na dworze. Wnętrze poza mapą jest bez słońca. Nowa bryła obok budynku potrzebuje wpisu w `srodek` i w smugach (`in_` w `obraz.js`).
 - **Cienie lamp.** 16 najbliższych lamp ma cień. Odświeża się jedna na dwie klatki, tylko tam, gdzie ktoś idzie, ruszają się drzwi albo się pali (`ruchLampy` w `gra.js`).
 - **Osoby** mają kształt liczony w shaderze. Rysują się poza wstępną głębią, w cieniach swoim `customDepthMaterial`, a przezroczystość .5 mówi TAA, że punkt się rusza. Tak samo trzeba zrobić z każdą nową rzeczą z `vert` albo `vHead`.
 - **Nowa rzecz w scenie** po chwili sama trafia do warstw cienia i głębi (`O.warstwy`, `CI.zbierz`, co 40 klatek).
 - **Lampy w dzień.** Sale z dużymi oknami mają je zgaszone, chyba że pada, jest przed 8:36 albo po 16:00 (`uczelnia.js`, `zawsze`).
 - **Kamera nasobna.** Pięć przełączników w `kam` (`obraz.js`), domyślnie włączone; gdy system prosi o mniej ruchu, ruch kamery i rozmycie są wyłączone. Ruch liczy `nasobna.js`, resztę końcowe przebiegi w `obraz.js`. Obiektyw wygina obraz, więc punkt z `.project(camera)` trzeba przepuścić przez `obiektyw(v)`, zanim stanie się miejscem na ekranie. Przy celowaniu kołysanie słabnie, a zdjęcia z telefonu robi się bez obiektywu.
-- **Jakość.** `jakosc` w `gra.js`: przy długich klatkach jeden promień zamiast dwóch, potem niższa rozdzielczość, potem bez odbić, smug i światła odbitego. Wraca w odwrotnej kolejności.
+- **Jakość.** `jakosc` w `gra.js`: przy długich klatkach jeden promień zamiast dwóch, potem niższa rozdzielczość, potem bez odbić i światła odbitego. Smug nie wyłącza. Wraca w odwrotnej kolejności.
 
 ## Głosy
 

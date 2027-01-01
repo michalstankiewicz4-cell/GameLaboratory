@@ -1,5 +1,11 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.17.1
+
+- Smugi światła w sali gimnastycznej (liczyły się tam z siłą 10%); automat jakości już ich nie wyłącza.
+- Ściana dalej niż 26 m od gracza nie świeci, gdy nie pada na nią słońce: mapa cieni obejmuje teraz cały budynek albo całą salę gimnastyczną.
+- Bez przecieków słońca przy belkach sufitu i przy podłodze sali gimnastycznej.
+
 ## 2027-01-01 — Ostatni termin 0.17.0
 
 - **Kamera nasobna jak w „Skraju lasu”**, w menu pod Esc jako pięć osobnych przełączników (właściciel): ruch kamery, rozmycie w ruchu, obiektyw, matryca, barwy. Siła słabsza niż w lesie, żeby dało się czytać tablice i celować. Wybór się zapisuje.
