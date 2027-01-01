@@ -77,7 +77,7 @@ for (const r of ROOMS) {
 
 BY.gim.speak = [-14, 6.2, 0];
 /* włącznik światła przy drzwiach, od środka: miejsce i kierunek do wnętrza */
-for (const r of ROOMS) { if (r.out || r.roof || ['kor', 'schody', 'hol', 'dwor'].includes(r.kind)) continue; if (r.kind === 'gim') { r.wlacznik = { x: -.2, z: 9.75, dx: -1, dz: 0 }; continue; } if (r.kind === 'silownia') { r.wlacznik = { x: -18.4, z: r.z0 + .2, dx: 0, dz: 1 }; continue; } if (r.kind === 'basen') { r.wlacznik = { x: -14.2, z: -6.75, dx: -1, dz: 0 }; continue; } if (['przeb', 'natr'].includes(r.kind)) { const d = r.doors[0]; r.wlacznik = { x: d.x + .85, z: r.z1 - .2, dx: 0, dz: -1 }; continue; } const d = r.doors.find((q) => q.a.kind === 'kor'); if (!d) continue; const s = r.side === 'S' ? 1 : -1, x = d.x + d.w / 2 + .3 < r.x1 - .2 ? d.x + d.w / 2 + .3 : d.x - d.w / 2 - .3; r.wlacznik = { x, z: d.z + s * .1, dx: 0, dz: s }; }
+for (const r of ROOMS) { if (r.out || r.roof || ['kor', 'schody', 'hol', 'dwor'].includes(r.kind)) continue; if (r.kind === 'gim') { r.wlacznik = { x: -.2, z: 9.75, dx: -1, dz: 0 }; continue; } if (r.kind === 'silownia') { r.wlacznik = { x: -18.4, z: r.z0 + .2, dx: 0, dz: 1 }; continue; } if (r.kind === 'basen') { r.wlacznik = { x: -14.15, z: -6.75, dx: -1, dz: 0 }; continue; } if (['przeb', 'natr'].includes(r.kind)) { const d = r.doors[0]; r.wlacznik = { x: d.x + .85, z: r.z1 - (r.kind === 'natr' ? .15 : .2), dx: 0, dz: -1 }; continue; } const d = r.doors.find((q) => q.a.kind === 'kor'); if (!d) continue; const s = r.side === 'S' ? 1 : -1, x = d.x + d.w / 2 + .3 < r.x1 - .2 ? d.x + d.w / 2 + .3 : d.x - d.w / 2 - .3; r.wlacznik = { x, z: d.z + s * .1, dx: 0, dz: s }; }
 
 /* ---------- schody ---------- */
 export const ST = { z0: 2.05, z1: 5.25, n: 13 };

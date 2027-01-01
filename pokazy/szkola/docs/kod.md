@@ -62,7 +62,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `glos.js`, `glos-watek.js` | głosy osób: kolejka kwestii, odległość, ruch ust; model głosu w osobnym wątku |
 | `wymowa.js` | liczby, daty, skróty i obce nazwiska zamienione na słowa, a słowa na głoski |
 
-`dane/` to siatka i tekstury ludzi oraz głosy (`glosy/`). Siatkę robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”, głosy i słownik `narzedzia/glosy.mjs`.
+`dane/` to siatka i tekstury ludzi oraz głosy (`glosy/`). Siatkę robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”, głosy i słownik `narzedzia/glosy.mjs`. `narzedzia/doktor.mjs` szuka błędów w modelach i budynku.
 
 ## Światło i obraz
 
@@ -86,6 +86,7 @@ Osoby mówią głosami z vloga: Piper, „gosia” (kobiety), „darkman” i �
 - **Droga kwestii.** `U.say` albo `U.dialog` → `D.speak` → `czytaj` (napis na słowa) → `gloski` (słownik, a dla nieznanych słów reguły pisowni) → wątek z modelem → odtworzenie zdanie po zdaniu.
 - **Kolejka.** Najpierw mówi ten, kto zwraca się do gracza, potem wykładowca, potem reszta. Kwestia, która nie zdąży w 6 sekund (do gracza: 12), przepada. Następne zdanie wykładu liczy się z wyprzedzeniem (`S.on.dalej`).
 - **Pobieranie.** Po rozpoczęciu gry, tylko po polsku i przy włączonych głosach: dwa pliki po 16,5 MB i biblioteka `../lib/ort/`. Do tego czasu, po angielsku i po błędzie mówi syntezator przeglądarki. Stan: `glos.stan`.
+- **Po zmianie budynku albo modelu:** `node pokazy/szkola/narzedzia/doktor.mjs` bada doktorem GameLaboratory meble, rzeczy, pojazdy, każde pomieszczenie i cały budynek z zewnątrz i od środka. Przy uwadze stoi linia kodu, która zrobiła klocek. Jeden fragment: `… doktor.mjs sala/bufet mebel/`. Doktor nie zna gry, więc każdą uwagę trzeba obejrzeć: na przykład koc i prześcieradło na noszach „nachodzą na siebie”, bo nigdy nie widać ich naraz.
 - **Po zmianie tekstów:** `node pokazy/szkola/narzedzia/glosy.mjs` odświeża słownik. Bez tego nowe słowa też się czytają, ale z reguł (zgodne ze słownikiem w 87% słów). Obce nazwisko dopisz do `OBCE` w `wymowa.js` tak, jak się je mówi.
 - **Tempo i wysokość:** `WOLNO` i `barwa` w `glos.js`.
 

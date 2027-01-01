@@ -1,5 +1,16 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.24.1
+
+- **Doktor modeli dla gry** (właściciel): `pokazy/szkola/narzedzia/doktor.mjs` bada meble, rzeczy, pojazdy, pomieszczenia i cały budynek.
+- **Ściana w poprzek korytarza parteru**: drzwi bufet–kuchnia wydłużały ściankę między schowkiem a kotłownią.
+- **Lampy**: 34 zbędne klosze w sali gimnastycznej, na basenie i nad dachem natrysków.
+- **Schody i dach**: spód stopni i krawędzie stropów nie mają już dziur.
+- **Okna sali gimnastycznej**: obramowania na właściwej ścianie. Cokół nie zasłania dołu okien holu.
+- **Kaloryfery** mają rury i uchwyty, a meble odsuwają się od nich same.
+- Kosze sięgają do ściany, klosz lampki ma wnętrze, a znak „ślisko” ma tył.
+- Zapisane zniszczenia z poprzednich wersji się nie wczytają, bo zmieniły się mury.
+
 ## 2027-01-01 — Ostatni termin 0.24.0
 
 - **Skok** (właściciel): [Spacja].
