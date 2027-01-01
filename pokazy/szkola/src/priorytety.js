@@ -12,11 +12,11 @@ export const PRIO = {
   // 4. pilne
   bije: 69, zglasza: 68, zeznaje: 66, wcPilne: 64,
   // 5. obowiązki i umówione sprawy
-  zajecia: 59, zbrodnia: 58, spotkanie: 58, dom: 57, kara: 56, odetka: 55, zawiadamia: 54, donosi: 53, sprawdza: 52, naZajecia: 50, praca: 45, obchod: 45, mokro: 45, mycie: 44,
+  zajecia: 59, zbrodnia: 58, spotkanie: 58, dom: 57, kara: 56, czekaZeznania: 57, odetka: 55, zawiadamia: 54, donosi: 53, sprawdza: 52, dywanik: 51, naZajecia: 50, mokro: 46, praca: 45, obchod: 45, mycie: 44,
   // 6. potrzeby
-  wc: 37, szatnia: 36, przebiera: 36, bufet: 34,
+  wc: 37, szatnia: 36, przebiera: 36, bufet: 34, kanapka: 33,
   // 7. czas wolny
-  gapi: 28, klotnia: 25, dziekanat: 22, ksero: 22, rozmowa: 15, czekaj: 10,
+  gapi: 28, klotnia: 25, dziekanat: 22, ksero: 22, ucz: 20, czytaj: 20, kanapa: 20, radio: 20, azs: 20, dziedziniec: 20, dach: 20, gra: 20, rozmowa: 15, czekaj: 10,
 };
 const RATUNEK = ['gasi', 'wyprowadza', 'ratuje', 'pomaga', 'rozdziela'], SLUZBA = 14;
 /** progi poziomów: od ilu punktów zaczyna się poziom i który to poziom; służba stoi nad zagrożeniem, choć to też ratunek */

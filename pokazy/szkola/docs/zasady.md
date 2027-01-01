@@ -9,14 +9,32 @@ Liczby są takie jak w kodzie; przy każdym rozdziale stoi plik, w którym się 
   Zmiana planu też ma powód, widoczny na karcie osoby.
 - **Nastrój**: radość od −1 do 1 oraz złość, strach i stres od 0 do 1. Zmieniają go zdarzenia, a potem powoli wraca do równowagi.
 - **Relacje** od −100 do 100, w obie strony osobno. Plotka przechodzi z ust do ust w rozmowie i zmienia je.
-- **Wzrok**: 20 m, stożek 110°, ta sama kondygnacja, nic nie zasłania. Znajomą twarz widać z 11–12 m, dalej tylko ubranie i włosy (rysopis).
 - **Pamięć** (`src/pamiec.js`): do 260 zdarzeń na osobę. Gdy brakuje miejsca, znikają najpierw drobiazgi. Pożar i wołanie o pomoc to jedno wspomnienie, które się odświeża.
 - Oprócz tego, co widać i słychać, każdy pamięta własne przeżycia: kto go wypuścił, kto mu pomógł, kogo rozdzielał, kogo pouczył. Osiem najważniejszych wspomnień każdej osoby zapisuje się z grą.
 - Osoby korzystają z pamięci, gdy jest potrzebna. Kto słyszał wołanie, a był zajęty, wraca otworzyć drzwi albo mówi o nich strażakom. Komu ktoś pomógł, ten pomaga jemu. Portier i nauczyciel wiedzą, kogo rozdzielają drugi raz, a policjant, kogo dziś pouczył. W rozmowie z tobą ktoś może zacząć od tego, co mu zrobiłeś.
 - W zeznaniu liczy się to, co złe: kto ratował albo pomagał, nie staje się przez to podejrzany.
-- **Wzrok**: 20 m, stożek 110° wokół kierunku głowy. Zasłaniają mury i zamknięte drzwi, a meble tylko to, co jest za nimi niżej niż ich wierzch: przez ladę widać osobę, która stoi, ale nie leżącą. Przez dziurę w murze, wybitą szybę i drzwi z szybą widać, przez całe okno nie.
+- **Wzrok**: 20 m, stożek 110° wokół kierunku głowy. Znajomą twarz widać z 11–12 m, dalej tylko ubranie i włosy (rysopis). Zasłaniają mury i zamknięte drzwi, a meble tylko to, co jest za nimi niżej niż ich wierzch: przez ladę widać osobę, która stoi, ale nie leżącą. Przez dziurę w murze, wybitą szybę i drzwi z szybą widać, przez całe okno nie.
+- **Kolejki**: w dziekanacie i w ksero ludzie stoją w kolejce do okienka, a nie wszyscy naraz. Głód rośnie do pełna w około 6 godzin; kto nie zdąży do bufetu, zjada przed zajęciami własną kanapkę.
+- **Zajęta sala**: w sali, w której trwają zajęcia, nikt inny się nie uczy, nie sprząta i nie robi obchodu.
+- **Obchód**: portier i dozorca zaczynają od sal, w których najdawniej byli, więc w ciągu dnia zaglądają prawie wszędzie. Znajdą też kogoś, kto leży za regałem.
 - **Zaczepiony do rozmowy** czeka około minuty, z wolnym czasem około dwóch, tuż przed zajęciami krótko, każdy trochę inaczej. Każda twoja odpowiedź liczy ten czas od nowa. Kto robi coś pilnego, nie zatrzymuje się.
 - **Ruch**: trasa po siatce 25 cm. Ludzie mijają się z wyprzedzeniem i nie przechodzą przez ściany. Gdy ktoś zastawia drogę bliżej niż 1,35 m, obie osoby skręcają tułów i mijają się bokiem; zajmują wtedy 52% zwykłej szerokości. Kto nie może dojść do zajętego punktu, omija go po chwili.
+
+## Telefony i wiadomości (`src/lacznosc.js`)
+
+**Nic nie wiadomo samo z siebie.** Każdy wie tylko to, co sam zobaczył, usłyszał, przeczytał albo usłyszał od kogoś. Karetka, policja i straż przyjeżdżają wyłącznie po telefonie.
+
+| Kto do kogo | Czy może zadzwonić albo napisać |
+|---|---|
+| pracownik do pracownika | tak |
+| student do studenta | tak, gdy obie strony lubią się na co najmniej 20 |
+| student do pracownika i pracownik do studenta | nie; muszą się spotkać |
+| każdy na numer alarmowy | tak |
+
+- **Droga wiadomości**: kto widzi albo słyszy, pisze po kolei do najbliższych sobie osób (najwyżej do czterech), mówi o tym w rozmowie albo, jeśli prowadzi zajęcia, całej sali. Wiadomość idzie od 8 do 48 sekund.
+- **Wypadek**: najbliższa osoba dzwoni pod 112, a potem szuka pielęgniarki albo portiera. Pracownik może do nich zadzwonić, student musi do nich pobiec.
+- **Ty** też możesz zadzwonić pod 112 (telefon [P], zakładka z czatem). O odwołanych zajęciach i wypadkach dowiadujesz się tak jak inni: od znajomych, na zajęciach albo z kartki.
+- Jedyny automat to czujnik dymu, który włącza alarm. Straż i tak musi ktoś wezwać.
 
 ## Waga zdarzeń (`src/wagi.js`)
 
@@ -44,12 +62,12 @@ Każda osoba należy do grupy i ma w niej stopień. Grupa decyduje, co osoba rob
 |---|---|---|---|---|
 | student | 1 zwykły, 2 starosta | z zajęć wychodzi ze swoją grupą; gdy pali się tuż obok, ucieka | patrzy, ucieka albo broni przyjaciela | woła o pomoc |
 | nauczyciel | 1 doktorant, 2 wykładowca, 3 dziekan | wychodzi z sali ostatni i liczy grupę | rozdziela | pomaga, gdy nie ma pielęgniarki |
-| obsługa | 1 pracownik, 2 portier | do dwóch osób gasi mały ogień, portier dzwoni po straż | portier rozdziela, inni do niego dzwonią | przychodzi pielęgniarka |
+| obsługa | 1 pracownik, 2 portier | do dwóch osób gasi mały ogień, portier dzwoni po straż | portier rozdziela, inni do niego dzwonią | przychodzi pielęgniarka, gdy ktoś jej powie albo do niej zadzwoni |
 | funkcjonariusz | 1 zwykły, 2 dowódca | straż gasi, policja odsuwa ludzi | policja przerywa | ratownicy zajmują się swoją ofiarą |
 
 - **Starosta** to najodważniejsza osoba w grupie zajęciowej. Gdy zginie albo zostanie zatrzymana, starostą jest następna.
 - Biją się tylko studenci. Zaatakowany pracownik żąda spokoju i odchodzi, a gracz za taki atak albo za obrazę pracownika idzie do dziekana.
-- Kogo rozdzielono, ten przez dwie minuty nie zacznie nowej bójki. Jeśli w bójce był gracz i zadał cios, idzie do dziekana.
+- Kogo rozdzielono, ten przez dwie minuty nie zacznie nowej bójki. Jeśli w bójce był gracz i zadał cios, idzie do dziekana. Student, który drugi raz tego dnia się bije albo uderzył pracownika, też idzie do dziekana. Po napaści na pracownika dziekan odsyła go do domu.
 
 ## Co jest ważniejsze (`src/priorytety.js`)
 
@@ -60,9 +78,9 @@ Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy
 | 1. ciało | zatrucie, zatrzymanie przez policję (nieprzytomność i upadek działają poza skalą); tego nie przerywa nic |
 | 2. zagrożenie | ucieczka, alarm, uwięzienie, zacięty zamek |
 | 3. ratunek i służba | gaszenie, wyprowadzanie grupy, otwieranie drzwi uwięzionym, pomoc rannym, rozdzielanie bójki |
-| 4. pilne | bójka, zgłoszenie, wezwanie na przesłuchanie, pilna toaleta |
-| 5. obowiązki | zajęcia, umówione spotkanie, powrót do domu, kara, donos, sprawdzanie hałasu, praca, sprzątanie |
-| 6. potrzeby | toaleta, szatnia, przebieranie, bufet |
+| 4. pilne | bójka, zgłoszenie, przesłuchanie, pilna toaleta |
+| 5. obowiązki | zajęcia, umówione spotkanie, powrót do domu, czekanie na przesłuchanie, kara, donos, sprawdzanie hałasu, rozmowa u dziekana, mokra podłoga, praca, sprzątanie |
+| 6. potrzeby | toaleta, szatnia, przebieranie, bufet, kanapka |
 | 7. czas wolny | ciekawość, kłótnia, dziekanat, ksero, nauka, odpoczynek, rozmowa |
 
 - **Służba**: obsługa, nauczyciele i funkcjonariusze mają ratunek ponad własną ucieczką, student nie.
@@ -81,6 +99,14 @@ Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy
 - **Kolokwium** bywa w około 30% dni: cztery zadania z losowymi liczbami. [C] to ściąganie; prowadzący może je zobaczyć.
 - **WF**: zbiórka, trzy okrążenia, 20 pajacyków, 15 przysiadów, pięć celnych rzutów, mecz. Bez stroju −3.
 
+## Zastępstwa i odwołane zajęcia (`src/wydzial.js`)
+
+- **Prowadzący zasłabł albo ktoś go ogłuszył**: grupa czeka i zajęcia wracają, gdy on wróci. Po 10 minutach bez niego zajęcia przepadają.
+- **Prowadzącego dziś nie będzie** (zginął, jest w szpitalu albo zatrzymany): dziekanat, gdy się o tym dowie, dzwoni po wolnych wykładowcach i doktorantach. Kto się zgodzi, prowadzi ten sam przedmiot. Muzyki nie zastąpi nikt.
+- **Nie ma zastępstwa**: 20 minut przed zajęciami dziekanat je odwołuje. Pisze do kadry, a na drzwiach wisi kartka. Kto o tym nie wie, przyjdzie pod salę i przeczyta.
+- **Po śmierci na wydziale** dziekanat odwołuje następne zajęcia, a grupa ofiary ma wolne do końca dnia.
+- **W deszczu** WF przechodzi do sali, także wtedy, gdy zacznie padać w trakcie.
+
 ## Muzyka (`src/muzyka.js`)
 
 - Zajęcia są w auli przy fortepianie, grupa A ma je we wtorek i czwartek. Mgr Kalina Słowik po zdaniu gra przykład: oktawę, kwintę, półtony, akord durowy i molowy, tryton, rytm mazurka i początek marsza żałobnego Chopina.
@@ -95,7 +121,8 @@ Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy
 ## Żałoba (`src/zaloba.js`)
 
 - Gdy umrze ktoś z grupy, na jej zajęciach jedno miejsce w ławce zostaje puste, a na pulpicie pali się znicz. Nie dotyczy WF-u.
-- Nastrój spada od razu i przez kolejne dni wraca wolniej: najmocniej u przyjaciół (stosunek ponad 40), potem w grupie, a najsłabiej u reszty. Wrogów to nie rusza. Co dzień smutek słabnie o 28% początkowej siły.
+- Nastrój spada od razu i przez kolejne dni wraca wolniej: najmocniej u przyjaciół (stosunek ponad 40), potem w grupie, a najsłabiej u reszty. Wrogów to nie rusza. Co dzień smutek słabnie o 28% początkowej siły. Smutny jest tylko ten, kto już wie.
+- Następnego dnia pierwsze i drugie zajęcia zaczynają się od minuty ciszy.
 
 ## Zachowanie i dziekan (`src/dyscyplina.js`)
 
@@ -135,18 +162,25 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 
 ## Woda i porządek (`src/woda.js`, `src/dyzur.js`)
 
-- **Plama wody**: pani Danuta przychodzi z mopem. Na korytarzu, w holu i w toalecie najpierw stawia żółty znak „Uwaga, ślisko”. Znaki są cztery, a toalet sześć, więc czasem któregoś brakuje.
-- Każdy znak należy do swojej plamy i wraca do pani Danuty dopiero, gdy ta plama wyschnie.
+- **Plama wody**: pani Danuta przychodzi z mopem, gdy sama ją zobaczy albo gdy ktoś jej powie. Na korytarzu, w holu i w toalecie najpierw stawia żółty znak „Uwaga, ślisko”.
+- **Magazynek** na parterze, przy schodach B: zapas kredy, gąbek, szczotek i papieru, wiadra oraz cztery znaki. Pani Danuta bierze stąd znak i odnosi go, gdy jego plama wyschnie. Ty też możesz wziąć gąbkę albo kredę.
+- Gdy pani Danuty albo pana Henryka nie ma, zastępują się nawzajem.
 - Kto widzi znak w pobliżu, zwalnia do 0,75 m/s (uciekający do 1,9 m/s), więc się nie ślizga. Poślizgnąć się można od 2,2 m/s.
-- **Zatkana umywalka**: pan Henryk, dozorca, odtyka ją, gdy sam zobaczy, że się przelewa, albo gdy ktoś do niego przyjdzie i mu o tym powie. Zajmuje mu to dwie i pół minuty gry.
+- **Zatkana umywalka**: pan Henryk, dozorca, odtyka ją, gdy sam zobaczy, że się przelewa, albo gdy ktoś mu o tym powie lub, z pracowników, zadzwoni. Zajmuje mu to dwie i pół minuty gry.
 
 ## Walka i wypadki (`src/bron.js`, `src/cialo.js`, `src/sledztwo.js`)
 
 - Obrażenia: pięść 12 (w biegu 18), młotek 46, nóż 58; od tyłu 1,5 raza więcej. Proca 13, wiatrówka 17, w głowę 2,1 raza więcej. Każdy ma 100 punktów zdrowia.
 - Pięści i pociski nie zabijają, tylko ogłuszają. Broni palnej nie ma.
 - Upadek boli od 5,5 m/s. Krzaki go łagodzą.
-- Meble przewraca prawdziwa siła i środek ciężkości, a przewrócony regał może pociągnąć następny. Żyrandol wisi na linie, którą da się przeciąć nożem.
+- Meble przewraca prawdziwa siła i środek ciężkości, a przewrócony regał może pociągnąć następny. Kogo regał przewróci, na tego potem spada i dociska go ciężarem. Skutek zależy od siły: ogłuszenie, ciężki wypadek albo śmierć. Żyrandol wisi na linie, którą da się przeciąć nożem.
 - Gdy stracisz przytomność, budzisz się w holu 25 minut później.
+
+## Ciężki wypadek (`src/sledztwo.js`, `src/karetka.js`)
+
+- Ciężko ranny leży, aż zabierze go karetka. Sam nie wstanie, a pielęgniarka zostaje przy nim do przyjazdu lekarza.
+- Nikt o nim nie wie, dopóki ktoś go nie znajdzie. Wtedy ktoś dzwoni pod 112. Kogo nikt nie znalazł za dnia, tego znajduje nocny stróż.
+- Karetka zabiera go żywego do szpitala. Następny dzień też tam spędza, a policja sprawdza sprawę jak każdą inną.
 
 ## Trucizny (`src/sledztwo.js`)
 
@@ -156,7 +190,8 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 ## Złoczyńca (`src/sledztwo.js`)
 
 - Losowa osoba z grona studentów, wykładowców i doktorantów. Ma dwa cele: osoby, których najbardziej nie znosi.
-- Próbuje najwyżej raz dziennie, między 9:12 a 15:36, gdy ona i ofiara mają wolne. Sposoby: spotkanie na dachu, regał w archiwum albo trucizna w kubku.
+- Próbuje najwyżej raz dziennie, między 9:12 a 15:36, gdy ona i ofiara mają wolne. Sposoby: spotkanie na dachu (nie w deszczu), regał w archiwum albo trucizna w kubku, gdy widzi, że ofiara idzie do bufetu.
+- Na spotkanie zaprasza liścikiem. Musi go sam podrzucić, więc wcześniej przechodzi tuż obok ofiary.
 - Czeka, aż nikt nie patrzy. Gdy jesteś blisko, udaje, że pisze na telefonie, a po chwili rezygnuje.
 - Zostawia ślady: guzik, włos, liścik, kartę biblioteczną i odcisk buta.
 
@@ -164,9 +199,12 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 
 - **Przemoc na oczach policjanta** (`src/sluzby.js`): przerywa bójkę. Pierwszy raz to pouczenie, a dla gracza mandat 500 zł do zapłaty w portierni; drugi raz tego samego dnia albo zepchnięcie kogoś z wysokości to zatrzymanie. Przesłuchujący zostaje przy stole, dopóki drugi policjant może się tym zająć.
 - Gdy policja jedzie albo trwa alarm, złoczyńca porzuca plan na ten czas.
-- Kto znajdzie ciało, biegnie do portiera. Policja ogląda miejsce i zajmuje pokój doktorantów na 1. piętrze.
-- **Przesłuchania** są pojedyncze, a reszta wezwanych czeka na korytarzu. Wezwanie dostaje znalazca, kto sam się zgłosi, i kogo wskażą inni, także w trakcie. Prowadzący przychodzi po zajęciach.
-- Świadek mówi, co widział, kto jeszcze tam był i, gdy go wskazano, gdzie był i kto to potwierdzi. Odpowiada z własnej pamięci. Złoczyńca nie kłamie, tylko odmawia odpowiedzi.
+- Kto znajdzie ciało, dzwoni pod 112 albo biegnie do portiera. Policja idzie na miejsce, ogląda je i zajmuje pokój doktorantów na 1. piętrze.
+- **Zamknięty budynek**: od przyjazdu policji do wyniku nikt nie wychodzi do domu, a bufet jest zamknięty.
+- **Zacięte drzwi** nie zatrzymują służb: strażak otwiera zamek w 10 sekund, policjant i ratownik w 40.
+- Gdy policja kogoś zatrzyma albo ktoś zginie, mówi o tym dziekanatowi przez telefon.
+- **Przesłuchania** są pojedyncze, a reszta wezwanych czeka na korytarzu. Wezwanie dostaje znalazca, kto sam się zgłosi, i kogo wskażą inni, także w trakcie. Prowadzący przychodzi po zajęciach. Czekający może wyjść do toalety i wraca.
+- Świadek mówi, co widział, kto jeszcze tam był i, gdy go wskazano, gdzie był i kto to potwierdzi. Odpowiada z własnej pamięci. Złoczyńca nie kłamie, tylko unika odpowiedzi. Tak samo zachowuje się co szósta niewinna osoba, więc samo unikanie nikogo nie zdradza.
 - **Ty** dostajesz wezwanie dopiero wtedy, gdy ktoś cię wskaże albo gdy zgłosisz się u policjanta [E]. Drugi policjant szuka cię, jeżeli nie przychodzisz. Po czwartym wezwaniu rezygnuje, ale to cię obciąża.
 - Pytania do ciebie: gdzie byłeś, kto to potwierdzi, kogo widziałeś i kto to zrobił. Twoje alibi policjant sprawdza u wskazanej osoby i u tego, kto tam pracuje, na przykład u pani Halinki w bufecie.
 - **Wynik** jest po przesłuchaniu wszystkich. Od sumy 0,95 jest zatrzymanie, a ciebie można zatrzymać tylko wtedy, gdy obciąża cię więcej niż jeden świadek.
@@ -198,10 +236,10 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 - Palą się drewniane meble, kurtki i rośliny; ogień przechodzi na sąsiednie. Po 11 s sam włącza się alarm. Gaśnica wisi na korytarzu, a za ugaszenie jest +10.
 - **Gaśnica się kończy**: jedna starcza na niecałe 40% płonącej sali z ławkami. Ile zostało, widać obok nazwy narzędzia. Rano wszystkie są pełne.
 - **Pożar w czasie rzeczywistym**: mebel rozpala się ok. pół minuty, pali się kilka minut, a ogień pomału przechodzi na sąsiednie. Po 5 minutach płonie cała sala.
-- **Straż pożarna** (`src/straz.js`) staje przed bramą, gdy pożar trwa 5 minut gry. Czworo strażaków z gaśnicami gasi po kolei najbliższe ognie i odjeżdża, gdy nic się nie pali.
+- **Straż pożarna** (`src/straz.js`) staje przed bramą 5 minut gry po telefonie. Dzwoni portier, a gdy go nie ma, ktoś inny. Czworo strażaków z gaśnicami gasi po kolei najbliższe ognie. Gdy ogień zgasł przed ich przyjazdem, sprawdzają miejsce i odjeżdżają.
 - **Wyważanie drzwi**: o uwięzionych strażacy wiedzą z tego, co sami usłyszeli albo co im ktoś powie. Dwoje z nich wyważa drzwi w około osiem sekund; drzwi zostają zniszczone, ale nie obciąża to twojego rachunku.
 - Zatkany zlew napełnia się i przelewa. Woda płynie po podłodze, przez otwarte drzwi i schodami w dół, a biegnący się na niej ślizga.
-- **Alarm** (`src/alarm.js`): wszyscy wychodzą na boisko, każda grupa zajęciowa w swoje miejsce. Pracownik, który zobaczy ogień, włącza alarm sam. We wtorek jest próbny.
+- **Alarm** (`src/alarm.js`): wszyscy wychodzą na boisko, każda grupa zajęciowa w swoje miejsce. Pracownik, który zobaczy ogień, biegnie do przycisku. We wtorek jest próbny, chyba że na wydziale trwa śledztwo.
 - **Lista na zbiórce**: grupę liczy prowadzący, a bez niego starosta. Kogo brakuje, tego obsługa szuka w całym budynku i otwiera mu drzwi.
 - Powrót następuje, gdy nic się nie pali, doszło 88% osób i nikogo nie brakuje; na brakujących czeka się najdłużej cztery minuty.
 - **Mały ogień** (`src/sluzby.js`): do czterech płonących rzeczy gaszą pracownicy gaśnicami ze ściany. Wycofują się, gdy ognia jest więcej niż pięć albo skończy się proszek, a po alarmie odnoszą gaśnice.

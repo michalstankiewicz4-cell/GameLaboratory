@@ -1,5 +1,15 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.15.0
+
+- **Informacja**: karetka, policja i straż przyjeżdżają tylko po telefonie. Każdy wie to, co sam zobaczył, usłyszał, przeczytał albo usłyszał od kogoś. Studenci piszą do siebie, gdy się lubią (co najmniej 20), kadra między sobą, a student do pracownika musi pójść. Możesz zadzwonić pod 112.
+- **Zajęcia**: zastępstwa za nieobecnych, odwołane zajęcia z kartką na drzwiach, dzień wolny dla grupy ofiary, minuta ciszy następnego dnia. Gdy prowadzący zasłabnie, grupa czeka 10 minut. W deszczu WF przechodzi do sali.
+- **Wypadki i śledztwo**: ciężko ranny czeka na karetkę i trafia do szpitala. Budynek jest zamknięty do wyniku śledztwa. Co szósta niewinna osoba też unika odpowiedzi, więc złoczyńca nie zdradza się samym milczeniem. Złoczyńca sam podrzuca liścik. Regał naprawdę przygniata.
+- **Porządek**: magazynek na parterze (kreda, gąbki, szczotki, cztery znaki „Uwaga, ślisko”), mapy na każdym piętrze, zastępstwo za panią Danutę i pana Henryka, obchód od sal dawno niesprawdzanych.
+- **Poprawki zachowań**: policja i karetka nie blokują się na zaciętych drzwiach, kolejki do okienek w dziekanacie i ksero, nikt nie uczy się ani nie sprząta w sali w trakcie cudzych zajęć, czekający na przesłuchanie mogą wyjść do toalety, studenci naprawdę chodzą do dziekana, głód rośnie wolniej.
+- **Poprawki budynku i fizyki**: przejścia do sali gimnastycznej są otwarte (stała tam niewidoczna ściana), z dachu nie wpada się już przez schody, domino regałów nie przyspiesza bez końca, lista wyboru grafiki na ekranie startowym jest czytelna.
+- Plan budynku się zmienił, więc zniszczenia z dawnych zapisów się nie wczytają. Reszta zapisu zostaje.
+
 ## 2027-01-01 — Skraj lasu 0.4.2
 
 - Three.js r188 (WebGPU). Wygląd bez zmian: plamy słońca pod drzewami i barwa ściółki poprawione pod nową wersję.

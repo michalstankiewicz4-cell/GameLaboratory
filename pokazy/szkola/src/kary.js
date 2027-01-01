@@ -2,14 +2,15 @@
 // a kto z obsługi usłyszał huk, przychodzi sprawdzić.
 import { hyp, clamp } from './rdzen.js';
 import { P, G } from './stan.js';
-import { S, A, by, JA, rel, busy, cel, widzi, pl, setT, nastroj, q, wolne, kolej } from './ludnosc.js';
+import { doPowiedzenia } from './wydzial.js';
+import { S, A, by, JA, maPlan, rel, busy, cel, widzi, pl, setT, nastroj, q, wolne, kolej } from './ludnosc.js';
 import { cost } from './zniszczenia.js';
 import { levelOf, H } from './plan.js';
 import * as U from './okna.js';
 import * as Y from './dyscyplina.js';
 import * as D from './dzwiek.js';
 import { PRIO, waznosc, przerwie } from './priorytety.js';
-const wolnyP = (a) => a.role !== 'student' && !(a.role === 'bufet' && kolej.length) && !a.pol && a.id !== S.zly && przerwie(a, 'sprawdza');
+const wolnyP = (a) => a.role !== 'student' && !(a.role === 'bufet' && kolej.length) && !a.pol && !maPlan(a) && przerwie(a, 'sprawdza');
 let zlBylo = 0, cd = 0, cdH = 0, cdS = 0; 
 /** rachunek czekający w portierni; w stanie gry, więc przechodzi na następny dzień i do zapisu */
 export const dlug = { get zl() { return G.dlug.zl; }, set zl(v) { G.dlug.zl = v; }, set za(v) { G.dlug.za = v; } };
@@ -19,7 +20,7 @@ export const kwota = (typ) => { const s = Math.max(0, cost.zl - zlBylo); return 
 export const czysto = () => { zlBylo = cost.zl; cd = cdH = cdS = cdU = 0; };
 /** wołane po każdym zdarzeniu, które a widział; tylko czyny gracza */
 export function widzial(a, o, zna) {
-  if (o.kto !== 'ja' || !TYP[o.typ] || o.co === 'rzuca') { if (o.kto === 'ja' && o.co === 'rzuca' && zna && a.role !== 'student' && Y.widzi(a) > 0) Y.uwaga('rzuca', a); return; } if (a.id === S.zly && a.role !== 'student') return;
+  if (o.kto !== 'ja' || !TYP[o.typ] || o.co === 'rzuca') { if (o.kto === 'ja' && o.co === 'rzuca' && zna && a.role !== 'student' && Y.widzi(a) > 0) Y.uwaga('rzuca', a); return; } if (maPlan(a)) return;
   // kto widział szkodę, ale nie poznał sprawcy, nie wystawia rachunku: idzie na miejsce i pyta, kto to był
   if (a.role !== 'student' && !zna) { if (cd > S.t) return; if (a.cel?.zaj) { if (a.room === P.room) { cd = S.t + 35; S.say(a, ['Kto to zrobił? Proszę się przyznać.', 'Who did that? Own up, please.'], 2.4, 1); } return; } if (!wolnyP(a)) return; cd = S.t + 40; idzDo(a, o, 15, () => wypytaj(a, o), [`${a.fem ? 'zobaczyła' : 'zobaczył'} z daleka szkodę i idzie sprawdzić`, 'saw some damage from afar and is going to look']); return; }
   if (a.role !== 'student') { if (cd > S.t) return; if (a.cel?.zaj) { if (a.room === P.room) { cd = S.t + 35; Y.uwaga('niszczy', a); nalicz(o.typ, a); } return; } if (!wolnyP(a)) return; cd = S.t + 40; S.say(a, ['Proszę natychmiast przestać!', 'Stop that at once!'], 2, 1); podejdz(a, o.typ, kwota(o.typ), 0); return; }
@@ -43,7 +44,7 @@ function pytaj(a, b, o, n) { if (a.cel?.k !== 'sprawdza' && !przerwie(a, 'sprawd
     if (tak) { S.say(b, [`To ${nazwa(m.kto)}. ${f ? 'Widziałam' : 'Widziałem'} na własne oczy.`, `It was ${nazwa(m.kto)}. I saw it myself.`], 2.6, 1); b.wydal = { kto: m.kto, ev: o.id }; setT(3.6, () => winny(a, m.kto, o, b)); return; }
     if (Y0 && q() < .4 + b.plot * .35 && !(Y0 === 'ja' && (b.rel.ja || 0) > 45)) { S.say(b, [`Nie ${f ? 'widziałam' : 'widziałem'}. Ale najbliżej ${kobieta(Y0) ? 'stała' : 'stał'} ${nazwa(Y0)}.`, `I didn’t see. But ${nazwa(Y0)} was standing closest.`], 2.8, 1); setT(4, () => { if (busy(a)) return; if (Y0 === 'ja') { if (o.kto !== 'ja' || Y.widzi(a, 30) >= 0) { U.info([`${b.name} ${b.fem ? 'wskazała' : 'wskazał'} ciebie jako osobę, która była najbliżej.`, `${b.name} pointed you out as the person who was closest.`], true); podejdz(a, o.typ, 0, 0, null, () => pytajJa(a, o)); } } else if (by[Y0] && !busy(by[Y0]) && Y0 !== o.pytany) { o.pytany = Y0; pytaj(a, by[Y0], o, 0); } }); return; }
     S.say(b, m?.kto === b.id || o.kto === b.id ? ['Nie wiem, dopiero przychodzę.', 'No idea, I just got here.'] : ['Nie wiem. Huknęło i tyle.', 'I don’t know. There was a bang, that’s all.'], 2, 1); }); }
-function winny(a, id, o, b) { if (busy(a)) return; if (id === 'ja') { U.info([`${b.name} ${b.fem ? 'powiedziała' : 'powiedział'}, że to ty.`, `${b.name} said it was you.`], true); podejdz(a, TYP[o.typ] ? o.typ : 'wandal', kwota(o.typ), 0); return; } const w = by[id]; S.say(a, [`${w.first}. Porozmawiamy o tym u dziekana.`, `${w.first}. We’ll discuss this with the dean.`], 2.4, 1); rel(w, b, -25); nastroj(w, { z: .25, n: .3 }); }
+function winny(a, id, o, b) { if (busy(a)) return; if (id === 'ja') { U.info([`${b.name} ${b.fem ? 'powiedziała' : 'powiedział'}, że to ty.`, `${b.name} said it was you.`], true); podejdz(a, TYP[o.typ] ? o.typ : 'wandal', kwota(o.typ), 0); return; } const w = by[id]; doPowiedzenia(a, w, (TYP[o.typ] || TYP.wandal)[1], () => { rel(w, b, -25); nastroj(w, { z: .25, n: .3 }); }); }
 function pytajJa(a, o) { a.held = 60; a.p.look = P.eye; const kon = (x) => { a.held = 2; if (a.p.look === P.eye) a.p.look = null; if (x) S.say(a, x, 2.6, 1); }, L = o.blisko.map((x) => x[1]).filter((id) => id !== 'ja' && id !== a.id && by[id] && !busy(by[id])).slice(0, 2), typ = TYP[o.typ] ? o.typ : 'wandal', sw = A.filter((b) => b.wydal?.kto === 'ja' && b.wydal.ev === o.id).length;
   U.dialog(a.name, P.fem ? ['Pani stała tu najbliżej. Co się stało?', 'You were standing closest. What happened?'] : ['Pan stał tu najbliżej. Co się stało?', 'You were standing closest. What happened?'], [
     [['To ja. Zapłacę', 'It was me. I’ll pay'], () => rachunek(a, typ, kwota(typ), null)],
@@ -55,15 +56,17 @@ function donos(a, o) { const L = A.filter(wolnyP).map((b) => [hyp(b.p.x - a.p.x,
 }
 /** pracownik podchodzi do gracza i przedstawia rachunek; gdy go nie znajdzie, rachunek czeka */
 function podejdz(a, typ, zl, n, x, rozm = null) { if (busy(a)) return; const T = (TYP[typ] || TYP.wandal)[1]; if (n > 5 || a.cel?.k !== 'kara' && waznosc(a) > PRIO.kara || Math.abs(P.y - a.p.y) > 6) { if (!rozm) zostaw(T, zl); return; } const g = Math.atan2(a.p.x - P.x, a.p.z - P.z), c = cel(a, 'kara', ['idzie do ciebie w sprawie szkody', 'is coming to you about the damage'], [{ x: P.x + Math.sin(g) * 1.15, z: P.z + Math.cos(g) * 1.15, y: P.y, v: 2.1, pose: 'gada', dur: 15, f: () => { const d = hyp(P.x - a.p.x, P.z - a.p.z); a.face = Math.atan2(P.x - a.p.x, P.z - a.p.z); if (d > 2.6 || Math.abs(P.y - a.p.y) > 1.5) { if (Y.widzi(a, 24) > 0 || n < 3) podejdz(a, typ, zl, n + 1, x, rozm); else if (!rozm) zostaw(T, zl); return; } if (G.win || S.alarm > 0) { setT(3, () => podejdz(a, typ, zl, n + 1, x, rozm)); return; } if (rozm) rozm(); else rachunek(a, typ, zl, x); } }]); if ((!c || !a.cel) && !rozm) zostaw(T, zl); }
-function zostaw(T, zl) { zlBylo = cost.zl; dlug.zl += zl; dlug.za = T; U.info([`Rachunek na ${zl} zł czeka w portierni: ${T[0].toLowerCase()}.`, `A ${zl} zł bill is waiting at the porter’s lodge: ${T[1].toLowerCase()}.`], true); }
-function nalicz(typ, a) { const zl = kwota(typ); zlBylo = cost.zl; dlug.zl += zl; dlug.za = TYP[typ][1]; void a; setT(3, () => U.info([`Do zapłaty w portierni: ${zl} zł.`, `To pay at the porter’s lodge: ${zl} zł.`], true)); }
+function zostaw(T, zl) { zlBylo = cost.zl; dlug.zl += zl; dlug.za = T; G.dlugWie = false; /* rachunek trafia na portiernię; gracz dowie się o nim, gdy zobaczy go portier */ }
+/** portier, który widzi gracza, mówi mu o rachunku */
+export function przypomnij() { const p = by.zdzislaw; if (!dlug.zl || G.dlugWie || busy(p) || p.held > 0 || waznosc(p) >= 60 || hyp(p.p.x - P.x, p.p.z - P.z) > 9 || !widzi(p, P.x, P.z, P.y)) return; G.dlugWie = true; S.say(p, [`Halo! Czeka tu rachunek na ${dlug.zl} zł.`, `Hello! There’s a ${dlug.zl} zł bill waiting here.`], 2.6, 1); U.info([`Rachunek na ${dlug.zl} zł do zapłaty w portierni.`, `A ${dlug.zl} zł bill to pay at the porter’s lodge.`], true); }
+function nalicz(typ, a) { const zl = kwota(typ); zlBylo = cost.zl; dlug.zl += zl; dlug.za = TYP[typ][1]; G.dlugWie = true; void a; setT(3, () => U.info([`Do zapłaty w portierni: ${zl} zł.`, `To pay at the porter’s lodge: ${zl} zł.`], true)); }
 export function rachunek(a, typ, zl, x) { a.held = 60; a.p.look = P.eye; const T = TYP[typ][1], kon = (m, s = 3) => { a.held = 2; if (a.p.look === P.eye) a.p.look = null; if (m) S.say(a, m, s, 1); }, pan = P.fem ? 'Płaci pani' : 'Płaci pan'; zlBylo = cost.zl; D.play('strona');
   U.dialog(a.name, x ? [`${x[0]} Kara: ${zl} zł.`, `${x[1]} The fine is ${zl} zł.`] : [`${T[0]}. Kara: ${zl} zł. ${pan} teraz czy idziemy do dziekana?`, `${T[1]}. The fine is ${zl} zł. Pay now, or do we go to the dean?`], [
     [[`Zapłać ${zl} zł (masz ${G.money} zł)`, `Pay ${zl} zł (you have ${G.money} zł)`], () => { if (G.money < zl) { rachunek(a, typ, zl, x); return; } G.money -= zl; D.play('klik'); G.razyKar = (G.razyKar || 0) + 1; Y.punkty(-2); kon(['Dziękuję. Proszę więcej tego nie robić.', 'Thank you. Please don’t do it again.']); }, G.money < zl],
     [['Nie zapłacę', 'I won’t pay'], () => { kon(null); a.held = 6; Y.punkty(-10, T); Y.dziekan(a, T, .6); rel(a, JA, -10); }],
     [['To nie ja', 'It wasn’t me'], () => { const n = A.filter((b) => b.mem.some((m) => m.kto === 'ja' && m.dzien === S.dzien && m.typ === typ && S.t - m.t < 1800)).length, ok = n < 2 && q() < .3 + (a.rel.ja || 0) / 120; if (ok) kon(['Hm. Nikt inny tego nie potwierdza. Niech będzie.', 'Hm. Nobody else can confirm it. All right then.']); else { kon([n > 1 ? `Widziały to ${n > 4 ? 'co najmniej cztery' : n} osoby.` : 'Mam oczy.', n > 1 ? `${n} people saw it.` : 'I have eyes.'], 2.5); nastroj(a, { z: .2 }); setT(2.6, () => { if (!G.win && !busy(a)) rachunek(a, typ, Math.round(zl * 1.2 / 10) * 10, null); }); } }]], 'rozmowa', 1); }
 /** mandat od policji: bez rozmowy, do zapłaty w portierni */
-export function mandat(a, zl) { dlug.zl += zl; dlug.za = ['Mandat za bójkę', 'A fine for fighting']; void a; setT(3, () => U.info([`Mandat za bójkę: ${zl} zł, do zapłaty w portierni.`, `Fine for fighting: ${zl} zł, to pay at the porter’s lodge.`], true)); }
+export function mandat(a, zl) { dlug.zl += zl; dlug.za = ['Mandat za bójkę', 'A fine for fighting']; G.dlugWie = true; void a; setT(3, () => U.info([`Mandat za bójkę: ${zl} zł, do zapłaty w portierni.`, `Fine for fighting: ${zl} zł, to pay at the porter’s lodge.`], true)); }
 /** zaległy rachunek w portierni */
 export const splac = () => { if (!dlug.zl || G.money < dlug.zl) return false; G.money -= dlug.zl; U.info([`Zapłacono ${dlug.zl} zł.`, `Paid ${dlug.zl} zł.`]); dlug.zl = 0; D.play('klik'); return true; };
 void by; void pl;

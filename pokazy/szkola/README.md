@@ -14,10 +14,12 @@ Dzień trwa od 8:00 do 17:00, w czasie rzeczywistym. Klawisze [+] i [−] albo p
 
 | Gdzie | Co tam jest |
 |---|---|
-| Parter | aula, szatnia, hol, portiernia, bufet i kuchnia (nóż), klub „Zerówka” (proca), warsztat (młotek, zapałki, wytrych, łopata), ksero, sala gimnastyczna z przebieralniami |
+| Parter | aula, szatnia, hol, portiernia, bufet i kuchnia (nóż), klub „Zerówka” (proca), warsztat (młotek, zapałki, wytrych, łopata), magazynek (kreda, gąbki, znaki „Uwaga, ślisko”), ksero, sala gimnastyczna z przebieralniami |
 | 1. piętro | dziekanat i dziekan, prof. Żabicki, sale 101 i 102, koło naukowe i AZS (wiatrówka), czytelnia, pokój doktorantów, pielęgniarka |
 | 2. piętro | laboratorium chemii 201 (fiolki, rękawiczki), pracownia komputerowa 202, sale 203 i 204, archiwum, świetlica, radio |
 | Na zewnątrz | dziedziniec, boisko (zbiórka przy alarmie), dach z niskim murkiem |
+
+Na korytarzu każdego piętra wiszą dwie mapy z zaznaczonym miejscem „Jesteś tutaj”.
 
 ## Klawisze
 
@@ -30,7 +32,7 @@ Dzień trwa od 8:00 do 17:00, w czasie rzeczywistym. Klawisze [+] i [−] albo p
 | Q, R | zmień narzędzie; odłóż tam, gdzie patrzysz |
 | 1–6 w ławce | notuj, telefon, jedz, szepcz, zadanie, drzemka |
 | H | odpowiedz na liście, zgłoś się, poproś o wyjście |
-| J, P, Tab | notatnik; telefon (plan, oceny, czat, aparat, wąż); plecak |
+| J, P, Tab | notatnik; telefon (plan, oceny, czat, 112, aparat, wąż); plecak |
 | N | przewiń do dzwonka |
 | + i − | szybkość czasu: ×1, ×3, ×10 |
 | Esc | menu i pauza; w rozmowie: odejście |

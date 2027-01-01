@@ -5,7 +5,7 @@ export const H = 4.2, CLEAR = 3.85, LX = 48, ZN = 6.5, ZS = 10, ZE = 16.5, NL = 
 
 const L = [ // id, piętro, strona, od, do, rodzaj, nazwa, numer
   ['aula', 0, 'S', 0, 13.5, 'aula', ['Aula', 'Lecture hall']], ['szatnia', 0, 'S', 13.5, 19.5, 'szatnia', ['Szatnia', 'Cloakroom']], ['hol', 0, 'S', 19.5, 28.5, 'hol', ['Hol', 'Entrance hall']], ['portier', 0, 'S', 28.5, 32, 'portier', ['Portiernia', 'Porter’s lodge']], ['bufet', 0, 'S', 32, 43.5, 'bufet', ['Bufet', 'Canteen']], ['kuchnia', 0, 'S', 43.5, 48, 'kuchnia', ['Kuchnia', 'Kitchen']],
-  ['klub', 0, 'N', 0, 9, 'klub', ['Klub „Zerówka”', '“Resit” student club']], ['warsztat', 0, 'N', 9, 15, 'warsztat', ['Warsztat', 'Workshop']], ['stA', 0, 'N', 15, 19.5, 'schody', ['Schody', 'Stairs']], ['wcM0', 0, 'N', 19.5, 24, 'wc', ['Toaleta męska', 'Men’s toilet']], ['wcK0', 0, 'N', 24, 28.5, 'wc', ['Toaleta damska', 'Women’s toilet']], ['ksero', 0, 'N', 28.5, 36, 'ksero', ['Ksero', 'Copy shop']], ['stB', 0, 'N', 36, 40.5, 'schody', ['Schody', 'Stairs']], ['kotl', 0, 'N', 40.5, 48, 'mag', ['Kotłownia', 'Boiler room']],
+  ['klub', 0, 'N', 0, 9, 'klub', ['Klub „Zerówka”', '“Resit” student club']], ['warsztat', 0, 'N', 9, 15, 'warsztat', ['Warsztat', 'Workshop']], ['stA', 0, 'N', 15, 19.5, 'schody', ['Schody', 'Stairs']], ['wcM0', 0, 'N', 19.5, 24, 'wc', ['Toaleta męska', 'Men’s toilet']], ['wcK0', 0, 'N', 24, 28.5, 'wc', ['Toaleta damska', 'Women’s toilet']], ['ksero', 0, 'N', 28.5, 36, 'ksero', ['Ksero', 'Copy shop']], ['stB', 0, 'N', 36, 40.5, 'schody', ['Schody', 'Stairs']], ['schowek', 0, 'N', 40.5, 43.5, 'schowek', ['Magazynek', 'Storeroom']], ['kotl', 0, 'N', 43.5, 48, 'mag', ['Kotłownia', 'Boiler room']],
   ['dziek', 1, 'S', 0, 7.5, 'biuro', ['Dziekanat', 'Dean’s office']], ['dziekan', 1, 'S', 7.5, 13.5, 'gab', ['Dziekan', 'The dean']], ['prof', 1, 'S', 13.5, 19.5, 'gab', ['Prof. Żabicki', 'Prof. Żabicki']], ['sem1', 1, 'S', 19.5, 28.5, 'klasa', ['Sala seminaryjna', 'Seminar room'], 101], ['sem2', 1, 'S', 28.5, 37.5, 'klasa', ['Sala seminaryjna', 'Seminar room'], 102], ['kolo', 1, 'S', 37.5, 48, 'kolo', ['Koło naukowe i AZS', 'Student society']],
   ['czyt', 1, 'N', 0, 15, 'czyt', ['Czytelnia', 'Reading room']], ['stA1', 1, 'N', 15, 19.5, 'schody', ['Schody', 'Stairs']], ['wcM1', 1, 'N', 19.5, 24, 'wc', ['Toaleta męska', 'Men’s toilet']], ['wcK1', 1, 'N', 24, 28.5, 'wc', ['Toaleta damska', 'Women’s toilet']], ['dokt', 1, 'N', 28.5, 36, 'dokt', ['Pokój doktorantów', 'PhD room']], ['stB1', 1, 'N', 36, 40.5, 'schody', ['Schody', 'Stairs']], ['piel', 1, 'N', 40.5, 48, 'piel', ['Gabinet pielęgniarki', 'Nurse’s office']],
   ['chem', 2, 'S', 0, 10.5, 'lab', ['Laboratorium chemii', 'Chemistry lab'], 201], ['inf', 2, 'S', 10.5, 19.5, 'klasa', ['Pracownia komputerowa', 'Computer room'], 202], ['sem3', 2, 'S', 19.5, 28.5, 'klasa', ['Sala seminaryjna', 'Seminar room'], 203], ['sem4', 2, 'S', 28.5, 37.5, 'klasa', ['Sala seminaryjna', 'Seminar room'], 204], ['arch', 2, 'S', 37.5, 48, 'arch', ['Archiwum prac', 'Thesis archive']],
@@ -42,7 +42,7 @@ export const WINDOWS = [];
 for (const r of ROOMS) {
   const add = (side, a0, a1, b0, b1, frost) => { const w = { r, side, a0, a1, b0, b1, frost }; r.win.push(w); WINDOWS.push(w); };
   if (r.side) {
-    const w = r.x1 - r.x0, small = ['wc', 'mag'].includes(r.kind);
+    const w = r.x1 - r.x0, small = ['wc', 'mag', 'schowek'].includes(r.kind);
     if (r.kind === 'hol') { add('S', 19.95, 22.1, .35, 3.4); add('S', 25.9, 28.05, .35, 3.4); continue; }
     if (r.kind === 'schody') { add('N', r.x0 + .8, r.x1 - .8, r.lv ? .5 : 2.3, 3.5); continue; }
     const n = Math.max(1, Math.round(w / 3)), p = w / n;
@@ -75,7 +75,8 @@ for (const r of ROOMS) { if (r.out || r.roof || ['kor', 'schody', 'hol', 'dwor']
 
 /* ---------- schody ---------- */
 export const ST = { z0: 2.05, z1: 5.25, n: 13 };
-export const stair = (x, z) => z > 0 && z < ZN ? (x > 15 && x < 19.5 ? BY.stA : x > 36 && x < 40.5 ? BY.stB : null) : null;
+/** klatka schodowa w tym miejscu; na dachu nad klatką A schodów już nie ma, jest zwykły dach */
+export const stair = (x, z, y = 0) => z > 0 && z < ZN ? (x > 15 && x < 19.5 ? y > 3 * H - 1.1 ? null : BY.stA : x > 36 && x < 40.5 ? BY.stB : null) : null;
 export function stairY(r, x, z, y) {
   const m = (r.x0 + r.x1) / 2, k = clamp((ST.z1 - z) / (ST.z1 - ST.z0)), c = [], NL = r === BY.stB ? NF : 3;
   for (let l = 0; l < NL; l++) {
@@ -127,7 +128,7 @@ function zeSchodow(r, A, ya, lb, lane) {
 }
 /** trasa [[x, z, y], …] z (x, z) na wysokości ya do (x, z) na wysokości yb; null — nie ma przejścia */
 export function route(A, ya, B, yb, lane = 0) {
-  const lb = levelOf(yb), out = [], sch = A[1] < ST.z1 - .05 ? stair(A[0], A[1]) : null; let la = levelOf(ya), p = A; if (sch) { const [Q, l] = zeSchodow(sch, A, ya, lb, lane); out.push(...Q); p = Q.at(-1).slice(0, 2); la = l; } const put = (l, q) => { const R = flat(l, p, q); if (!R) return false; for (const w of R.slice(1)) out.push([...w, null]); p = q; return true; };
+  const lb = levelOf(yb), out = [], sch = A[1] < ST.z1 - .05 ? stair(A[0], A[1], ya) : null; let la = levelOf(ya), p = A; if (sch) { const [Q, l] = zeSchodow(sch, A, ya, lb, lane); out.push(...Q); p = Q.at(-1).slice(0, 2); la = l; } const put = (l, q) => { const R = flat(l, p, q); if (!R) return false; for (const w of R.slice(1)) out.push([...w, null]); p = q; return true; };
   if (la !== lb) {
     const d = (r) => Math.abs((r.x0 + r.x1) / 2 - p[0]) + Math.abs((r.x0 + r.x1) / 2 - B[0]), r = la < 3 && lb < 3 && d(BY.stA) <= d(BY.stB) ? BY.stA : BY.stB, m = (r.x0 + r.x1) / 2, u = lb > la ? 1 : -1, lx = m - 1.12 + lane * .4, rx = m + 1.12 + lane * .4;
     if (!put(la, [u > 0 ? lx : rx, ST.z1 + .5])) return null;

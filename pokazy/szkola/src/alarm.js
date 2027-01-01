@@ -30,7 +30,7 @@ export function start(jak) {
   on.start(jak);
 }
 /** kto podczas alarmu nie ma nic ważniejszego do zrobienia, dołącza do zbiórki; wołane z decyduj() */
-S.on.ewakuacja = (a) => { if (a.jail) return false; if (a.role === 'wykladowca' && a.grupyZb?.t === S.alarmT) { przedGrupe(a, a.grupyZb.g); return true; } idzie(a); return true; };
+S.on.ewakuacja = (a) => { if (a.jail) return false; if (!a.gr && a.grupyZb?.t === S.alarmT) { przedGrupe(a, a.grupyZb.g); return true; } idzie(a); return true; };
 function przedGrupe(T, g) { T.grupyZb = { t: S.alarmT, g }; const [x, z] = rog(g[0] || 'A'); cel(T, 'wyprowadza', ['liczy grupę na zbiórce', 'is counting the group at the assembly point'], [{ x: x + 1.6, z: z - .1, y: 0, yaw: 0, pose: 'dziennikS', prop: 'dziennik', dur: 1e9 }], { do: S.t + 240, grupy: g, liczy: true }); }
 /* czyja śmierć jest już znana, tego się nie szuka */
 const wiadomo = (a) => a.dead && (a.zabrany || sprawy.some((s) => s.ofiara === a.id && s.odkryta)), naMiejscu = (a) => a.step?.jest && ['alarm', 'wyprowadza'].includes(a.cel?.k) && a.p.y < 1;

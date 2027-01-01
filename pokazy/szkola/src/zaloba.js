@@ -4,6 +4,7 @@ import { THREE } from './rdzen.js';
 import { ZAJ } from './obsada.js';
 import { S, A, by, busy, nastroj } from './ludnosc.js';
 import { sprawy } from './sledztwo.js';
+import { wieO } from './lacznosc.js';
 import { M } from './budynek.js';
 import { Geo } from './bryly.js';
 export const group = new THREE.Group(); export const znicze = []; const MIEJSCE = { znicz: true }, kiedy = {}, pula = []; let zT = 0;
@@ -22,14 +23,17 @@ export const zgas = (o) => { const i = znicze.indexOf(o); if (i < 0) return; zni
 export const zapisz = () => ({ ...kiedy });
 export function wczytaj(o) { if (!o || typeof o !== 'object') return; for (const [id, d] of Object.entries(o)) if (Object.hasOwn(by, id) && by[id].dead && Number.isInteger(d) && d >= 0 && d < 5) { kiedy[id] = d; by[id].wiadomo = true; } }
 /** pierwsza wiadomość o śmierci: nastrój grupy spada od razu */
-function wiadomosc(o) { kiedy[o.id] ??= sprawy.find((s) => s.ofiara === o.id)?.dzien ?? S.dzien - 1; for (const a of A) { if (a.dead || a.pol || a.med || a === o) continue; const w = bliskosc(a, o); if (w > .1) nastroj(a, { r: -w * .7, n: w * .2 }); } }
+function wiadomosc(o) { kiedy[o.id] ??= sprawy.find((s) => s.ofiara === o.id)?.dzien ?? S.dzien - 1; /* smutek przychodzi z wiadomością (smutek); tu tylko zapisuje się dzień */ }
+export const dzienSmierci = (id) => kiedy[id];
+/** osoba a właśnie się dowiedziała */
+export function smutek(a, o) { if (!o || a.dead || a.pol || a.med || a === o) return; const w = bliskosc(a, o); if (w > .1) nastroj(a, { r: -w * .7, n: w * .2 }); }
 const bliskosc = (a, o) => (a.rel[o.id] || 0) > 40 ? .75 : o.gr && a.gr === o.gr ? .5 : (a.rel[o.id] || 0) < -45 ? 0 : .12;
 export function krok(dt, t) {
   for (const o of znicze) { const k = .8 + .2 * Math.sin(t * 11 + o.m.f) * Math.sin(t * 7.3 + o.m.f * 2); o.m.szk.material.color.setRGB(2.6 * k, .55 * k, .16 * k); o.m.sp.material.opacity = .55 * k; }
   if ((zT -= dt) > 0) return; zT = 1; const Z = zmarli(); for (const o of Z) if (!o.wiadomo) { o.wiadomo = true; wiadomosc(o); } for (const o of [...znicze]) if (o.z.st === 'koniec' || !Object.values(S.zajecia).includes(o.z)) zgas(o);
   // znicz stoi od chwili, gdy grupa zaczyna się schodzić, do końca zajęć
-  for (const z of Object.values(S.zajecia)) { if (z.wf || z.st === 'koniec' || !z.r?.seats?.length) continue; for (const o of Z) if (o.gr && ZAJ[o.gr]?.[z.i]?.[0] === z.r.id && !znicze.some((x) => x.z === z && x.a === o)) zapal(z, o); }
+  for (const z of Object.values(S.zajecia)) { if (z.wf || z.st === 'koniec' || !z.r?.seats?.length) continue; for (const o of Z) if (o.gr && ZAJ[o.gr]?.[z.i]?.[0] === z.r.id && ((kiedy[o.id] ?? S.dzien) < S.dzien || [...z.kto].some((b) => wieO(b, 'smierc', o.id))) && !znicze.some((x) => x.z === z && x.a === o)) zapal(z, o); }
   // smutek: przesuwa równowagę nastroju w dół
-  for (const a of A) { if (a.dead || busy(a)) continue; let w = 0; for (const o of Z) w = Math.max(w, bliskosc(a, o) * sila(o.id)); a.zal = w; }
+  for (const a of A) { if (a.dead || busy(a)) continue; let w = 0; for (const o of Z) if ((kiedy[o.id] ?? S.dzien) < S.dzien || wieO(a, 'smierc', o.id)) w = Math.max(w, bliskosc(a, o) * sila(o.id)); a.zal = w; }
 }
 export function rano() { for (const o of [...znicze]) zgas(o); }

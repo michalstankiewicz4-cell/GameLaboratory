@@ -30,6 +30,8 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `priorytety.js` | jedna skala ważności zachowań w siedmiu poziomach: `PRIO`, `prio(k, osoba)`, `waznosc(osoba)`, `przerwie(osoba, k)` |
 | `grupy.js` | grupa i stopień osoby, starosta, kto prowadzi grupę i kto ma dyżur |
 | `pamiec.js` | własne przeżycia `przezyl(osoba, rodzaj)`, szukanie `wspomnij(osoba, warunek)`, zapis najważniejszych wspomnień |
+| `lacznosc.js` | kto do kogo może zadzwonić (`moze`), telefon (`zadzwon`), wiadomości i to, kto je zna (`wiesc`, `zna`, `dowiedz`, `slysza`) |
+| `wydzial.js` | zastępstwa, odwołane zajęcia i kartki na drzwiach, zamknięty budynek, rozmowy studentów z dziekanem, minuta ciszy |
 | `sluzby.js` | gaszenie przez pracowników, telefon po straż, pomoc nieprzytomnym, rozdzielanie bójek, policjant wobec przemocy |
 | `reakcje.js` | śmiech, radość, panika i złość: `reaguj(osoba, rodzaj, { kto })`; animacja w `emocja` (`ludzie.js`) |
 | **Uczelnia** | |
@@ -70,6 +72,10 @@ Osoby mówią głosami z vloga: Piper, „gosia” (kobiety), „darkman” i �
 - **Wzrok.** `widzi(a, x, z, podłoga, bez_stożka, wysokość)`. Kierunek głowy (`p.hy`) liczy `glowa` w kroku świata, także dla osób poza kadrem. Niska przeszkoda, która nie jest meblem z `low`, dostaje w `solid` pole `wz`: wysokość, ponad którą widać.
 - **Zdarzenie.** `zdarzenie({ typ, co, kto, ofiara, x, y, z, glos, wyglad })` zapisuje się w pamięci tych, którzy je widzą albo słyszą, i woła `S.on.widzial`, `S.on.slyszal` i `S.on.zdarzylo`.
   Świadkowie, policja i plotki korzystają tylko z tej pamięci.
+- **Wiedza.** Zdarzenie pamięta tylko ten, kto je widział albo słyszał, a dalej niesie je wiadomość: `n = LA.wiesc(typ, o, tekst)` i `LA.dowiedz(a, n, jak)`. `n.drogi` mówi, kto, kiedy i jak się dowiedział, więc łatwo sprawdzić, czy nic nie rozeszło się samo. Zanim osoba zareaguje na coś, czego nie widzi, zapytaj `LA.zna(a, n)`. Nowy telefon tylko przez `LA.zadzwon` albo `LA.moze`.
+- **Zajęta sala.** `zajeta(sala, od, do)` mówi, czy są w niej zajęcia. Cel, który prowadzi do sali, musi to sprawdzić. Okienka z kolejką to `OKNA` w `ludnosc.js`.
+- **Plan dnia po zmianach.** `brak(a)` — osoby dziś nie ma, `a.wieO` — odwołane zajęcia, o których wie, `S.zast` — zastępstwa, `S.wolneGr` — grupy z wolnym, `S.zamkniete` — policja bada sprawę.
+- **Rodzaj w tekście.** W powodach celu końcówkę wybiera zapis `{męska|żeńska}`, na przykład `{zapomniał|zapomniała}`.
 - **Okno rozmowy.** `U.dialog(kto, tekst, odpowiedzi, id, esc)`. Esc wybiera odpowiedź `esc`, domyślnie ostatnią, więc ostatnia powinna znaczyć odejście.
 - **Zaciemnienie.** `fade(s, f)` robi `f` w połowie. Nowe zaciemnienie najpierw kończy poprzednie.
 

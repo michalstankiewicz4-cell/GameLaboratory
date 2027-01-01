@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.246.0 — 2027-01-01 („Ostatni termin”: wiadomości i telefony, zastępstwa, wypadki)
+
+- „Ostatni termin” 0.15.0 (`pokazy/szkola/`): nic nie dzieje się bez informacji (`lacznosc.js`), zastępstwa i odwołane zajęcia (`wydzial.js`), ciężko ranni i szpital, magazynek, mapy pięter oraz poprawki zachowań. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.245.0 — 2027-01-01 (Three.js r188 wszędzie, przegląd kodu i dokumentacji)
 
 - **Three.js r186 → r188** w silniku, laboratoriach i edytorze; pokazy z r180, „Skraj lasu” z r187 (WebGPU). Wygląd porównany zrzutami 97 stron i 12 gotowych scen, zmiany sprawdzone z przewodnikiem migracji punkt po punkcie. Co się zmieniło i na co uważać: `docs/guides/rendering.md`, „Aktualizacja Three.js”. „Ostatni termin” zostaje na r180.
