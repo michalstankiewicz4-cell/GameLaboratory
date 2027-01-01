@@ -12,6 +12,7 @@
 // createTornado(scene) → { set({ strength, kind, rc?, top?, vmax? } | null) (rc, top, vmax — wir na miarę zamiast liczb z siły), update(dt, camera, { isWater, groundAt, at }), windAt(x, y, z, out),
 //   state (T albo null), kind ('water' | 'land' | null), dispose() }
 import * as THREE from '../../../vendor/three/three.module.js';
+import { HASH_GLSL } from '../../core/hash.js';
 
 export const TORNADO_DEFAULTS = { strength: 0.5, kind: 'auto' };
 export const vortexOf = (s) => ({ vmax: 18 + 82 * s, rc: 10 + 110 * s, top: 650 + 350 * s });
@@ -53,9 +54,9 @@ void main() {
 const FUNNEL_FS = /* glsl */`
 uniform float uTime, uSpin, uAlpha, uLight, uTop; uniform vec3 uCol, uFogCol; uniform float uFogDen;
 varying vec2 vUv; varying float vH; varying vec3 vW;
-float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+${HASH_GLSL}
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
+  return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y); }
 void main() {
   vec2 q = vec2(vUv.x * 7.0 - uTime * uSpin * 0.18 + vUv.y * 3.0, vUv.y * 14.0 - uTime * 0.9);   // pasma wirują i wznoszą się
   float n = vn(q) * 0.6 + vn(q * 2.3) * 0.3 + vn(q * 5.1) * 0.1;
@@ -70,9 +71,9 @@ void main() {
 const CLOUD_FS = /* glsl */`
 uniform float uTime, uSpin, uAlpha, uLight; uniform vec3 uCol, uFogCol; uniform float uFogDen;
 varying vec2 vUv; varying vec3 vW;
-float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+${HASH_GLSL}
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
+  return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y); }
 void main() {
   vec2 c0 = vUv - 0.5; float r = length(c0) * 2.0, a = atan(c0.y, c0.x);
   vec2 q = vec2(a * 3.0 + r * 6.0 - uTime * uSpin * 0.05, r * 8.0 - uTime * 0.05);

@@ -8,13 +8,14 @@
 //   const vision = new VisionPass(renderer); vision.resize(w, h); each frame: look.render(scene, camera, vision.input);
 //   vision.render({ mode: 'eye' | 'night' | 'binoculars', grain, phosphor: 'green' | 'white', reticle })
 import * as THREE from '../../vendor/three/three.module.js';
+import { HASH_GLSL } from '../core/hash.js';
 
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const FRAG = /* glsl */`
 precision highp float;
 uniform sampler2D tIn; uniform vec2 res; uniform float time, mode, grain, white, reticle;
 varying vec2 vUv;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+${HASH_GLSL}
 float luma(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
 void main(){
   vec3 c = texture2D(tIn, vUv).rgb;
@@ -25,7 +26,7 @@ void main(){
     float h = 0.0;
     for (int i = 0; i < 8; i++) { float an = float(i) * 0.785398; h += luma(texture2D(tIn, vUv + vec2(cos(an), sin(an)) * 0.012 / a).rgb); }
     l += max(0.0, h / 8.0 - 0.6) * 0.8;
-    float n = hash(floor(vUv * res * 0.5) + floor(time * 30.0)) - 0.5;      // the tube's noise, fresh every frame
+    float n = hash12(floor(vUv * res * 0.5) + floor(time * 30.0)) - 0.5;      // the tube's noise, fresh every frame
     l = max(0.0, l + n * grain * (0.35 + 0.65 * (1.0 - l)));
     l *= 0.94 + 0.06 * sin(vUv.y * res.y * 1.6);                              // faint lines
     vec3 ph = mix(vec3(0.32, 1.0, 0.42), vec3(0.86, 0.94, 1.0), white);      // green phosphor, or white (newer tubes)

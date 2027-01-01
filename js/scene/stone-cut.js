@@ -23,6 +23,7 @@ import { makeSawVise } from '../models/workshop/saw-vise.js';
 import { makeArm, POSES, lerpPose } from '../models/human/fps-hands.js';
 import { AGATE_KINDS, makeAgate } from '../models/rocks/agate.js';
 import { disposeObject } from '../render/dispose.js';
+import { HASH_GLSL } from '../core/hash.js';
 
 const pageLang = () => (typeof window !== 'undefined' && window.LabMenu && window.LabMenu.LANG) || (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
 const T = (pl, en) => (pageLang() === 'pl' ? pl : en);
@@ -97,9 +98,9 @@ export function buildStoneCutPrefab() {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMudP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMudP = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vMudP; uniform float uMud; float mudGrit = 0.0;
-      float mh(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+${HASH_GLSL}
       float mn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(mix(mh(i), mh(i + vec3(1,0,0)), f.x), mix(mh(i + vec3(0,1,0)), mh(i + vec3(1,1,0)), f.x), f.y), mix(mix(mh(i + vec3(0,0,1)), mh(i + vec3(1,0,1)), f.x), mix(mh(i + vec3(0,1,1)), mh(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+        return mix(mix(mix(hash13(i), hash13(i + vec3(1,0,0)), f.x), mix(hash13(i + vec3(0,1,0)), hash13(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash13(i + vec3(0,0,1)), hash13(i + vec3(1,0,1)), f.x), mix(hash13(i + vec3(0,1,1)), hash13(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       { float n = mn(vMudP * 180.0) * 0.55 + mn(vMudP * 700.0) * 0.45; mudGrit = smoothstep(1.0 - uMud, 1.25 - uMud, n) * step(0.001, uMud);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.73, 0.69), mudGrit * 0.5); }`)

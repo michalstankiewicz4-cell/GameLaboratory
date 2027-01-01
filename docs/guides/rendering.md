@@ -23,6 +23,8 @@ Silnik (`vendor/three/`) i pokazy (`pokazy/lib/three-0.188/`, także „Skraj la
 - **WebGPU („Skraj lasu”)**: przebieg cieni liczy `colorNode` tylko dla materiału z przezroczystością, więc `discard()` w `colorNode` nie wycina już dziur
   w cieniu (pod drzewami znikły plamy słońca). Wycięcia liści, sierści i trawy są w `maskNode`. Światło półkuli bez odbić: `SkyLightNode` w `js/sky.js`
   tego pokazu (`HemisphereLight.registerNode`). WebGPU da się sprawdzić bez karty graficznej: Chromium z `--use-webgpu-adapter=swiftshader`.
+- **Losowość w shaderze** — tylko z `js/core/hash.js` (`HASH_GLSL`: `hash12`, `hash13`, `hash22`; TSL `js/render/gpu/hash.js`), nigdy `fract(sin(…))`:
+  na każdej karcie wychodziłby inny wzór. Opis i uwaga o argumentach na górze pliku.
 - **Silnik na WebGPU**: próba na laboratorium minerałów, spis shaderów i wnioski — [`../tools/webgpu.md`](../tools/webgpu.md).
 - Przejrzany cały [przewodnik migracji](https://github.com/mrdoob/three.js/wiki/Migration-Guide) od r180 do r188. Nie używamy niczego z usuniętych dodatków
   (`SSRPass`, `SSAOPass`, `TAARenderPass`, `Water2`, `LightProbe`…). Bez mapy otoczenia woda i metal są trochę jaśniejsze (np. Transformator, ok. 3%).

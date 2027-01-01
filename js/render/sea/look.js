@@ -20,6 +20,7 @@ import { createSpaceFx } from '../space-fx.js';
 import { keepTarget } from '../target.js';
 import { createScreenAO } from '../screen-ao.js';
 import { createFastDof } from '../film/fast-dof.js';
+import { HASH_GLSL } from '../../core/hash.js';
 export const LOOK_DEFAULTS = {
   exposure: 1.1, autoExposure: 0, autoTarget: 0.22, tone: 0, contrast: 1.0, saturation: 1.0, vibrance: 0, temperature: 0, tint: 0,
   bloom: 0.5, vignette: 0.3, grain: 0.15, ca: 0, distortion: 0, droplets: 0, dirt: 0, glare: 0, sharpen: 0,
@@ -40,9 +41,9 @@ uniform vec3 sunScreen;            // xy in 0..1, z = above the horizon and in f
 uniform sampler2D tDepth; uniform mat4 proj, projInv; uniform vec3 sunView; uniform float contact;   // contact shadow
 uniform sampler2D tAO; uniform vec2 aoSize; uniform float ao;                                          // ambient occlusion (half resolution)
 varying vec2 vUv;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+${HASH_GLSL}
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+  return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y); }
 vec3 tex(vec2 uv){ return texture2D(tColor, uv).rgb; }
 vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 vec3 hable1(vec3 x){ return ((x * (0.15 * x + 0.05) + 0.004) / (x * (0.15 * x + 0.5) + 0.06)) - 0.0667; }
@@ -63,11 +64,11 @@ vec3 drops(vec2 uv, float amount){
   vec3 o = vec3(0.0);
   for (int l = 0; l < 2; l++) {
     vec2 g = p * (1.0 + float(l) * 0.8) + float(l) * 3.7, id = floor(g), f = fract(g) - 0.5;
-    float h = hash(id + float(l) * 17.0);
+    float h = hash12(id + float(l) * 17.0);
     if (h > amount * 0.4) continue;
     float slide = fract(time * 0.03 * h + h * 7.0);
-    vec2 c = vec2(hash(id + 3.1) - 0.5, (hash(id + 5.7) - 0.5) * 0.6 - slide * 0.3) * 0.6;
-    float r = 0.1 + 0.28 * hash(id + 9.3), d = length((f - c) * vec2(1.0, 1.15));
+    vec2 c = vec2(hash12(id + 3.1) - 0.5, (hash12(id + 5.7) - 0.5) * 0.6 - slide * 0.3) * 0.6;
+    float r = 0.1 + 0.28 * hash12(id + 9.3), d = length((f - c) * vec2(1.0, 1.15));
     float m = smoothstep(r, r * 0.65, d);
     o.xy += (f - c) * m * -0.035 / (1.0 + float(l)); o.z = max(o.z, m);
   }
@@ -172,7 +173,7 @@ void main(){
   col = (col - 0.5) * contrast + 0.5;
   if (vignette > 0.0) col *= 1.0 - smoothstep(0.25, 1.05, length(q * vec2(1.0, 0.85)) * 1.25) * vignette * 0.75;
   if (distortion > 0.0) { vec2 e = abs(uv - 0.5) * 2.0; col *= (1.0 - smoothstep(0.96, 1.02, max(e.x, e.y))); }   // black beyond the glass
-  if (grain > 0.0) col += (hash(vUv * res + fract(time) * 91.0) - 0.5) * grain * 0.09 * (1.2 - l);
+  if (grain > 0.0) col += (hash12(vUv * res + fract(time) * 91.0) - 0.5) * grain * 0.09 * (1.2 - l);
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 

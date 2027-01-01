@@ -15,6 +15,7 @@
 // odsunięta do środka; kryształy kwarcu — instancje słupków sześciokątnych z piramidami, rosnące od ściany ku środkowi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { mulberry32nz } from '../../core/rng.js';
+import { HASH_GLSL } from '../../core/hash.js';
 
 export const AGATE_KINDS = {
   botswana: { name: 'Botswana agate', namePl: 'Agat z Botswany', wall: 1, cavity: 0, level: 0, rind: 0.0022,
@@ -96,8 +97,8 @@ function bandTexture(pal, thin, len, R, n = 2048) {
 }
 
 const NOISE_GLSL = `
-float agH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float agN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(agH(i), agH(i + vec2(1, 0)), f.x), mix(agH(i + vec2(0, 1)), agH(i + vec2(1, 1)), f.x), f.y); }
+${HASH_GLSL}
+float agN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y); }
 float agF(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * agN(p); p *= 2.03; a *= 0.5; } return s; }`;
 
 export function makeAgate(spec0 = {}, T = (pl) => pl) {

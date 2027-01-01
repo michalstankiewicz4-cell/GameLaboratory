@@ -5,11 +5,11 @@
 // cienia kontaktowego, przyciemnienia zakamarków, głębi ostrości i podziału A/B — set() z taką wartością zgłasza błąd.
 // GpuLook(renderer): set(parametry), setAA(tak | nie), setScale(k), resize(w, h), render(scena, kamera, cel)
 import { RenderTarget, QuadMesh, NodeMaterial, HalfFloatType, LinearMipmapLinearFilter, Vector2, NoBlending } from '../../../vendor/three/three.webgpu.js';
-import { Fn, If, clamp, dot, float, fract, length, log2, mat3, max, min, mix, pow, screenUV, select, sin, smoothstep, texture, uniform, vec2, vec3, vec4 } from '../../../vendor/three/three.tsl.js';
+import { Fn, If, clamp, dot, float, fract, length, log2, mat3, max, min, mix, pow, screenUV, select, smoothstep, texture, uniform, vec2, vec3, vec4 } from '../../../vendor/three/three.tsl.js';
 import { LOOK_DEFAULTS } from '../sea/look.js';
+import { hash12 } from './hash.js';
 
 const DONE = new Set(['exposure', 'tone', 'contrast', 'saturation', 'vibrance', 'temperature', 'tint', 'bloom', 'vignette', 'grain', 'autoTarget']);
-const hash = (p) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453));
 const aces = (x) => clamp(x.mul(x.mul(2.51).add(0.03)).div(x.mul(x.mul(2.43).add(0.59)).add(0.14)), 0, 1);
 const hable1 = (x) => x.mul(x.mul(0.15).add(0.05)).add(0.004).div(x.mul(x.mul(0.15).add(0.5)).add(0.06)).sub(0.0667);
 const hable = (x) => clamp(hable1(x.mul(2)).div(hable1(vec3(11.2))), 0, 1);
@@ -43,7 +43,7 @@ export class GpuLook {
       col.assign(col.sub(0.5).mul(u.contrast).add(0.5));
       col.mulAssign(smoothstep(0.25, 1.05, length(q.mul(vec2(1, 0.85))).mul(1.25)).mul(u.vignette).mul(0.75).oneMinus());
       // wiersze liczone od dołu, jak w WebGL — to samo ziarno w tym samym miejscu
-      col.addAssign(hash(vec2(uv.x, uv.y.oneMinus()).mul(this.res).add(fract(this.time).mul(91))).sub(0.5).mul(u.grain).mul(0.09).mul(float(1.2).sub(l)));
+      col.addAssign(hash12(vec2(uv.x, uv.y.oneMinus()).mul(this.res).add(fract(this.time).mul(91))).sub(0.5).mul(u.grain).mul(0.09).mul(float(1.2).sub(l)));
       return vec4(clamp(col, 0, 1), 1);
     })();
     this.quad = new QuadMesh(this.mat); this.resize(innerWidth, innerHeight);

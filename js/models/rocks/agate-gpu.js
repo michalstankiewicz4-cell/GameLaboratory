@@ -3,11 +3,11 @@
 // Komentarze o tym, co jest czym w kamieniu, są w agate.js; zmiana wyglądu tam = zmiana tutaj.
 import { MeshPhysicalNodeMaterial, FrontSide } from '../../../vendor/three/three.webgpu.js';
 import { Discard, Fn, If, attribute, clamp, cos, diffuseColor, dot, float, floor, fract, max, mix, modelViewMatrix, normalize, positionLocal, positionViewDirection, pow, property, sin, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4 } from '../../../vendor/three/three.tsl.js';
+import { hash12 } from '../../render/gpu/hash.js';
 
-const agH = (p) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453));
 const agN = Fn(([p]) => {
   const i = floor(p).toVar(), f = fract(p).toVar(), u = f.mul(f).mul(f.mul(-2).add(3)).toVar();
-  return mix(mix(agH(i), agH(i.add(vec2(1, 0))), u.x), mix(agH(i.add(vec2(0, 1))), agH(i.add(vec2(1, 1))), u.x), u.y);
+  return mix(mix(hash12(i), hash12(i.add(vec2(1, 0))), u.x), mix(hash12(i.add(vec2(0, 1))), hash12(i.add(vec2(1, 1))), u.x), u.y);
 });
 const agF = (p) => { let s = float(0); for (let i = 0; i < 5; i++) s = s.add(agN(p.mul(2.03 ** i)).mul(0.5 ** (i + 1))); return s; };
 

@@ -9,6 +9,7 @@ import { GLSL_FOAMMAP } from './foamkit.js';
 
 export const MAXW = 16;
 import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+import { HASH_GLSL } from '../../core/hash.js';
 
 /* ---------------- sea states and looks ---------------- */
 // Hs: significant wave height (m), Lp: peak wavelength (m), chop: steepness 0..1, spread: directional spread (deg)
@@ -130,19 +131,19 @@ float waveHeight(vec2 p) { vec3 n; float f; vec3 d = gerstner(p, n, f); return d
 // Ice floes as Voronoi cells in the water's own frame (they drift with it), and the lane a ship breaks through them.
 export const GLSL_ICE = /* glsl */`
 uniform vec4 uIce;   // floe cover 0..1, floe size (m), freeboard (m), lane behind the ship (1/0)
-vec2 icHash2(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+${HASH_GLSL}
 vec3 icVoro(vec2 g) {                                // x: distance to the cell's edge (cell units), y: the cell's random value
   vec2 ci = floor(g), f = fract(g); float d1 = 9.0, d2 = 9.0; vec2 id = vec2(0.0);
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-    vec2 o = vec2(float(i), float(j)), c = o + 0.12 + 0.76 * icHash2(ci + o) - f; float d = dot(c, c);
+    vec2 o = vec2(float(i), float(j)), c = o + 0.12 + 0.76 * hash22(ci + o) - f; float d = dot(c, c);
     if (d < d1) { d2 = d1; d1 = d; id = ci + o; } else if (d < d2) d2 = d;
   }
-  return vec3((sqrt(d2) - sqrt(d1)) * 0.5, icHash2(id + 3.7).x, 0.0);
+  return vec3((sqrt(d2) - sqrt(d1)) * 0.5, hash22(id + 3.7).x, 0.0);
 }
 // w: the water's frame (floes drift with it), s: the ship's frame (the lane stays behind the ship);
 // returns x: 1 on ice, y: metres to the floe's edge, z: the floe's random value
 float icNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(icHash2(i).x, icHash2(i + vec2(1, 0)).x, f.x), mix(icHash2(i + vec2(0, 1)).x, icHash2(i + vec2(1, 1)).x, f.x), f.y); }
+  return mix(mix(hash22(i).x, hash22(i + vec2(1, 0)).x, f.x), mix(hash22(i + vec2(0, 1)).x, hash22(i + vec2(1, 1)).x, f.x), f.y); }
 float gIceK = 1.0;                                  // regions scale the cover per place (RegionKit)
 vec3 iceAt(vec2 w, vec2 s) {
   float cover = uIce.x * gIceK;
@@ -399,8 +400,7 @@ export function waterMaterial(u, opt = {}) {
           vec2 rr = vec2(0.0);
           for (int l = 0; l < 2; l++) {
             vec2 g = vXZ * (l == 0 ? 2.2 : 3.1) + float(l) * 7.3, ci = floor(g), cf = fract(g) - 0.5;
-            float h1 = fract(sin(dot(ci, vec2(127.1, 311.7))) * 43758.5453), h2 = fract(sin(dot(ci, vec2(269.5, 183.3))) * 43758.5453);
-            vec2 c = vec2(h1, h2) * 0.6 - 0.3;
+            vec2 h = hash22(ci), c = h * 0.6 - 0.3; float h1 = h.x, h2 = h.y;
             float t = fract(uTime * (0.9 + h1 * 0.6) + h2), on = step(h1 * 0.7 + 0.3, uRain + 0.25);
             vec2 dv = cf - c; float r = length(dv), ring = r - t * 0.45;
             float w = exp(-ring * ring * 900.0) * (1.0 - t) * on;

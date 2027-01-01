@@ -16,6 +16,7 @@
 // Wymiary w metrach. Gęstość cząstek: QUALITY.fx (js/render/quality.js).
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { fxCount } from '../../quality.js';
+import { HASH_GLSL } from '../../../core/hash.js';
 
 // paliwa: barwa płomienia (mnożnik), szybkość emisji, barwa i gęstość dymu, iskry, życie płomienia (× wysokość)
 export const FUELS = {
@@ -28,9 +29,9 @@ export const FIRE_DEFAULTS = { flames: 7000, smoke: 3500, embers: 2500, lights: 
 
 /* ---------------- shadery ---------------- */
 const NOISE = /* glsl */`
-float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+${HASH_GLSL}
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+  return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += vn(p) * a; p = p * 2.03 + 17.1; a *= 0.5; } return s; }
 `;
 // barwa z temperatury 0…1 (przybliżenie ciała doskonale czarnego dla płomienia)

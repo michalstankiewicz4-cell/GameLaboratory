@@ -16,6 +16,7 @@ import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
 import { createSun, applyShadows, SHADOW_DEFAULT } from '../render/shadows.js';   // kaskady i miękki półcień
 import { makeMaterial, PRESETS as MAT_PRESETS } from '../render/materials/matkit.js';   // trawa gruntu (MatKit)
 import { envOnlyReflections } from '../render/env-reflections.js';
+import { HASH_GLSL } from '../core/hash.js';
 
 envOnlyReflections();   // światło nieba odbija się raz — w mapie otoczenia
 
@@ -85,9 +86,9 @@ export function createStage(renderer, scene, opts = {}) {
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGrassW = (modelMatrix * vec4(transformed, 1.0)).xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec2 vGrassW;
-      float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+${HASH_GLSL}
       float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(gHash(i), gHash(i + vec2(1, 0)), f.x), mix(gHash(i + vec2(0, 1)), gHash(i + vec2(1, 1)), f.x), f.y); }`)
+        return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y); }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       { float a = gNoise(vGrassW / 25.0), b = gNoise(vGrassW / 90.0 + 7.3), c = gNoise(vGrassW / 6.0 + 3.1);
         float lush = a * 0.55 + b * 0.45;

@@ -2,6 +2,7 @@
 // Obliczenia bez zmian; liczby na klatkę (60 Hz). Metody działają na „roju” — tablice położeń statków; laboratorium podaje
 // je przez gospodarza w effects.js (EffectKit).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { HASH_GLSL } from '../../core/hash.js';
 
 /**
  * Boosters' force fields: a gentle ball of octagonal cells in pinks round every booster (drawn on the
@@ -39,7 +40,7 @@ const FRAG = `
   varying vec3 vN;
   varying vec3 vV;
   float oct(vec2 q) { q = abs(q); return max(max(q.x, q.y), (q.x + q.y) * 0.70710678); }
-  float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+${HASH_GLSL}
   void main() {
     vec3 n = normalize(vObj), a = abs(n);
     vec2 uv; float face;
@@ -51,7 +52,7 @@ const FRAG = `
     vec2 cid = floor(g);
     float d = oct(fract(g) - 0.5);
     float edge = 1.0 - smoothstep(0.0, line, abs(0.5 - d));
-    float h = hash(vec3(cid, face + seed));
+    float h = hash13(vec3(cid, face + seed));
     float shimmer = 0.55 + 0.45 * sin(time * 1.7 + h * 6.2832);
     float inSquare = step(0.5, d); // the small squares between the octagons
     vec3 cell = mix(colA, colB, h * 0.6 + inSquare * 0.4);

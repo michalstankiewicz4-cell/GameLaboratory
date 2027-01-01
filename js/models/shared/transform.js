@@ -9,6 +9,7 @@
 //     drobiazgów, z uproszczoną geometrią, która co klatkę przejmuje ustawienie części modelu bliskiego (follow).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { simplified } from '../../render/simplify.js';
+import { HASH_GLSL } from '../../core/hash.js';
 
 export const inTree = (o, root) => { for (; o; o = o.parent) if (o === root) return true; return false; };
 // cienki kawałek (lina, pręt, poręcz): walec cieńszy niż 9 cm albo drugi wymiar poniżej 12 cm
@@ -166,11 +167,11 @@ export function patchMaterial(mat, uniforms) {
   mat.onBeforeCompile = (sh, r) => {
     if (prev) prev(sh, r);
     Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = 'attribute float aHit;\nuniform sampler2D tDamage; uniform float uDamageN, uDamageT;\nvarying float vDmg, vFire;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = HASH_GLSL + 'attribute float aHit;\nuniform sampler2D tDamage; uniform float uDamageN, uDamageT;\nvarying float vDmg, vFire;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float hu = (aHit + 0.5) / uDamageN;
       vec4 dm = texture2D(tDamage, vec2(hu, 0.25)), cen = texture2D(tDamage, vec2(hu, 0.75));
       float dmg = dm.r; vDmg = dmg;
-      float jit = fract(sin(float(gl_VertexID) * 12.9898 + aHit * 7.31) * 43758.5453);
+      float jit = hash12(vec2(float(gl_VertexID), aHit));
       vFire = (cen.w > 0.5 && cen.w < 1.5) ? smoothstep(0.8, 1.0, dmg) * step(0.55, jit) : 0.0;   // embers in wrecked superstructure only
       if (cen.w < 0.5) transformed -= normal * dmg * dmg * (0.25 + 0.45 * jit);                          // hull: dented plating
       else if (cen.w < 1.5) {                                                                                  // superstructure: buckles, then collapses

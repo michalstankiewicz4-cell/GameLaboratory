@@ -2,6 +2,7 @@
 // Obliczenia bez zmian; liczby na klatkę (60 Hz). Metody działają na „roju” — tablice położeń statków; laboratorium podaje
 // je przez gospodarza w effects.js (EffectKit).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { HASH_GLSL } from '../../core/hash.js';
 
 /**
  * Cutters' sheets: from the ship to the row it is cutting, a flat beam — a red ray along each edge and a
@@ -25,11 +26,11 @@ const FRAG = `
   uniform vec3 colSheet;
   uniform vec3 colEdge;
   varying vec2 vS;
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+${HASH_GLSL}
   float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);
   }
   void main() {
     float s = vS.x, a = vS.y;

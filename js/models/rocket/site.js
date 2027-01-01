@@ -5,6 +5,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { worldUV } from '../workshop/stone-saw.js';
 import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
+import { HASH_GLSL } from '../../core/hash.js';
 
 const add = (p, geo, mat, name, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; m.name = name; p.add(m); return m; };
 const box = (p, w, h, d, mat, name, x, y, z, tile = 0.8) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); worldUV(g, tile); g.translate(-x, -y, -z); return add(p, g, mat, name, x, y, z); };
@@ -14,9 +15,9 @@ export function makeFields(R = 5600) {
   const m = makeMaterial(PRESETS.grass, { res: 1024 }).material; m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vXZ = position.xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec2 vXZ; float fh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float fn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(fh(i), fh(i+vec2(1,0)), f.x), mix(fh(i+vec2(0,1)), fh(i+vec2(1,1)), f.x), f.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
+varying vec2 vXZ;${HASH_GLSL} float fn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hash12(i), hash12(i+vec2(1,0)), f.x), mix(hash12(i+vec2(0,1)), hash12(i+vec2(1,1)), f.x), f.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
  { float fw = max(fwidth(vMapUv.x), fwidth(vMapUv.y)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.098, 0.140, 0.040), smoothstep(0.004, 0.035, fw)); }   // z daleka średnia barwa — bez widocznego powtarzania
- { vec2 w = vXZ + 9.0 * (vec2(fn(vXZ * 0.006), fn(vXZ * 0.006 + 31.0)) - 0.5); vec2 q = mat2(0.94, -0.34, 0.34, 0.94) * w; float row = floor(q.y / 260.0), k = q.x / (46.0 + 50.0 * fh(vec2(row, 3.0))) + 7.0 * fh(vec2(row, 9.0)); float id = fh(vec2(floor(k), row)), ex = min(fract(k), 1.0 - fract(k)) * 60.0, ey = min(fract(q.y / 260.0), 1.0 - fract(q.y / 260.0)) * 260.0;
+ { vec2 w = vXZ + 9.0 * (vec2(fn(vXZ * 0.006), fn(vXZ * 0.006 + 31.0)) - 0.5); vec2 q = mat2(0.94, -0.34, 0.34, 0.94) * w; float row = floor(q.y / 260.0), k = q.x / (46.0 + 50.0 * hash12(vec2(row, 3.0))) + 7.0 * hash12(vec2(row, 9.0)); float id = hash12(vec2(floor(k), row)), ex = min(fract(k), 1.0 - fract(k)) * 60.0, ey = min(fract(q.y / 260.0), 1.0 - fract(q.y / 260.0)) * 260.0;
    vec3 c = id < 0.3 ? vec3(1.0) : id < 0.45 ? vec3(1.9, 1.45, 0.75) : id < 0.6 ? vec3(1.15, 0.78, 0.55) : id < 0.75 ? vec3(0.75, 1.02, 0.6) : id < 0.88 ? vec3(1.5, 1.35, 0.8) : vec3(0.6, 0.85, 0.55);
    float rows = 1.0 + 0.10 * sin(q.x * 4.2) * step(0.3, id) * clamp(1.0 - fwidth(q.x) * 1.4, 0.0, 1.0); float far = smoothstep(75.0, 95.0, length(vXZ)); c *= rows; c = mix(c, vec3(0.8, 0.95, 0.6), (1.0 - smoothstep(0.8, 1.8, min(ex, ey))) * 0.7); if (ey < 2.2) c = vec3(1.7, 1.45, 1.1);
    c *= 0.86 + 0.3 * fn(vXZ * 0.03) ; diffuseColor.rgb *= mix(vec3(1.0) * (0.9 + 0.2 * fn(vXZ * 0.11)), c, far); }`); };

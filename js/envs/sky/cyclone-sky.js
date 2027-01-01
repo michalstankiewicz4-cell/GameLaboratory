@@ -8,11 +8,12 @@
 //   view — { rel [x, z] km (scena od środka), Rm km, sign (1 — północna, −1 — południowa), at: cycloneAt(...), ct — czas
 //   cyklonu (s) } albo null
 import * as THREE from '../../../vendor/three/three.module.js';
+import { HASH_GLSL } from '../../core/hash.js';
 
 const NOISE = /* glsl */`
-float cyH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+${HASH_GLSL}
 float cyN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(cyH(i), cyH(i + vec2(1, 0)), f.x), mix(cyH(i + vec2(0, 1)), cyH(i + vec2(1, 1)), f.x), f.y); }
+  return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y); }
 float cyF(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * cyN(p); p *= 2.03; a *= 0.5; } return s; }`;
 const LAYER_VS = 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
 const LAYER_FS = /* glsl */`

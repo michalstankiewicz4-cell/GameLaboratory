@@ -13,6 +13,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { keepTarget } from '../../render/target.js';
 import { SPECIES, growPlant, plantMaterials, leafTexture, barkTexture, windUniforms } from './plantkit.js';
 import { GLSL_LAND, biomeLayers } from '../../envs/land/landkit.js';
+import { HASH_GLSL } from '../../core/hash.js';
 
 export function plantLight() {
   return {
@@ -218,7 +219,7 @@ export function grassField(landU, biome, wind, light, { R = 45, spacing = 0.6, r
       uniform sampler2D tForest; uniform float uForestOn;     // forest cover: little grass on the litter under the trees
       uniform float uWind, uTime; uniform vec2 uWindDir;
       varying vec3 vCol; varying vec3 vN; varying float vT, vDist;
-      float gh(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+${HASH_GLSL}
       void main() {
         float T = 2.0 * uGrass.x;
         vec2 base = aOff.xy + floor((cameraPosition.xz - aOff.xy) / T + 0.5) * T;        // the tile follows the camera
@@ -235,20 +236,20 @@ export function grassField(landU, biome, wind, light, { R = 45, spacing = 0.6, r
         float keep = step(aOff.w, dens) * smoothstep(0.35, 0.9, h) * (1.0 - smoothstep(0.55, 0.8, slope)) * (1.0 - smoothstep(0.5, 0.65, high));
         float d = length(base - cameraPosition.xz);
         float sc = keep * smoothstep(uGrass.x, uGrass.x * 0.7, d);
-        float H = (dot(bw, vec4(0.45, 0.6, 0.32, 0.35)) + dot(bw2, vec4(0.16, 0.25, 0.7, 0.95)) + dot(bw3.rgb, vec3(0.65, 0.7, 0.25))) * (0.6 + 0.8 * gh(base));
+        float H = (dot(bw, vec4(0.45, 0.6, 0.32, 0.35)) + dot(bw2, vec4(0.16, 0.25, 0.7, 0.95)) + dot(bw3.rgb, vec3(0.65, 0.7, 0.25))) * (0.6 + 0.8 * hash12(base));
         float c = cos(aOff.z), s = sin(aOff.z);
         vec3 p = position * vec3(1.0, H, 1.0) * sc;
         p = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
         // gusts roll across the grass: a travelling wave plus a little flutter
         float gust = 0.5 + 0.5 * sin(dot(base, uWindDir) * 0.22 - uTime * 2.3) * (0.6 + 0.4 * sin(dot(base, vec2(-uWindDir.y, uWindDir.x)) * 0.07 + uTime * 0.5));
-        float bend = aT * aT * H * uWind * (0.35 + 0.65 * gust) * 0.8 + aT * 0.03 * sin(uTime * 5.0 + gh(base) * 30.0) * uWind;
+        float bend = aT * aT * H * uWind * (0.35 + 0.65 * gust) * 0.8 + aT * 0.03 * sin(uTime * 5.0 + hash12(base) * 30.0) * uWind;
         p.xz += uWindDir * bend * sc; p.y -= bend * bend * 0.4 * sc;
         vec3 wp = vec3(base.x + p.x, h + p.y - 0.03, base.y + p.z);
         vec3 nn = normal; nn = vec3(nn.x * c - nn.z * s, nn.y, nn.x * s + nn.z * c);
         vN = normalize(mix(vec3(0.0, 1.0, 0.0), nn, 0.5)); vT = aT; vDist = d;
         // colour by biome: northern muted green with dry blades, lowland lush, desert straw; taiga dark, tundra olive and
         // russet, mountain meadow fresh, steppe golden, savanna tan, wetland sedge, tropical lush, volcanic sparse and dry
-        float v = gh(base + 3.1);
+        float v = hash12(base + 3.1);
         vec3 cn = mix(vec3(0.16, 0.2, 0.08), vec3(0.32, 0.3, 0.16), v * 0.7), cp = mix(vec3(0.18, 0.27, 0.07), vec3(0.3, 0.36, 0.12), v), cd = mix(vec3(0.5, 0.42, 0.25), vec3(0.62, 0.55, 0.34), v);
         vec3 cta = mix(vec3(0.13, 0.17, 0.07), vec3(0.24, 0.24, 0.12), v * 0.8), ctu = mix(vec3(0.3, 0.28, 0.15), vec3(0.42, 0.24, 0.14), v * 0.6);
         vec3 cal = mix(vec3(0.2, 0.32, 0.09), vec3(0.32, 0.4, 0.14), v), cst = mix(vec3(0.52, 0.45, 0.25), vec3(0.62, 0.55, 0.32), v), csa = mix(vec3(0.6, 0.5, 0.27), vec3(0.7, 0.6, 0.34), v);

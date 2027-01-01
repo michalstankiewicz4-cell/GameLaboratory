@@ -38,7 +38,7 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
 - [x] **2. Wspólny stan środowiska** w silniku, same dane: temperatura, wilgotność gruntu, grubość śniegu, wiatr, pora roku (0.249.0;
   `js/envs/conditions.js`, `docs/scene/conditions.md`). Odczytują go na razie rośliny i pojazdy; teren i woda — gdy pokażą śnieg i mokry grunt (punkt 5).
 - [x] **3. Bieg potoków**, same dane, na każdym lądzie (0.250.0; `js/envs/land/streams.js`, `docs/labs/land.md` „Streams”).
-- [ ] **4. Przejście na WebGPU** (niżej).
+- [ ] **4. Przejście na WebGPU** (niżej). Zrobione: spis i próba na minerałach (0.252.0), losowość w shaderach bez `sin()` (0.252.1); dalsza kolejność w `docs/tools/webgpu.md`.
 - [ ] **5. Na WebGPU**: mokra ziemia, kałuże, śnieg i zaspy; woda w potokach i wodospady; lawa i dym; kafle i duży teren; gejzery, lawiny, osuwiska.
 
 ## Przejście z WebGL na WebGPU (właściciel, 2026-12-30: do zrobienia, termin do ustalenia)

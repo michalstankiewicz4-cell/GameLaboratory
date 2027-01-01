@@ -2,8 +2,9 @@
 // (każdy zna czas i miejsce narodzin; ruch, wzrost i zanik liczy shader), płomień przy dyszy, iskry.
 //   createPlume(scene) → { emit(p, v, size, dens, life), spark(p, v), flame(p, dir, L, k), update(t, wind, env), clear() }
 import * as THREE from '../../../vendor/three/three.module.js';
+import { HASH_GLSL } from '../../core/hash.js';
 const N = 11000, NSP = 700;
-const NOISE = `float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); } float fbm(vec2 p){ return 0.5*vn(p)+0.27*vn(p*2.1+7.3)+0.15*vn(p*4.3+1.7)+0.08*vn(p*8.9); }`;
+const NOISE = `${HASH_GLSL} float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hash12(i), hash12(i+vec2(1,0)), f.x), mix(hash12(i+vec2(0,1)), hash12(i+vec2(1,1)), f.x), f.y); } float fbm(vec2 p){ return 0.5*vn(p)+0.27*vn(p*2.1+7.3)+0.15*vn(p*4.3+1.7)+0.08*vn(p*8.9); }`;
 export function createPlume(scene) {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const A = (n, z) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * z), z).setUsage(THREE.DynamicDrawUsage); return a; }, org = A(N, 4), vel = A(N, 4), prm = A(N, 4); prm.array.fill(0); for (let i = 0; i < N; i++) org.array[i * 4 + 3] = -1e6; g.setAttribute('aO', org); g.setAttribute('aV', vel); g.setAttribute('aP', prm); g.instanceCount = N;

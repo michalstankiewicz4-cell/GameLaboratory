@@ -2,6 +2,7 @@
 // bright areas, ACES tone mapping, gamma, a soft vignette and fine film grain.
 // Settings (live): scale (render resolution 0.5–1), aa (4× MSAA), bloom, bright, sat (colour saturation 0 grey … 1 natural … 1.6).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { HASH_GLSL } from '../../core/hash.js';
 
 const VERT = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 
@@ -10,7 +11,7 @@ uniform sampler2D tColor;
 uniform vec2 texel,res;
 uniform float bright,time,bloom,sat;
 varying vec2 vUv;
-float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+${HASH_GLSL}
 vec3 col(vec2 uv){return texture2D(tColor,uv).rgb;}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -27,7 +28,7 @@ void main(){
   c=pow(aces(c*1.05),vec3(1./2.2));
   c=max(mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,sat),0.);
   c*=1.-smoothstep(.35,.95,length(vUv-.5))*.35;
-  c+=(hash(uv*res+fract(time)*91.)-.5)*.025;
+  c+=(hash12(uv*res+fract(time)*91.)-.5)*.025;
   gl_FragColor=vec4(c,1.);
 }`;
 

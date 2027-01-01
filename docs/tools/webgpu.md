@@ -18,9 +18,8 @@ Silnik dalej rysuje przez WebGL — nic z obecnych stron nie zostało przełącz
 | `js/models/rocks/agate-gpu.js` | przekrój agatu w TSL; model `agate.js` bez zmian |
 | `vendor/three/three.webgpu.js`, `three.nodes.js`, `three.tsl.js` | oficjalna paczka npm r188, suma kontrolna w `SHA256.txt` |
 
-**Obraz** (Chromium z programowym WebGPU, 600 × 680, różnica na piksel w skali 0–255, razem z ziarnem obrazu):
-geoda agatowa 1,4, dwie połówki agatu onyksowego 1,1, ametyst z bliska 1,7, średnia jasność ta sama do 0,1. Nowy kod na WebGL2: 0,3–0,5.
-Tygrysie oko 4,6 — inny układ pasm (niżej, `sin()`).
+**Obraz** (Chromium z programowym WebGPU, 600 × 680, średnia różnica na piksel w skali 0–255): geoda agatowa 0,7, tygrysie oko 0,6,
+średnia jasność ta sama do 0,2. Nowy kod na WebGL2: 0,5. Przed wspólną losowością było 1,4 i 4,6 (inny układ pasm).
 
 **Szybkość**: nie znamy jej jeszcze. Programowy renderer nie mówi nic o prawdziwej karcie (raz szybszy był jeden, raz drugi) —
 trzeba zmierzyć na komputerze z kartą graficzną.
@@ -29,9 +28,11 @@ trzeba zmierzyć na komputerze z kartą graficzną.
 
 1. **Modele zostają.** Nowy renderer używa tego samego `three.core.js`, więc geometria, światła i zwykłe materiały działają
    bez zmian. Wymienia się tylko wygląd: łatki GLSL i własne materiały, w osobnym pliku obok modelu (`…-gpu.js`).
-2. **Losowość z `sin()` trzeba zmienić najpierw.** `fract(sin(x) · 43758,5)` daje na WebGPU inne liczby niż na WebGL, bo każde API
-   i każda karta liczy `sin` dużej liczby trochę inaczej. Wzór z takiego szumu ma inny układ. Losowość na liczbach całkowitych
-   wychodzi wszędzie tak samo — można ją wprowadzić już teraz na WebGL (wzory raz się przesuną).
+2. **Losowość z `sin()` trzeba było zmienić najpierw** — zrobione w 0.252.1. `fract(sin(x) · 43758,5)` daje na WebGPU inne liczby
+   niż na WebGL, bo każde API i każda karta liczy `sin` dużej liczby trochę inaczej. Teraz wszystkie shadery biorą losowość
+   z `js/core/hash.js` (`HASH_GLSL`; TSL: `js/render/gpu/hash.js`): liczy na bitach, więc WebGL, WebGPU i JavaScript dają
+   dokładnie te same liczby. Argument musi być dokładny: numer kratki albo stała, a kilka liczb podaje się osobno.
+   Próby LS-01, LS-02 (ta druga pilnuje, żeby `sin()` nie wrócił).
 3. **Punkty mają na WebGPU zawsze 1 piksel.** Iskry, dym i gwiazdy z `gl_PointSize` trzeba zamienić na małe prostokąty (instancje).
 4. **Wygładzanie** ma tylko 4 próbki (dziś można wybrać 2, 4 albo 8).
 5. **Odczyt pikseli** z karty jest na WebGPU tylko asynchroniczny (piana, grunt planet, Pixel Studio).
@@ -48,23 +49,23 @@ trzeba zmierzyć na komputerze z kartą graficzną.
 <!-- spis -->
 | Rodzina | Pliki | Łatki materiałów | Własne materiały | Linie GLSL |
 |---|---|---|---|---|
-| potok kamery i cienie | 12 | 0 | 11 | 596 |
-| niebo, woda, ląd (scena bazowa) | 15 | 3 | 11 | 1057 |
+| potok kamery i cienie | 12 | 0 | 11 | 597 |
+| niebo, woda, ląd (scena bazowa) | 15 | 3 | 11 | 1056 |
 | materiały modeli | 36 | 23 | 11 | 1534 |
 | materiały i zjawiska (`js/render`, `js/scene`) | 27 | 15 | 8 | 613 |
 | kosmos | 10 | 0 | 10 | 1065 |
 | efekty | 10 | 0 | 10 | 340 |
 | ciecze, gazy, odłamki | 3 | 2 | 1 | 86 |
 | postacie z SDF | 3 | 0 | 1 | 551 |
-| strony: laboratoria, start, narzędzia | 16 | 4 | 9 | 345 |
-| **razem** | 132 | 47 | 72 | 6187 |
+| strony: laboratoria, start, narzędzia | 17 | 4 | 9 | 355 |
+| **razem** | 133 | 47 | 72 | 6197 |
 
-Cechy, które trzeba zmienić, a nie tylko przepisać: losowość z `sin()` — 18 plików, rozmiar punktów (`gl_PointSize`) — 16, zmiana fragmentów Three.js (`ShaderChunk`) — 10, odczyt pikseli — 5, bufor szablonu — 1.
+Cechy, które trzeba zmienić, a nie tylko przepisać: losowość z `sin()` — 1 plików, rozmiar punktów (`gl_PointSize`) — 16, zmiana fragmentów Three.js (`ShaderChunk`) — 10, odczyt pikseli — 5, bufor szablonu — 1.
 <!-- /spis -->
 
-## Proponowana kolejność (nic nie zaczęte)
+## Proponowana kolejność
 
-1. Losowość bez `sin()` — jeszcze na WebGL.
+1. ~~Losowość bez `sin()`~~ — zrobione (0.252.1), jeszcze na WebGL.
 2. Reszta potoku kamery (ponad 50 stron).
 3. Scena bazowa: niebo, woda, ląd i cienie (38 laboratoriów, edytor i gra) — największy i najtrudniejszy krok.
 4. Materiały modeli, rodzina po rodzinie; potem efekty i cząstki, kosmos, postacie z SDF.

@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.252.1 — 2027-01-01 (Jedna losowość w shaderach)
+
+- **Losowość w shaderach liczy się teraz tak samo na każdej karcie**, na WebGL i WebGPU (`js/core/hash.js`, zamiast 18 kopii z `sin()`). Styl został ten sam, ale wzory raz się przesunęły: pasma kamieni, kra, płomienie, trawa, krople, noktowizor.
+- Tygrysie oko jest dzięki temu takie samo na WebGL i WebGPU. Próby LS-01 i LS-02.
+
 ## Program 0.252.0 — 2027-01-01 (Próba WebGPU na laboratorium minerałów)
 
 - **WebGL i WebGPU obok siebie** (nowe narzędzie, `tools/webgpu.html` 0.1.0): ten sam kamień rysowany przez obecny i nowy renderer, wspólna kamera, pomiar czasu klatki na karcie użytkownika. Całe laboratorium na WebGPU: `labs/minerals.html?renderer=webgpu`.
