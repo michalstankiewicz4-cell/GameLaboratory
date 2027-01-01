@@ -4,13 +4,13 @@
 import { grupa } from './grupy.js';
 export const PRIO = {
   // 1. ciało: tego nie przerywa nic
-  choroba: 98, zatrzymany: 97,
+  choroba: 98, zatrzymany: 97, trzymany: 96,
   // 2. zagrożenie
   ucieka: 85, alarm: 83, wola: 82, zamek: 81,
   // 3. ratunek; obsługa, nauczyciele i funkcjonariusze mają służbę ponad własną ucieczką (SLUZBA)
-  gasi: 79, wyprowadza: 78, ratuje: 77, pomaga: 76, rozdziela: 74,
+  gasi: 79, wyprowadza: 78, ratuje: 77, pomaga: 76, obezwladnia: 75, rozdziela: 74,
   // 4. pilne
-  bije: 69, zglasza: 68, zeznaje: 66, wcPilne: 64,
+  bije: 69, zglasza: 68, zeznaje: 66, wcPilne: 64, pielegniarka: 62,
   // 5. obowiązki i umówione sprawy
   zajecia: 59, zbrodnia: 58, spotkanie: 58, dom: 57, kara: 56, czekaZeznania: 57, odetka: 55, zawiadamia: 54, donosi: 53, sprawdza: 52, dywanik: 51, naZajecia: 50, naprawa: 47, mokro: 46, praca: 45, obchod: 45, mycie: 44,
   // 6. potrzeby

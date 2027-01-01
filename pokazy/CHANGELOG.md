@@ -1,5 +1,14 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.22.0
+
+- **Świadkowie** (właściciel): każdy decyduje według odwagi, strachu, stosunku do ofiary i tego, co już dziś widział.
+- **Chwyt od tyłu i powalenie** (właściciel): trzymają do przyjazdu policji, ale nie zawsze im się udaje. Wyrywasz się spacją.
+- **Pielęgniarka i dziekan** (właściciel): ofiara opowiada, co się stało, a pielęgniarka dzwoni do dziekana.
+- **Policja przy drugim biciu albo broni**: mandat, a potem zatrzymanie. Budynek zostaje otwarty.
+- Kadra przerywa bicie także wtedy, gdy ofiara nie oddaje. Wcześniej stała i patrzyła.
+- Kto dostaje z bliska drugi raz, pamięta od kogo.
+
 ## 2027-01-01 — Ostatni termin 0.21.0
 
 - **Siłownia** (właściciel): dziesięć stanowisk ze sprzętem, który rusza się razem z ćwiczącym.

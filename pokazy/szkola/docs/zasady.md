@@ -179,6 +179,20 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 - Kto widzi znak w pobliżu, zwalnia do 0,75 m/s (uciekający do 1,9 m/s), więc się nie ślizga. Poślizgnąć się można od 2,2 m/s.
 - **Zatkana umywalka**: pan Henryk, dozorca, odtyka ją, gdy sam zobaczy, że się przelewa, albo gdy ktoś mu o tym powie lub, z pracowników, zadzwoni. Zajmuje mu to dwie i pół minuty gry.
 
+## Gdy ktoś kogoś bije (`src/przemoc.js`)
+
+- Ciosy bez przerwy dłuższej niż półtorej minuty to jedno zajście. Każdy świadek decyduje raz, według odwagi, strachu, stosunku do ofiary, broni i tego, co już dziś widział:
+  - odsuwa się na 4–6 metrów i patrzy albo nagrywa,
+  - ucieka, gdy się boi,
+  - biegnie po kogoś z kadry i mówi, co się dzieje (najwyżej dwie osoby),
+  - staje w obronie przyjaciela,
+  - chwyta napastnika od tyłu, gdy jest naprawdę odważny.
+- **Kadra** przerywa bicie także wtedy, gdy ofiara nie oddaje. Za pierwszym razem sprawa trafia do dziekana. Za drugim razem, przy broni albo gdy ktoś bije dalej, pracownik dzwoni na policję.
+- **Telefon na policję**: świadek dzwoni, gdy widzi broń, drugie bicie tej samej osoby tego dnia, pięć ciosów z rzędu albo nieprzytomną ofiarę.
+- **Chwyt**: jedna osoba trzyma z tyłu, druga pomaga powalić na ziemię. Bardzo odważny powala sam. Może się nie udać. Ty wyrywasz się [Spacją]; im więcej osób trzyma, tym trudniej. Upuszczasz to, co masz w ręku.
+- **Policja przy pobiciu** nie zamyka budynku. Pyta, kto to zrobił, a gdy na miejscu nikt nie wie, szuka świadka. Pierwszy raz to mandat 500 zł i dziekan. Drugi raz tego dnia albo broń to zatrzymanie. Kto się ukrywa, dostaje mandat do portierni.
+- **Ofiara**, którą boli, idzie do pielęgniarki i mówi, co się stało. Kto się bardzo boi, mówi, że spadł ze schodów. Pielęgniarka opatruje i dzwoni do dziekana, więc dziekan dowiaduje się o pobiciu, nawet gdy nikt inny tego nie zgłosił.
+
 ## Walka i wypadki (`src/bron.js`, `src/cialo.js`, `src/sledztwo.js`)
 
 - Obrażenia: pięść 12 (w biegu 18), młotek 46, nóż 58; od tyłu 1,5 raza więcej. Proca 13, wiatrówka 17, w głowę 2,1 raza więcej. Każdy ma 100 punktów zdrowia.
