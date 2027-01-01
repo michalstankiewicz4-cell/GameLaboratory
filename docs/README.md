@@ -141,6 +141,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Kopiowanie z poligonu: raport (nowe, zmienione tylko tam, po obu stronach), kopia, łączenie trzystronne, bazy | `tools/poligon.mjs`, `tools/poligon/` | [tools/poligon.md](tools/poligon.md) |
 | Nagrane głosy odcinków (Piper) i film ze scenariusza | `tools/voice/build.mjs`, `tools/film/build.mjs` | [tools/voice.md](tools/voice.md) |
 | Modele planety na stronie startowej: wypiekanie z silnika i rozmieszczenie | `tools/globe/bake.mjs`, `tools/globe/layout.mjs` | [tools/globe.md](tools/globe.md) |
+| Przejście na WebGPU: próba (WebGL i WebGPU obok siebie, pomiar) i spis shaderów | `tools/webgpu.html`, `tools/webgpu/shaders.mjs` | [tools/webgpu.md](tools/webgpu.md) |
 | Player filmów (MP4 i projekty studia na żywo, galeria) | `tools/player.html` | [tools/player.md](tools/player.md) |
 | Doktor modeli | `tools/doctor.html` | [tools/doctor.md](tools/doctor.md) (broń ręczna: [models/weapons/README.md](models/weapons/README.md)) |
 | Tabela opcji grafiki (katalog, JSON dla UI gry) | `tools/graphics-options.html`, `js/tools/graphics-options/graphics-options.js` | [tools/graphics-options.md](tools/graphics-options.md) |

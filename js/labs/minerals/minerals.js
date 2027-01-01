@@ -5,7 +5,7 @@
 // (labs/rocks.html). Z Tornado.io (laboratorium skał i minerałów 0.3.1): u nas własny renderer studia (bez nieba sceny
 // bazowej — studio fotograficzne), kamera orbitalna laboratoriów, światło w oknie standardowym. Dla AI: MineralsApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
+import { LOOK_PRESETS } from '../../render/sea/look.js';
 import { AGATE_KINDS, AGATE_DEFAULTS, makeAgate } from '../../models/rocks/agate.js';
 import { loadState } from '../shared/saved.js';
 import { createOrbit } from '../shared/orbit.js';
@@ -14,13 +14,13 @@ import { num, int, own, vec, isObj } from '../shared/args.js';
 import { onGestureEnd } from '../../core/gesture.js';
 import { examine } from '../../../tools/doctor/modeldoctor.js';
 import { T, translateDom } from './lang.js';
-import { envOnlyReflections } from '../../render/env-reflections.js';
 
-envOnlyReflections();   // światło nieba odbija się raz — w mapie otoczenia
+// renderer i wygląd: WebGL (webgl.js) albo próba WebGPU (webgpu.js, adres z ?renderer=webgpu — docs/tools/webgpu.md); reszta wspólna
+const gfx = await (new URLSearchParams(location.search).get('renderer') === 'webgpu' ? import('./webgpu.js') : import('./webgl.js')).then((m) => m.create());
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
-const KEY = 'gameLab.minerals.v1';
+const KEY = document.documentElement.dataset.saved || 'gameLab.minerals.v1';   // strona porównania ma własny zapis
 const LIGHTS = { studio: ['Studio', 'Studio'], window: ['Okno, dzień', 'Window, daylight'], spot: ['Reflektor', 'Spotlight'] };
 const DETAILS = [[0.6, 'szybka', 'fast'], [1, 'zwykła', 'normal'], [1.4, 'wysoka', 'high']];
 const SIZE = [0.06, 0.2];   // wielkość kamienia (m) — suwak 6–20 cm
@@ -31,12 +31,12 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 translateDom();
 
 /* ---------------- scena: studio ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const { renderer, look, pmrem } = gfx;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.005, 50);
-const look = new LookPipeline(renderer); look.set({ ...LOOK_PRESETS.clean, tone: 1, exposure: 1.0, bloom: 0.25, vignette: 0.35, grain: 0.05 });
+look.set({ ...LOOK_PRESETS.clean, tone: 1, exposure: 1.0, bloom: 0.25, vignette: 0.35, grain: 0.05 });
 
 // tło: ciemny gradient (fotograficzne tło bez szwu)
 function backdrop(top, bottom) {
@@ -45,7 +45,6 @@ function backdrop(top, bottom) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 // mapa otoczenia: pokój ze softboksami (świecące prostokąty) — z niej odbicia na polerowanym przekroju i kryształach
-const pmrem = new THREE.PMREMGenerator(renderer);
 function studioEnv(kind) {
   const room = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 10), new THREE.MeshBasicMaterial({ color: kind === 'spot' ? 0x050506 : kind === 'window' ? 0x3a3f46 : 0x1c1d20, side: THREE.BackSide }));
   box.position.y = 2; room.add(box);
@@ -106,7 +105,7 @@ function build(n = {}) {
 function cutStone(W, halves) {
   const spec = { kind: W.kind, seed: W.seed, size: W.size, detail: W.detail };
   for (let i = 0; i < W.halves; i++) {
-    const built = makeAgate(spec, T); halves.push({ built }); const holder = new THREE.Group(), inner = new THREE.Group();
+    const built = makeAgate(spec, T); halves.push({ built }); if (gfx.skin) gfx.skin(built); const holder = new THREE.Group(), inner = new THREE.Group();
     // druga połówka to lustrzane odbicie pierwszej (piła zabiera tylko ok. 1–2 mm)
     if (i === 1) { built.group.scale.z = -1; inner.rotation.y = Math.PI; }
     inner.add(built.group); holder.add(inner);
@@ -132,7 +131,7 @@ function place(halves) {
   const B = halves[0].built;
   cur = { halves, data: B.data, tris: halves.reduce((s, h) => s + h.built.tris, 0), note: B.note, R };
   setUI(); info();
-  $('status').textContent = T(AGATE_KINDS[S.kind].namePl, AGATE_KINDS[S.kind].name);
+  $('status').textContent = T(AGATE_KINDS[S.kind].namePl, AGATE_KINDS[S.kind].name) + (gfx.name === 'WebGL' ? '' : ` · ${gfx.name}`);
 }
 
 /* ---------------- okna ---------------- */
@@ -214,7 +213,8 @@ $('spin').checked = S.spin; $('spin').onchange = () => { S.spin = $('spin').chec
 $('fit').onclick = fit;
 
 // MineralsApi: kinds(), set({ kind, seed, size, detail, halves, light, fit }), state(), view(target, dist, yaw, pitch),
-// doctor(), pause(true) — zatrzymana pętla, frame() — jedna klatka (zrzuty). Zły argument — błąd z opisem, nic się nie zmienia.
+// doctor(), pause(true) — zatrzymana pętla, frame() — jedna klatka (zrzuty), renderer — 'WebGL' | 'WebGPU' | 'WebGL2',
+// camera — { target, dist, yaw, pitch } do view(…), bench(n) → ms na klatkę: n klatek bez czekania na odświeżanie ekranu, razem z pracą karty (strona porównania tools/webgpu.html). Zły argument — błąd z opisem, nic się nie zmienia.
 window.MineralsApi = {
   kinds: () => Object.keys(AGATE_KINDS),
   set(o = {}) {
@@ -236,7 +236,12 @@ window.MineralsApi = {
     const t = target == null ? null : vec(target, 3, 'target'), d = num(dist, 'dist', 0.05, 2), y = num(yaw, 'yaw', -1e3, 1e3), p = num(pitch, 'pitch', -0.1, 1.45);
     viewNo++; if (t) orbit.target.set(...t); Object.assign(orbit, { dist: d, yaw: y, pitch: p });
   },
-  pause(on) { running = !on; }, frame: () => frame(performance.now()), doctor: () => runDoctor(),
+  pause(on) { running = !on; }, frame: () => frame(performance.now()), doctor: () => runDoctor(), renderer: gfx.name,
+  get camera() { return { target: orbit.target.toArray(), dist: orbit.dist, yaw: orbit.yaw, pitch: orbit.pitch }; },
+  async bench(n = 60) {
+    const k = int(n, 'bench: frames', 1, 2000), was = running; running = false;
+    try { frame(performance.now()); await gfx.finish(); const t0 = performance.now(); for (let i = 0; i < k; i++) frame(performance.now()); await gfx.finish(); return (performance.now() - t0) / k; } finally { running = was; }
+  },
 };
 
 setLight(S.light); lightUI(); build(); fit();

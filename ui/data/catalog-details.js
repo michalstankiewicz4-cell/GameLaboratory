@@ -901,6 +901,14 @@ window.GameLabCatalogDetails =
         "svg": "<rect x=\"58\" y=\"24\" width=\"12\" height=\"12\" rx=\"3\" fill=\"none\" stroke=\"#36d6b5\" stroke-width=\"2\"/><path d=\"M61 30 l3 3 l6 -7\" stroke=\"#36d6b5\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"80\" y=\"27\" width=\"70\" height=\"6\" rx=\"3\" fill=\"#9fe8de\" opacity=\".5\"/><rect x=\"58\" y=\"44\" width=\"12\" height=\"12\" rx=\"3\" fill=\"none\" stroke=\"#36d6b5\" stroke-width=\"2\"/><path d=\"M61 50 l3 3 l6 -7\" stroke=\"#36d6b5\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"80\" y=\"47\" width=\"56\" height=\"6\" rx=\"3\" fill=\"#9fe8de\" opacity=\".5\"/><rect x=\"58\" y=\"64\" width=\"12\" height=\"12\" rx=\"3\" fill=\"none\" stroke=\"#36d6b5\" stroke-width=\"2\"/><path d=\"M61 70 l3 3 l6 -7\" stroke=\"#36d6b5\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"80\" y=\"67\" width=\"42\" height=\"6\" rx=\"3\" fill=\"#9fe8de\" opacity=\".5\"/>"
       }
     },
+    "tools/webgpu.html": {
+      "desc": "A trial of the engine's move to WebGPU: the same stone from the minerals lab drawn by the present renderer and by the new one, side by side, with the time of one frame measured on your graphics card.",
+      "descPl": "Próba przejścia silnika na WebGPU: ten sam kamień z laboratorium minerałów rysowany przez obecny renderer i przez nowy, obok siebie, z pomiarem czasu klatki na Twojej karcie graficznej.",
+      "phrases": ["narzędzie", "wydajność"],
+      "art": {
+        "img": "assets/labs/webgpu.jpg"
+      }
+    },
     "tools/player.html": {
       "desc": "Plays MP4 recordings from the film studio (they land in the gallery by themselves) and files from disk, and studio projects live in 3D with the same engine as the studio, sound computed before the start; controls like a video site.",
       "descPl": "Odtwarza nagrania MP4 ze studia filmowego (same trafiają do galerii) i pliki z dysku, a projekty studia — na żywo w 3D, tym samym silnikiem co studio, z dźwiękiem policzonym przed startem; sterowanie jak w serwisie z filmami.",

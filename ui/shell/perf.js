@@ -55,7 +55,7 @@ window.LabPerf = {
       cells.fps.textContent = fps.toFixed(0); cells.ms.textContent = (elapsed / frames).toFixed(1) + " ms";
       cells.cpu.textContent = cpuAcc ? (cpuAcc / frames).toFixed(1) + " ms" : "–";
       if (renderer) {
-        cells.tris.textContent = n(renderer.info.render.triangles); cells.calls.textContent = renderer.info.render.calls;
+        cells.tris.textContent = n(renderer.info.render.triangles); cells.calls.textContent = renderer.info.render.drawCalls ?? renderer.info.render.calls;   // WebGPU counts draw calls apart
         const c = renderer.domElement; cells.res.textContent = c.width + " × " + c.height;
       }
       hist.push(fps); hist.shift(); drawGraph();

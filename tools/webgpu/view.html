@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pl" data-own-pl data-saved="gameLab.minerals.compare.v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Minerały — sam widok | GameLaboratory</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../../assets/favicon-32.png">
+<link rel="stylesheet" href="../../ui/pages/webgpu-view.css">
+</head>
+<!-- Sam kamień z laboratorium minerałów, bez okien — połowa strony porównania (tools/webgpu.html).
+     ?renderer=webgpu — WebGPU, &backend=webgl2 — ten sam kod na WebGL2; bez parametru — WebGL. Opis: docs/tools/webgpu.md. -->
+<body>
+<div id="view"></div>
+<div hidden><div id="halves"></div><button id="reroll"></button><input type="checkbox" id="spin"><button id="fit"></button><span id="status"></span><div id="rockInfo"></div><div id="rockSet"></div><div id="lightSeg"></div></div>
+<script src="view.js"></script>
+<script type="module" src="../../js/labs/minerals/minerals.js"></script>
+</body>
+</html>

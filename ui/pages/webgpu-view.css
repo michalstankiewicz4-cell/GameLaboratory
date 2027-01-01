@@ -1,0 +1,4 @@
+/* Sam widok kamienia w ramce strony porównania (tools/webgpu/view.html) */
+html, body { margin: 0; block-size: 100%; overflow: hidden; background: #101114; }
+#view, #view canvas { display: block; inline-size: 100%; block-size: 100%; touch-action: none; }
+[hidden] { display: none; }

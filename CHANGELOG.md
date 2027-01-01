@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.252.0 — 2027-01-01 (Próba WebGPU na laboratorium minerałów)
+
+- **WebGL i WebGPU obok siebie** (nowe narzędzie, `tools/webgpu.html` 0.1.0): ten sam kamień rysowany przez obecny i nowy renderer, wspólna kamera, pomiar czasu klatki na karcie użytkownika. Całe laboratorium na WebGPU: `labs/minerals.html?renderer=webgpu`.
+- Obraz wychodzi praktycznie taki sam (średnia różnica 1–2 na 255), także w przeglądarce bez WebGPU. Wyjątek: tygrysie oko ma inny układ pasm, bo losowość z `sin()` zależy od karty — wniosek i plan w `docs/tools/webgpu.md`.
+- Wygląd w TSL obok modelu: `js/render/gpu/` (renderer, potok kamery), `js/models/rocks/agate-gpu.js`; modele bez zmian. Three.js r188 WebGPU w `vendor/three/`.
+- Spis shaderów do przeniesienia: `node tools/webgpu/shaders.mjs`. Obecne laboratoria dalej działają na WebGL.
+
 ## Program 0.251.0 — 2027-01-01 (Ostatni termin: nowe światło)
 
 - Pokaz „Ostatni termin” 0.16.0: światło odbite, miękkie cienie 16 lamp, nowe powierzchnie, three.js r188. Szczegóły: `pokazy/CHANGELOG.md`.

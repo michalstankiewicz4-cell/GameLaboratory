@@ -44,9 +44,9 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
 ## Przejście z WebGL na WebGPU (właściciel, 2026-12-30: do zrobienia, termin do ustalenia)
 Duży zwrot (x): Three.js ma `WebGPURenderer`, ale nasze shadery są w GLSL i wchodzą w materiały przez `onBeforeCompile`, czego on nie obsługuje.
 Kolejność (propozycja Claude'a, nic nie zaczęte):
-- [ ] **Spis shaderów**: własny GLSL ma 114 plików (stan 2026-12-30) — które (materiały z łatkami, efekty, niebo, woda, potok kamery) i który da się zapisać w TSL (węzły Three,
+- [x] **Spis shaderów** (0.252.0; `node tools/webgpu/shaders.mjs`, `docs/tools/webgpu.md`): własny GLSL ma 132 pliki, ok. 6200 linii — które (materiały z łatkami, efekty, niebo, woda, potok kamery) i który da się zapisać w TSL (węzły Three,
   działają na WebGPU i na WebGL2), a który wymaga WGSL. Najpierw decyzja „Wygląd jako osobna część silnika” (niżej), bo wyznacza, gdzie shadery mają leżeć.
-- [ ] **Próba na jednym laboratorium** z małą liczbą shaderów: ten sam obraz i pomiar klatek obok siebie. Wzór w repozytorium: „Skraj lasu” i „Kraina
+- [x] **Próba na jednym laboratorium** (0.252.0: minerały, `tools/webgpu.html`): obraz ten sam; **szybkość do zmierzenia na prawdziwej karcie**. Wzór w repozytorium: „Skraj lasu” i „Kraina
   wulkanu” działają na WebGPU (osobne projekty z własnym Three.js).
 - [ ] **Przeglądarki bez WebGPU**: `WebGPURenderer` przechodzi wtedy na WebGL2, więc shadery w TSL działają dalej, a obliczenia na karcie (compute) nie.
 - [ ] **Dopiero potem reszta**, rodzina po rodzinie: materiały, światło i cienie, efekty, woda i niebo, potok kamery.

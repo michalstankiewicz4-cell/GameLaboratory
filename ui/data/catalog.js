@@ -1285,6 +1285,15 @@ window.GameLabCatalog =
       "kit": "kitcheck"
     },
     {
+      "file": "tools/webgpu.html",
+      "cat": "tools",
+      "name": "WebGL and WebGPU",
+      "namePl": "WebGL i WebGPU",
+      "doc": "docs/tools/webgpu.md",
+      "kind": "tool",
+      "kit": "GpuCompare"
+    },
+    {
       "file": "tools/player.html",
       "cat": "tools",
       "name": "Film player",

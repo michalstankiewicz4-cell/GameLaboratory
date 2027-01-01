@@ -1,0 +1,24 @@
+/* Strona porównania WebGL i WebGPU (tools/webgpu.html) */
+html, body { block-size: auto; overflow: auto; }
+body { padding-inline: 24px; }
+h1 { margin: 0 0 8px; font-size: 24px; }
+#gpuIntro { max-inline-size: 90ch; margin: 0; color: var(--dim); }
+.gpuSet { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-block: 14px; }
+.gpuSet label { display: inline-flex; gap: 6px; align-items: center; }
+.gpuSet :is(select, input, button), #gpuResult button { block-size: 32px; padding-inline: 10px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r2); }
+.gpuSet button, #gpuResult button { cursor: pointer; }
+.gpuSet :is(select, input, button):disabled { opacity: .5; cursor: default; }
+.gpuSet button:last-of-type { border-color: var(--accent); color: var(--accent); }
+#gpuSet a { color: var(--accent); }
+.gpuSet input[type=number] { inline-size: 5.5em; }
+.gpuPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.gpuPair figure { margin: 0; border: 1px solid var(--line); border-radius: var(--rp); overflow: hidden; background: var(--panel); }
+.gpuPair figcaption { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; }
+.gpuPair iframe { display: block; inline-size: 100%; block-size: min(62vh, 620px); border: 0; background: #101114; }
+#gpuResult:not(:empty) { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: center; margin-block: 14px; }
+#gpuResult p { margin: 0; }
+#gpuResult .note { color: var(--dim); }
+#gpuResult table { border-collapse: collapse; }
+#gpuResult td { padding: 2px 14px 2px 0; text-align: start; }
+#gpuResult td:not(:first-child) { font-family: var(--mono); }
+@media (max-width: 640px) { body { padding-inline: 12px; } .gpuPair { grid-template-columns: 1fr; } .gpuPair iframe { block-size: 42vh; } }

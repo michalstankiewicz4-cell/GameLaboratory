@@ -12,6 +12,7 @@ rośnie, a nie z obrazka: kształt bryły, pasma, pustka i kryształy wynikają 
   `{ group, data, tris, uniforms, note }`.
 - `js/labs/minerals/minerals.js` — strona: studio (tło, mapa otoczenia ze softboksów, światła), podstawka, połówki,
   okno Kamień, dane w oknie Opis, kamera (`js/labs/shared/orbit.js`), doktor modeli; `MineralsApi` dla AI i testów.
+- `js/labs/minerals/webgl.js`, `webgpu.js` — renderer i wygląd; WebGPU to próba (`labs/minerals.html?renderer=webgpu`, [`../tools/webgpu.md`](../tools/webgpu.md)).
 - `js/labs/minerals/lang.js` — język (strona pisana po polsku, `data-own-pl`, angielski z `data-en`).
 - `ui/pages/minerals.css` — reguły strony.
 - Własny renderer studia (bez sceny bazowej z niebem — to studio fotograficzne), widok w wolnym środku (`fitTo`).
