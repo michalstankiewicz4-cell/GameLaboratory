@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.264.0 — 2027-01-02 (Świat z funkcji: człowiek z wzorów)
+
+- Pokaz „Świat z funkcji, kątów i powierzchni” 0.3.0: trzecia zakładka „Człowiek”. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.263.0 — 2027-01-01 (Ostatni termin: ręce na klamkach)
 
 - Pokaz „Ostatni termin” 0.25.0. Szczegóły: `pokazy/CHANGELOG.md`.

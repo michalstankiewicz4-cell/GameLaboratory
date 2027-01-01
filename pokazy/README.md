@@ -31,7 +31,7 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: polana z domkiem i straszny las bez końca, zjawy zmieniające się w krzewy, twarze w korze, slajm, doba w 10 minut, pogoda, dźwięk przestrzenny; aparat z licznikiem anomalii, lis i dron | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
-| [`swiat-z-funkcji/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/swiat-z-funkcji/) | „Świat z funkcji, kątów i powierzchni”: jaszczurka i drzewo z samych wzorów, krok po kroku, z suwakami, i przemiana drzewa w jaszczurkę; po polsku i angielsku | samo WebGL 2 |
+| [`swiat-z-funkcji/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/swiat-z-funkcji/) | „Świat z funkcji, kątów i powierzchni”: jaszczurka, drzewo i człowiek z samych wzorów, krok po kroku, z suwakami, przemiana drzewa w jaszczurkę, chód i bieg człowieka; po polsku i angielsku | samo WebGL 2 |
 | [`siedem-sposobow/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/siedem-sposobow/) | „Siedem sposobów na kształt”: bryły bez ręcznego modelowania — z sił, z rosnącego brzegu, z reakcji i dyfuzji, z reguł, z hodowli, z rysunku i ze zdjęć; po polsku i angielsku | samo WebGL 2 |
 | [`kreska/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/kreska/) | „Kreska”: ludzik z jednej linii wyrastającej z podłoża; film w pętli i zabawa z rysowaniem drogi; po polsku i angielsku | Canvas 2D |
 
@@ -73,12 +73,16 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 - `pikselowy-spacer/` to jeden plik `index.html`, taki sam jak artefakt „Pikselowy spacer” (inna jest tylko nazwa zapisu); działa także otwarty wprost z dysku. Bohater jest
   bryłą SDF liczoną w shaderze i pikselizowaną, więc arkusz PNG powstaje dla dowolnego kierunku. W przeglądarce zapisuje tylko
   nazwę postaci i styl kierunków (`gameLab.pokazy.pikselowy-spacer.podpisy`).
-- `swiat-z-funkcji/` to jeden plik `index.html`, (powstał jako artefakt „A World of Functions, Angles and Surfaces”, usunięty 2026-12-28 — to jest jedyna wersja), i `thumb.jpg`,
+- `swiat-z-funkcji/` to `index.html` z jaszczurką i drzewem (powstał jako artefakt „A World of Functions, Angles and Surfaces”, usunięty 2026-12-28 — to jest jedyna wersja), `czlowiek.html` — zakładka „Człowiek” — i `thumb.jpg`,
   miniatura do linków. Działa także wprost z dysku. Jaszczurkę liczy procesor co klatkę (krzywa kręgosłupa i rurki), drzewo raz po zmianie suwaka;
   łuski, barwy, kora i liście to wzory w shaderach. Reguła barw łusek uproszczona według Manukyan i in., Nature 544 (2017).
   Przemiana (`mor`, `morphRows`): rdzeniem jest kręgosłup jaszczurki z tych samych wzorów, prostowany do pnia; cztery gałęzie z najbliższych kierunków to nogi,
   ich ostatnie gałązki to palce, a kora trzyma współrzędne drzewa, więc rozciąga się razem z kształtem.
-  W przeglądarce zapisuje tylko wybrany język (`gameLab.pokazy.swiat-z-funkcji.jezyk`).
+  Człowiek (`czlowiek.html`, powstał jako artefakt „Człowiek z wzorów”) to osobna strona z tym samym paskiem zakładek, żeby dwa obrazy WebGL nie liczyły się naraz.
+  Kształt to funkcja odległości w shaderze (`shape`), karta próbkuje ją plasterkami, a wątek robi siatkę (`nets`); bez wątku liczy ją sama strona. Skóra: pochłanianie
+  melaniny i krwi oraz rozmycie światła w przestrzeni ekranu. Chód: kąty stawów jako szereg Fouriera (wartości orientacyjne, nie z pomiaru jednej osoby), a wysokość ciała
+  i przesuw podłogi z najniższego punktu buta.
+  W przeglądarce zapisuje tylko wybrany język (`gameLab.pokazy.swiat-z-funkcji.jezyk`), wspólny dla obu stron.
 - `siedem-sposobow/` to jeden plik `index.html`, składany z `src/` poleceniem `node pokazy/siedem-sposobow/buduj.mjs` (zmieniać `src/`, nie `index.html`). Działa także wprost
   z dysku. Każdy sposób to osobny plik (klocek), a wspólne są `silnik.js` (obraz, siatki, wątki) i `glowny.js` (panel): `sily.js` — optymalizacja
   topologii SIMP z metodą elementów skończonych; `wzrost.js` — siatka, która dzieli komórki przy brzegu i nie przechodzi przez siebie;

@@ -1,5 +1,11 @@
 # Zmiany
 
+## 2027-01-02 — Świat z funkcji, kątów i powierzchni 0.3.0
+
+- **Trzecia zakładka „Człowiek”** (właściciel): realistyczny człowiek z samych wzorów, w siedmiu krokach: szkielet, bryły, gładkie łączenie, twarz, skóra, włosy i ubranie, chód.
+- **Chód** (właściciel): spacer, marsz i bieg, z tempem, długością kroku i wymachem rąk.
+- Adres z `#jaszczurka` albo `#drzewo` otwiera od razu tę zakładkę.
+
 ## 2027-01-01 — Ostatni termin 0.25.0
 
 - **Styk z otoczeniem** (właściciel): ręce, barki i plecak ustępują ścianom, szafom i drzwiom. Pomiar w ruchu: ze 158 przypadków zostało 9.

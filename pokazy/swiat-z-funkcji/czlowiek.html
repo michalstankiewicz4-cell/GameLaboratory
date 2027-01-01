@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pl" data-l="pl">
+<head>
+<meta charset="utf-8">
+<title>Człowiek z wzorów</title>
+<meta name="claude:search" content="Trójwymiarowy, realistyczny człowiek narysowany samymi wzorami, bez zdjęć i bez gotowego modelu: szkielet, bryły, gładkie łączenie, twarz, skóra z rozproszeniem światła, włosy i ubranie. A realistic 3D human drawn entirely with formulas in WebGL 2, built up in six steps with sliders. Polish and English.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--ink:#f4eedb;--dim:#b9b59f;--panel:#13170f;--line:#3a4030;--on:#8a3b1b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#3a2c26;color:var(--ink);font:16px/1.5 "Seravek","Gill Sans Nova","Segoe UI",Ubuntu,sans-serif;height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 372px}
+button,input{font:inherit}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{position:relative;min-height:0;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#msg{position:absolute;inset-block-end:76px;inset-inline-start:18px;max-width:calc(100% - 36px);margin:0;padding:8px 12px;background:#13170f;font-size:15px;pointer-events:none}#msg:empty{display:none}
+.ctl{position:absolute;inset-inline-start:18px;inset-block-end:18px;display:flex;gap:6px;flex-wrap:wrap}.ctl button{min-height:46px;padding:0 16px;border:0;background:#13170f;color:var(--ink);font-weight:600;cursor:pointer}.ctl button:hover{background:#28301f}.ctl button[aria-pressed=true]{background:var(--on);color:#fff}
+aside{background:var(--panel);overflow-y:auto;padding:0 0 22px}
+[data-l=pl] [lang=en],[data-l=en] [lang=pl]{display:none!important}
+nav{display:flex;border-block-end:1px solid var(--line);margin-block-end:24px;position:sticky;inset-block-start:0;background:var(--panel);z-index:1}
+nav button,nav a{display:flex;align-items:center;min-height:52px;padding:0 11px;border:0;background:none;color:var(--dim);cursor:pointer;font-weight:600;text-decoration:none}nav button:hover,nav a:hover{color:var(--ink)}nav [aria-pressed=true],nav [aria-current]{color:#fff;background:var(--on)}nav .l{padding:0 11px}nav .l:nth-last-child(2){margin-inline-start:auto}
+h1{font-size:34px;line-height:1.05;margin:0 24px 10px;font-weight:700}.lead{margin:0 24px 18px;color:var(--dim)}
+ol{list-style:none;margin:0;padding:0;border-block-end:1px solid var(--line)}li{border-block-start:1px solid var(--line)}
+li>button{display:block;width:100%;min-height:50px;padding:12px 24px;border:0;background:none;color:var(--ink);text-align:start;font-weight:600;font-size:17px;cursor:pointer}li>button:hover{background:#1f2518}li>button b{font-weight:600}li>button b::after{content:". "}
+li.on{background:var(--on)}li.on>button{background:none;padding-block-end:4px}li>div{display:none;padding:0 24px 16px}li.on>div{display:block}li p{margin:0 0 10px;font-size:15px}
+.f{font:italic 19px/1.45 "Cambria Math",Cambria,"STIX Two Text",Georgia,serif;margin:4px 0 10px;overflow-wrap:anywhere}.f sub,.f sup{font-size:.68em;line-height:0}
+label{display:grid;grid-template-columns:1fr auto;font-size:15px;margin-block-start:8px}output{font-variant-numeric:tabular-nums}input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:#fff;cursor:pointer}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;padding:0 8px;border:1px solid #fff9;background:none;color:inherit;cursor:pointer}.seg button:hover{background:#ffffff22}.seg button[aria-pressed=true]{background:var(--ink);color:#13170f}
+@media (max-width:820px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,54%) minmax(0,46%)}.ctl{inset-inline:10px;inset-block-end:10px}.ctl button{padding:0 11px;min-height:44px}#msg{inset-block-end:112px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main><canvas id="c" tabindex="0" role="img"></canvas><p id="msg" role="status"></p>
+<div class="ctl"><button data-v="face"><span lang="pl">Twarz</span><span lang="en">Face</span></button><button data-v="half"><span lang="pl">Popiersie</span><span lang="en">Bust</span></button><button data-v="body"><span lang="pl">Sylwetka</span><span lang="en">Full body</span></button><button id="walk" aria-pressed="false"><span lang="pl">Chód</span><span lang="en">Walk</span></button><button id="play"><span lang="pl">Ruch</span><span lang="en">Motion</span></button></div></main>
+<aside>
+<nav><a href="index.html#jaszczurka"><span lang="pl">Jaszczurka</span><span lang="en">Lizard</span></a><a href="index.html#drzewo"><span lang="pl">Drzewo</span><span lang="en">Tree</span></a><a href="czlowiek.html" aria-current="page"><span lang="pl">Człowiek</span><span lang="en">Human</span></a><button class="l" data-lang="pl" title="Polski">PL</button><button class="l" data-lang="en" title="English">EN</button></nav>
+<h1><span lang="pl">Człowiek z wzorów</span><span lang="en">A human made of formulas</span></h1>
+<p class="lead"><span lang="pl">Nie ma tu zdjęć, skanu ani gotowego modelu. Każdy punkt ciała wynika z funkcji odległości d(p). Taka osoba nie istnieje.</span><span lang="en">There are no photos, scans or ready-made models here. Every point of the body follows from a distance function d(p). This person does not exist.</span></p>
+<ol>
+<li><button><b>1</b><span lang="pl">Szkielet</span><span lang="en">Skeleton</span></button><div><div class="f">d = | p − a − t (b − a) | − r</div><p><span lang="pl">Na początku są odcinki między stawami. Odległość punktu od odcinka, pomniejszona o promień, daje kość.</span><span lang="en">First come segments between joints. A point’s distance to a segment, minus a radius, gives a bone.</span></p></div></li>
+<li><button><b>2</b><span lang="pl">Bryły</span><span lang="en">Solids</span></button><div><div class="f">d = min ( d₁, d₂, … , dₙ )</div><p><span lang="pl">Mięśnie, żebra i miednica to elipsoidy i ścięte stożki. Najmniejsza z odległości łączy je w jedno ciało, na razie z ostrymi szwami.</span><span lang="en">Muscles, ribs and pelvis are ellipsoids and cones. The smallest of the distances joins them into one body, with sharp seams for now.</span></p>
+<label><span><span lang="pl">Mięśnie</span><span lang="en">Muscles</span></span><output></output><input type="range" data-k="mus" min=".85" max="1.25" step=".01"></label><label><span><span lang="pl">Tusza</span><span lang="en">Body fat</span></span><output></output><input type="range" data-k="fat" min=".9" max="1.3" step=".01"></label></div></li>
+<li><button><b>3</b><span lang="pl">Gładkie łączenie</span><span lang="en">Smooth joining</span></button><div><div class="f">min(a, b) − k/4 · max(1 − |a − b| / k, 0)²</div><p><span lang="pl">Zamiast zwykłego minimum bierzemy gładkie. Tam, gdzie dwie bryły są blisko siebie, powierzchnia przechodzi miękko z jednej w drugą.</span><span lang="en">The plain minimum is replaced with a smooth one. Where two solids come close, the surface flows softly from one into the other.</span></p>
+<label><span>k</span><output></output><input type="range" data-k="k" min=".05" max="1.6" step=".05"></label></div></li>
+<li><button><b>4</b><span lang="pl">Twarz</span><span lang="en">Face</span></button><div><div class="f">d + Σ h · e<sup>−(x/s)²</sup></div><p><span lang="pl">Nos, wargi i uszy to znowu małe bryły. Oczodoły są odjęte, a fałdy powiek, rynienkę i bruzdy żłobią krzywe Gaussa.</span><span lang="en">Nose, lips and ears are small solids again. The eye sockets are subtracted, and Gaussian curves carve the eyelid folds, philtrum and creases.</span></p>
+<label><span><span lang="pl">Szczęka</span><span lang="en">Jaw</span></span><output></output><input type="range" data-k="jaw" min=".82" max="1.14" step=".01"></label><label><span><span lang="pl">Długość nosa</span><span lang="en">Nose length</span></span><output></output><input type="range" data-k="nose" min=".85" max="1.15" step=".01"></label><label><span><span lang="pl">Szerokość nosa</span><span lang="en">Nose width</span></span><output></output><input type="range" data-k="noseW" min=".85" max="1.25" step=".01"></label><label><span><span lang="pl">Wargi</span><span lang="en">Lips</span></span><output></output><input type="range" data-k="lip" min=".75" max="1.3" step=".01"></label><label><span><span lang="pl">Kości policzkowe</span><span lang="en">Cheekbones</span></span><output></output><input type="range" data-k="cheek" min=".8" max="1.25" step=".01"></label><label><span><span lang="pl">Otwarcie oczu</span><span lang="en">Eye opening</span></span><output></output><input type="range" data-k="eyeo" min=".7" max="1.15" step=".01"></label></div></li>
+<li><button><b>5</b><span lang="pl">Skóra</span><span lang="en">Skin</span></button><div><div class="f">R = e<sup>−(ε<sub>m</sub> · m + ε<sub>h</sub> · h)</sup></div><p><span lang="pl">Kolor wynika z tego, ile światła pochłaniają melanina i krew. Światło wnika pod skórę i rozlewa się: czerwone najdalej, niebieskie najbliżej. Pory i zmarszczki to szum i krzywe.</span><span lang="en">The colour follows from how much light melanin and blood absorb. Light enters the skin and spreads: red the farthest, blue the least. Pores and wrinkles are noise and curves.</span></p>
+<label><span><span lang="pl">Melanina</span><span lang="en">Melanin</span></span><output></output><input type="range" data-k="mel" min=".35" max="4" step=".05"></label><label><span><span lang="pl">Rumieniec</span><span lang="en">Blush</span></span><output></output><input type="range" data-k="red" min="0" max="2" step=".05"></label><label><span><span lang="pl">Zmarszczki</span><span lang="en">Wrinkles</span></span><output></output><input type="range" data-k="age" min="0" max="2" step=".05"></label></div></li>
+<li><button><b>6</b><span lang="pl">Włosy i ubranie</span><span lang="en">Hair and clothes</span></button><div><div class="f">c(u) = c₀ + L · [ a (u − u²/2) + b u²/2 ]</div><p><span lang="pl">Każdy włos to osobna krzywa: startuje od skóry w kierunku a i układa się w kierunku b. Ubranie to ciało powiększone o luz, z fałdami z szumu.</span><span lang="en">Each hair is its own curve: it leaves the skin along a and settles along b. The clothes are the body enlarged by some slack, with folds made of noise.</span></p>
+<label><span><span lang="pl">Długość włosów</span><span lang="en">Hair length</span></span><output></output><input type="range" data-k="len" min=".3" max="1.5" step=".05"></label><label><span><span lang="pl">Siwizna</span><span lang="en">Grey hair</span></span><output></output><input type="range" data-k="grey" min="0" max="1" step=".02"></label><label><span><span lang="pl">Zarost</span><span lang="en">Stubble</span></span><output></output><input type="range" data-k="beard" min="0" max="1.6" step=".05"></label></div></li>
+<li><button><b>7</b><span lang="pl">Chód</span><span lang="en">Walking</span></button><div><div class="f">θ(φ) = a₀ + Σ aₙ cos nφ + bₙ sin nφ</div><p><span lang="pl">Biodro, kolano i kostka obracają się o kąty, które są sumą kilku fal. Druga noga idzie o pół kroku później, ręce w przeciwnej fazie. Wysokość ciała i przesuw podłogi wynikają ze stopy, która akurat stoi na ziemi.</span><span lang="en">Hip, knee and ankle turn by angles that are sums of a few waves. The other leg follows half a cycle later and the arms swing in opposition. Body height and floor motion follow from whichever foot is on the ground.</span></p>
+<div class="seg"><button data-g="walk"><span lang="pl">Spacer</span><span lang="en">Stroll</span></button><button data-g="march"><span lang="pl">Marsz</span><span lang="en">Brisk</span></button><button data-g="run"><span lang="pl">Bieg</span><span lang="en">Run</span></button></div>
+<label><span><span lang="pl">Tempo</span><span lang="en">Tempo</span></span><output></output><input type="range" data-k="tempo" min=".3" max="1.4" step=".05"></label><label><span><span lang="pl">Długość kroku</span><span lang="en">Step length</span></span><output></output><input type="range" data-k="step" min=".6" max="1.25" step=".05"></label><label><span><span lang="pl">Wymach rąk</span><span lang="en">Arm swing</span></span><output></output><input type="range" data-k="arms" min="0" max="1.6" step=".05"></label></div></li>
+</ol>
+</aside>
+<script>
+{
+/* ================= shape ================= */
+// Kształt człowieka jako funkcja odległości d(p) w centymetrach. Same elipsoidy, stożki, gładkie minimum i krzywe Gaussa.
+// Początek układu: podłoga między stopami; x w bok, y w górę, z do przodu. Głowa ma własny układ: środek między oczami.
+const EYE = [0, 168.5, 1.5], BALL = [3.15, -0.05, 6.95], R_BALL = 1.22;
+// szpara powiek w układzie gałki: q od -1 (kącik wewnętrzny) do 1 (zewnętrzny)
+const LIDS = `
+float lidQ(float x){ return (x-.06)/1.44; }
+float lidU(float x){ float q=lidQ(x),a=clamp(1.-pow(abs(q),q<0.?1.9:2.5),0.,1.); return .440*a*uZ[6]+.075*q; }
+float lidL(float x){ float q=lidQ(x),a=clamp(1.-pow(abs(q),q<0.?2.6:2.0),0.,1.); return -.415*a*uZ[6]+.075*q; }
+`;
+const SDF = `
+uniform float uK,uMus,uFat,uFace; uniform float uZ[12];
+/* uZ — cechy twarzy jako mnożniki albo przesunięcia: 0 szczęka 1 broda 2 długość nosa 3 szerokość nosa 4 garb nosa 5 rozstaw oczu 6 otwarcie oczu 7 pełność ust 8 szerokość ust 9 kości policzkowe 10 łuk brwi 11 długość twarzy */
+float el(vec3 p,vec3 c,vec3 r){ p-=c; float a=length(p/r),b=length(p/(r*r)); return a<1e-3?-min(r.x,min(r.y,r.z)):a*(a-1.)/b; }
+float cn(vec3 p,vec3 a,vec3 b,float r,float s){ vec3 d=b-a; float t=clamp(dot(p-a,d)/dot(d,d),0.,1.); return length(p-a-d*t)-mix(r,s,t); }
+float su(float a,float b,float k){ k=max(k*uK,1e-4); float h=max(1.-abs(a-b)/k,0.); return min(a,b)-h*h*k*.25; }
+float ss(float a,float b,float k){ return -su(-a,b,k); }                                   // odejmowanie z gładką krawędzią
+float ga(float x,float s){ x/=s; return exp(-x*x); }
+float hh(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0,1); return mix(mix(mix(hh(i),hh(i+e.yxx),f.x),mix(hh(i+e.xyx),hh(i+e.yyx),f.x),f.y),mix(mix(hh(i+e.xxy),hh(i+e.yxy),f.x),mix(hh(i+e.xyy),hh(i+e.yyy),f.x),f.y),f.z); }
+mat2 ro(float a){ float c=cos(a),s=sin(a); return mat2(c,s,-s,c); }
+${LIDS}
+float ear(vec3 p){                                                                          // u do przodu, v w górę, w na zewnątrz
+  p-=vec3(7.15,-1.95,-1.55); p.xz=ro(-.50)*p.xz; p.xy=ro(.10)*p.xy; p.zy=ro(.16)*p.zy; vec3 q=vec3(p.z,p.y,p.x);
+  float wd=q.y>0.?1.:mix(1.,.72,clamp(-q.y/3.,0.,1.)); vec2 e=vec2(q.x/(1.72*wd),q.y/3.05); float l=length(e),ring=(l-1.)*1.9*wd;
+  float cup=.42+.30*l*l-.10*q.x; float d=max(abs(q.z-cup+.10)-.13,ring);
+  d=su(d,length(vec2(ring+.16,q.z-cup-.10))-.235+.10*smoothstep(-1.2,-2.6,q.y),.14);          // obrąbek
+  float an=length(vec2(length(vec2((q.x+.06)/1.02,(q.y-.22)/1.92))-1.,0.))*1.15; if(q.x<.62) d=su(d,length(vec2(an,q.z-cup-.02))-.17,.34);      // grobelka
+  d=ss(d,el(q,vec3(.18,-.42,.84),vec3(.74,1.02,.52)),.3);                                     // muszla
+  d=su(d,el(q,vec3(1.15,-.62,.15),vec3(.34,.55,.40)),.6); d=su(d,el(q,vec3(.22,-2.62,.46),vec3(.72,.66,.24)),.35);                               // skrawek i płatek
+  d=su(d,el(q,vec3(.2,-.7,-.55),vec3(1.5,2.0,.60)),.35); return su(d,cn(q,vec3(.35,1.2,-.5),vec3(.35,-1.6,-.5),.55,.55),.5); }
+float torso(vec3 p);
+float head(vec3 p0){
+  vec3 p=p0; p.y+=.9*(uZ[11]-1.)*smoothstep(1.,-10.,p.y)*10.*.9; float sx=p.x; p.x+=.05*sin(p.y*.5); p.x=sqrt(p.x*p.x+.0004); float x=p.x,y=p.y,z=p.z;
+  float d=el(p,vec3(0,3.5,-1.3),vec3(7.45,8.7,9.5)); d=su(d,el(p,vec3(0,3.6,2.3),vec3(6.5,6.0,6.75)),2.2);
+  d=su(d,el(p,vec3(0,-3.4,2.2),vec3(5.5,7.0,6.5)),2.6);
+  float J=uZ[0];
+  d=su(d,cn(p,vec3(5.5,-1.8,-.9),vec3(4.15*J,-7.7,.1),1.2,1.45),2.4); d=su(d,cn(p,vec3(4.15*J,-7.8,.2),vec3(1.3,-10.3,6.9),1.45,1.4),2.3);
+  d=su(d,el(p,vec3(0,-10.35,7.25+uZ[1]),vec3(2.15,1.45,1.75)),1.5);
+  d=su(d,el(p,vec3(2.95,-5.5,5.35),vec3(2.5,3.5,2.75)),2.6); d=su(d,el(p,vec3(0,-6.9,6.05),vec3(3.3,3.1,3.4)),2.4);
+  d=su(d,el(p,vec3(3.9,-5.4,2.9),vec3(1.9,3.4,3.0)),2.4); d=su(d,el(p,vec3(4.55,-2.45,5.0),vec3(1.95,1.5,2.1)*mix(1.,uZ[9],.7)),2.5); d=su(d,cn(p,vec3(5.3,-2.2,4.0),vec3(6.0,-1.6,-.3),.7,.5),2.6);
+  // szyja: mięśnie mostkowo-sutkowe, krtań, kark
+  d=su(d,cn(p,vec3(0,-7,-2.6),vec3(0,-24,-4.6),5.1,5.9),2.4); d=su(d,cn(p,vec3(5.5,-4.6,-3.0),vec3(1.5,-21.5,1.5),1.0,.85),2.3); d=su(d,el(p,vec3(0,-14.9,1.1),vec3(1.5,2.0,1.35)),2.2); d=su(d,cn(p,vec3(0,-9.2,3.6),vec3(0,-13.,-.2),2.3,2.9),3.); d=su(d,cn(p,vec3(1.9,-3,-7.8),vec3(2.6,-21,-6.2),2.2,2.7),2.6);
+  if(y<-6.) d=su(d,torso(vec3(x,y+168.5,z+1.5)),2.2);
+  if(uFace<.5) return d;
+  float ey=x-BX*uZ[5];
+  d=su(d,cn(p,vec3(1.0,1.75,8.0),vec3(4.5,1.95,6.15),.72*uZ[10],.62),1.3);                                                          // łuki brwiowe
+  d=su(d,el(p,vec3(0,1.5,7.75),vec3(1.7,1.6,1.15)),1.1); d=ss(d,el(p,vec3(3.15,.10,9.35),vec3(2.1,1.15,1.65)),1.9); d=ss(d,el(p,vec3(1.55,-.1,9.3),vec3(.62,1.1,.85)),1.5);                    // oczodoły
+  // nos
+  float NL=uZ[2],NW=uZ[3]; vec3 tip=vec3(0,-3.75*NL,11.15);
+  d=su(d,cn(p,vec3(0,.9,8.15),vec3(0,-1.5*NL,9.6+uZ[4]),.36,.48),1.15); d=su(d,cn(p,vec3(0,-1.3*NL,9.45+uZ[4]),tip+vec3(0,.12,-.28),.58,.66),1.3);
+  d=su(d,cn(p,vec3(.55,-1.5*NL,8.7),vec3(.85*NW,-3.9*NL,9.3),.5,.70),1.5);
+  d=su(d,length(p-tip-vec3(.36*NW,-.02,-.08))-.58,.75); d=su(d,el(p,vec3(1.16*NW,-4.22*NL,9.62),vec3(.60,.70,1.02)),.62); d=su(d,cn(p,vec3(0,-4.22*NL,10.85),vec3(0,-4.72*NL,9.4),.30,.40),.5);
+  { vec3 q=p-vec3(.60*NW,-4.80*NL,10.2); q.xz=ro(.42)*q.xz; q.yz=ro(-.35)*q.yz; d=ss(d,el(q,vec3(0),vec3(.27,.52,.60)),.22); }
+  d+=.06*ga(length(vec2((x-1.80*NW)*.9,(y+4.1*NL)*.55)),.36)*smoothstep(8.,9.,z);                                                       // rowek skrzydełka
+  // usta
+  float MW=2.55*uZ[8],LF=uZ[7],ym=-7.28-.07*cos(x*2.6)+.055*x*x*.35,zf=-.155*x*x; 
+  d=ss(d,cn(p,vec3(.02,-5.35,10.22),vec3(.02,-6.3,10.26),.28,.30),.7); d=su(d,cn(p,vec3(.42,-5.4,9.45),vec3(.58,-6.35,9.36),.26,.30),.8);   // rynienka
+  vec3 u0=vec3(.0,-6.83,9.42),u1=vec3(.62,-6.66,9.38),u2=vec3(1.5,-6.94,8.96),u3=vec3(MW,-7.30,7.95);
+  float up=min(cn(p,u0,u1,.40*LF,.43*LF),min(cn(p,u1,u2,.43*LF,.33*LF),cn(p,u2,u3,.33*LF,.10)));
+  vec3 l0=vec3(.0,-7.82,9.18),l1=vec3(.85,-7.78,9.10),l2=vec3(1.7,-7.58,8.66),l3=vec3(MW,-7.30,7.95); float lo=min(cn(p,l0,l1,.55*LF,.54*LF),min(cn(p,l1,l2,.54*LF,.36*LF),cn(p,l2,l3,.36*LF,.08)));
+  d=ss(d,el(p,vec3(0,-8.75,10.1),vec3(1.9,.42,.85)),.8); d=su(d,up,.34); d=su(d,lo,.38); d+=.10*ga(length(vec2(x-MW-.10,(y+7.36)*.8)),.26)*smoothstep(6.5,7.4,z);
+  float mg=smoothstep(MW+.12,MW-.25,x)*smoothstep(6.5,7.4,z); d+=mg*(.21*ga(y-ym,.055)+.08*ga(y-ym,.16));
+  // bruzda nosowo-wargowa
+  { vec2 a=vec2(1.95,-4.5),b=vec2(3.25,-7.5),g=b-a; float t=clamp(dot(vec2(x,y)-a,g)/dot(g,g),0.,1.); float l=length(vec2(x,y)-a-g*t); d+=.055*ga(l,.34)*smoothstep(0.,.25,t)*smoothstep(1.,.6,t)*smoothstep(4.,6.,z);  }
+  // powieki: cienka kula na gałce oka, szpara między krzywymi lidU i lidL
+  vec3 e=vec3(ey,y,z)-vec3(0.,-.05,6.95); float r=length(e*vec3(.90,1.,1.)); float lid=r-1.335; d=su(d,lid,.55);
+  float cu=lidU(e.x),cl=lidL(e.x); d+=.085*ga(e.y-cu-.40-.05*lidQ(e.x),.075)*smoothstep(1.55,1.1,abs(e.x))*smoothstep(0.,.5,e.z);              // fałda górnej powieki
+  d+=.030*ga(e.y-cl+.52,.14)*smoothstep(1.5,.9,abs(e.x))*step(0.,e.z);
+  float gap=max(e.y-cu,cl-e.y)*.86; gap=max(gap,(abs(lidQ(e.x))-1.)*1.2); d=ss(d,max(gap,.1-e.z),.05);
+  d=su(d,ear(p),.55);
+  return d; }
+vec3 J_S=vec3(16.7,143.6,-1.8),J_E=vec3(23.9,112.5,-3.0),J_W=vec3(26.6,87.2,2.6);
+float hand(vec3 p){ p-=vec3(-.4,.2,-.9); float d=1e3; vec3 q=p-vec3(27.1,80.7,4.3); vec3 b=abs(q)-vec3(.15,3.0,2.5); d=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-1.32; d+=.12*smoothstep(0.,-1.5,q.x)*ga(length(q.yz-vec2(0.,-.2)),2.2);
+  d=su(d,cn(p,J_W+vec3(.4,1.,.9),vec3(27.1,83.,4.4),2.15,1.7),2.2); d=su(d,el(p,vec3(26.3,82.2,6.4),vec3(1.35,2.9,1.7)),1.2);
+  float Z[4]=float[4](7.35,5.15,2.95,.95),Y[4]=float[4](76.6,76.2,76.7,77.9),A[4]=float[4](4.5,5.0,4.6,3.5),B[4]=float[4](2.7,3.1,2.9,2.1),C[4]=float[4](2.1,2.2,2.2,1.9),R[4]=float[4](.93,.96,.90,.80);
+  for(int i=0;i<4;i++){ float f=float(i),a=.16+.05*f,b1=a+.42+.05*f,c=b1+.30; vec3 k=vec3(27.25,Y[i],Z[i]),sp=vec3(0,0,(1.4-f)*.045); vec3 m=k+A[i]*normalize(vec3(-sin(a),-cos(a),0.)+sp),n=m+B[i]*normalize(vec3(-sin(b1),-cos(b1),0.)+sp),t=n+(C[i]-.35)*normalize(vec3(-sin(c),-cos(c),0.)+sp);
+    float r=R[i]; float g=cn(p,k,m,r*1.06,r*.94); g=su(g,cn(p,m,n,r*.96,r*.84),.18); g=su(g,cn(p,n,t,r*.84,r*.74),.16); g=su(g,length(p-m-vec3(.12,0,0))-r*.99,.25); d=su(d,g,1.15); d=su(d,length(p-k-vec3(.15,0,0))-r*1.0,1.2); }
+  vec3 t0=vec3(26.2,84.2,6.6),t1=vec3(25.3,79.9,9.1),t2=vec3(24.4,76.6,9.9),t3=vec3(23.9,74.4,9.9); float t=cn(p,t0,t1,1.45,1.18); t=su(t,cn(p,t1,t2,1.10,.98),.3); t=su(t,cn(p,t2,t3,1.0,.82),.25); d=su(d,t,1.1);
+  return d; }
+float arm(vec3 p){ float m=uMus,f=uFat; float d=cn(p,J_S,J_E,4.6*mix(1.,f,.5),3.75*mix(1.,f,.4)); d=su(d,el(p,vec3(17.0,141.2,-1.6),vec3(5.5,7.4,5.8)*mix(1.,m,.55)),3.);
+  vec3 ax=normalize(J_E-J_S); vec3 c=mix(J_S,J_E,.55); d=su(d,cn(p,c+vec3(.2,6.,2.0),c+vec3(.4,-7.,1.5),2.9*m,2.4*m),2.6); d=su(d,cn(p,c+vec3(.5,7.,-2.0),c+vec3(.3,-6.,-1.7),2.9*m,2.1*m),2.6);
+  d=su(d,length(p-J_E-vec3(0,0,-.5))-3.2,3.); d=su(d,cn(p,J_E,J_W,3.9*mix(1.,m,.4),2.35),1.5); d=su(d,cn(p,J_E+vec3(1.1,-1.,1.2),mix(J_E,J_W,.55)+vec3(.7,0.,.6),3.1*mix(1.,m,.6),1.9),2.4); d=su(d,cn(p,J_E+vec3(-1.3,-2.,.4),mix(J_E,J_W,.5)+vec3(-.6,0.,0.),2.7*mix(1.,m,.6),1.8),2.4);
+  vec3 w=p-J_W; w.x*=1.0; d=su(d,el(p,J_W+vec3(.2,.5,.2),vec3(2.15,2.6,2.75)),2.4); d-=.10*ga(length(p-J_W-vec3(1.9,1.2,-1.6)),.9); return su(d,hand(p),1.2); }
+float torso(vec3 p){ float m=uMus,f=uFat; float d=el(p,vec3(0,131,-1.6),vec3(14.6,17.5,10.2)*mix(1.,m,.25)); d=su(d,el(p,vec3(9.3,127.5,-4.2),vec3(7.3,14.5,6.6)*mix(1.,m,.5)),4.); d=su(d,el(p,vec3(7.2,135.,3.3),vec3(9.2,7.8,5.9)*mix(1.,m,.4)),3.5);
+  d=su(d,el(p,vec3(0,111.5,-.8),vec3(14.2,16.,9.0)*f),6.); d=su(d,el(p,vec3(0,108.,3.3*f),vec3(10.,12.,6.2)*f),5.); d=su(d,el(p,vec3(0,97.,-1.8),vec3(14.9,11.5,9.9)*mix(1.,f,.6)),6.); d=su(d,el(p,vec3(6.9,91.5,-6.6),vec3(8.1,9.,7.4)*mix(1.,f,.5)),4.);
+  d=su(d,cn(p,vec3(3.,150.2,-4.8),vec3(15.6,146.4,-3.),3.7,3.3),3.5); d=su(d,cn(p,vec3(2.2,147.2,3.2),vec3(17.,149.3,.2),1.1,1.1),2.4); d=su(d,cn(p,vec3(0,151.5,-4.2),vec3(0,143.,-3.),5.7,6.6),3.); d+=.5*ga(x_(p),1.1)*smoothstep(142.,136.,p.y)*smoothstep(102.,112.,p.y)*smoothstep(2.,7.,p.z)*.6; return d; }
+float leg(vec3 p){ float m=uMus,f=uFat; float d=cn(p,vec3(8.9,94.,-1.),vec3(9.9,52.,-.2),8.6*mix(1.,f,.5),5.5); d=su(d,cn(p,vec3(9.8,83.,2.6),vec3(10.1,62.,2.2),6.1*mix(1.,m,.5),4.2*mix(1.,m,.4)),4.); d=su(d,cn(p,vec3(8.6,80.,-3.6),vec3(9.6,60.,-2.6),5.6,3.9),4.); d=su(d,el(p,vec3(9.9,51.5,1.6),vec3(4.4,4.6,4.2)),2.5);
+  d=su(d,cn(p,vec3(9.9,49.,-.6),vec3(10.5,10.,-2.),4.9,3.25),2.2); d=su(d,el(p,vec3(9.8,37.5,-4.2),vec3(4.9,10.5,4.4)*mix(1.,m,.5)),3.); d=su(d,el(p,vec3(10.5,8.,-1.9),vec3(3.7,2.6,3.9)),1.6);
+  float ft=cn(p,vec3(10.4,4.2,-3.6),vec3(11.9,2.4,13.),3.3,2.2); ft=su(ft,cn(p,vec3(10.5,7.,-.5),vec3(11.5,3.,9.),3.3,2.4),2.); ft=max(ft,-p.y+.05); return su(d,ft,2.); }
+float body(vec3 p){ p.x=abs(p.x); float d=su(torso(p),arm(p),2.6); d=su(d,leg(p),3.6); if(uFace<.5) d=su(d,head(p-vec3(0.,168.5,1.5)),1.5); return d; }
+float bones(vec3 p){ float x=p.x; p.x=abs(p.x); float d=cn(p,J_S,J_E,1.,1.),r=.95;
+  #define B(a,b) d=min(d,min(cn(p,a,b,r,r),length(p-(b))-1.9));
+  d=min(d,length(p-J_S)-2.2); B(J_S,J_E) B(J_E,J_W) B(vec3(2.,148.,0.),J_S) B(vec3(3.,98.,-1.),vec3(8.9,94.,-1.)) B(vec3(8.9,94.,-1.),vec3(9.9,51.3,0.)) B(vec3(9.9,51.3,0.),vec3(10.5,8.,-2.)) B(vec3(10.5,8.,-2.),vec3(11.7,2.3,12.5)) B(J_W,vec3(26.8,76.5,4.2)) 
+  for(int i=0;i<4;i++){ float f=float(i); r=.5; d=min(d,cn(p,vec3(26.8,76.5,6.5-2.1*f),vec3(25.,68.5+abs(f-1.)*.8,6.6-2.1*f),.5,.4)); } d=min(d,cn(p,J_W,vec3(23.5,74.,9.),.55,.45));
+  for(int i=0;i<24;i++){ float u=float(i)/23.,y=mix(97.,157.,u); d=min(d,el(p,vec3(0.,y,-4.5+2.6*sin(u*6.2-.6)),vec3(1.9,1.12,1.9))); }
+  for(int i=0;i<7;i++){ float f=float(i),y=144.-f*4.6,a=mix(9.5,13.6,sin(min(f*.33+.25,1.6))); vec3 q=p-vec3(0.,y-(p.z+5.)*-.0-abs(p.z+4.)*.25,-1.); float l=length(q.xz/vec2(a,9.2)); d=min(d,length(vec2((l-1.)*9.5,q.y))-.55); }
+  d=min(d,cn(p,vec3(0.,146.,7.2),vec3(0.,127.,8.6),1.1,1.3)); d=min(d,max(abs(el(p,vec3(4.5,98.,-2.),vec3(8.5,7.5,6.5)))-.5,p.y-103.));
+  vec3 h=p-EYE_; float s=el(h,vec3(0,3.5,-1.3),vec3(6.9,8.1,8.9)); s=su(s,el(h,vec3(0,-3.2,3.6),vec3(4.6,4.,4.6)),2.); s=ss(s,length(h-vec3(3.1,-.1,7.9))-1.9,.5); s=ss(s,el(h,vec3(.3,-3.6,8.6),vec3(.95,1.5,1.6)),.4); s=min(s,su(cn(h,vec3(5.,-2.,-1.),vec3(4.6,-7.6,0.),.8,.9),cn(h,vec3(4.6,-7.6,0.),vec3(.6,-10.3,7.),.95,1.1),.8)); s=min(s,cn(h,vec3(5.,-2.3,5.),vec3(6.4,-1.7,-.5),.6,.5)); return min(d,s); }
+// --- ubranie: powiększone ciało z fałdami, otwory wycięte od środka ---
+float fold(vec3 p,vec3 f,float s){ float a=vn(p*f+s),b=vn(p*f*2.1+s*3.); return 1.-abs(2.*a-1.)*.75-abs(2.*b-1.)*.25; }
+float tee(vec3 p0){ vec3 p=p0; float sg=sign(p.x); p.x=abs(p.x); uMus; float m=uMus,f=uFat;
+  float d=el(p,vec3(0,130.5,-1.4),vec3(16.0,18.5,11.9)*mix(1.,m,.25)); d=su(d,el(p,vec3(9.2,128.,-3.9),vec3(8.2,15.,7.9)*mix(1.,m,.5)),5.); d=su(d,el(p,vec3(7.0,134.,4.6),vec3(9.,8.5,5.4)*mix(1.,m,.6)),7.); d=su(d,el(p,vec3(0,145.6,-2.6),vec3(13.5,8.6,8.9)),5.); d=su(d,cn(p,vec3(0,151.6,-5.6),vec3(0,143.,-6.),4.6,6.),4.); d=su(d,el(p,vec3(0,110.,-.6),vec3(16.,19.,11.4)*mix(1.,f,.9)),7.); d=su(d,el(p,vec3(0,91.,-1.9),vec3(19.6,25.,13.9)*mix(1.,f,.6)),6.);
+  d=su(d,cn(p,vec3(4.5,150.2,-5.),vec3(15.8,146.6,-2.6),4.7,4.2),4.5);
+  vec3 ax=normalize(J_E-J_S),c=J_S+ax*21.; float sl=cn(p,J_S+vec3(-1.,-1.6,0.),c,6.2*mix(1.,m,.5),6.9*mix(1.,m,.4)); sl=su(sl,el(p,vec3(16.7,140.8,-1.6),vec3(6.5,8.0,6.9)*mix(1.,m,.55)),3.); float cut=dot(p-J_S,ax)-17.5-.4*vn(p*.3); sl=max(sl,cut); d=su(d,sl,3.4);
+  // fałdy: od pachy w dół, w pasie i na rękawie
+  vec3 q=p0; float low=smoothstep(132.,100.,p.y),am=ga(length((p-vec3(16.,130.,0.))*vec3(1.,.6,.8)),11.); vec3 r=q; r.xy=ro(.55*sg)*r.xy; d-=(fold(vec3(q.x,q.y+2.*vn(q*.1),q.z),vec3(.15,.05,.15),3.)-.55)*1.15*low; d-=(fold(r,vec3(.10,.26,.16),9.)-.5)*1.1*am; d-=(fold(q,vec3(.08,.22,.10),21.)-.5)*.85*ga(p.y-103.,7.); d-=(fold(q,vec3(.22,.13,.22),31.)-.5)*.7*smoothstep(15.,20.,p.x)*smoothstep(150.,140.,p.y);
+  float hem=p.y-(88.8+.7*sin(q.x*.33)+.5*vn(q*.2)); d=max(d,-hem);
+  d=max(d,-cn(p,c-ax*8.,c+ax*12.,4.8*mix(1.,m,.5),5.7*mix(1.,m,.4)));                                                   // wnętrze rękawa
+  d=max(d,-el(p,vec3(0,85.,-1.9),vec3(17.9,10.,12.2)*mix(1.,f,.6)));
+  vec3 n=p-vec3(0,153.5,-2.7); n.yz=ro(-.25)*n.yz; float rr=length(n.xz*vec2(1.,1.06)); d=max(d,-max(rr-7.35,-n.y-2.2)); d=max(d,-max(rr-7.95,.25-n.y)); d=su(d,length(vec2(max(abs(rr-7.62)-.05,0.),max(abs(n.y+.1)-.72,0.)))-.28,1.1);   // dekolt i ściągacz
+  d+=.10*ga(cut+1.9,.10)*step(13.,p.x); return d; }
+float pants(vec3 p0){ vec3 p=p0; float sg=sign(p.x); p.x=abs(p.x); float f=uFat; float d=el(p,vec3(0,97.,-1.8),vec3(16.5,12.5,11.2)*mix(1.,f,.6)); d=su(d,el(p,vec3(6.9,91.,-6.4),vec3(8.7,9.6,7.9)*mix(1.,f,.5)),4.);
+  float l=cn(p,vec3(9.1,92.,-.9),vec3(10.1,52.,0.),9.3*mix(1.,f,.5),7.3); l=su(l,cn(p,vec3(10.1,52.,0.),vec3(10.9,7.,-1.5),7.2,6.1),.6); d=su(d,l,3.);
+  vec3 q=vec3(p0.x+sg*4.,p0.y,p0.z); float kn=ga(p.y-52.,9.),an=smoothstep(24.,8.,p.y),hp=ga(p.y-84.,9.); d-=(fold(q,vec3(.11,.27,.12),5.)-.5)*(.9*kn+1.4*an+.9*hp); d-=(fold(q,vec3(.20,.05,.20),15.)-.55)*.75;
+  d-=.22*ga(length(vec2(p.x-10.3-sign(p.x-10.)*7.,0.)),.35)*.0; float hem=p.y-(4.6+.5*sin(q.x*.6)-.16*max(-p.z,0.)); d=max(d,-hem); d=max(d,-cn(p,vec3(10.5,24.,-1.),vec3(10.9,0.,-1.5),4.9,5.1)); d=max(d,p.y-104.); d+=1.5*smoothstep(85.,91.,p.y); d=max(d,-max(el(p,vec3(0,106.,-1.8),vec3(15.5,9.,10.2)*mix(1.,f,.6)),97.-p.y)); return d; }
+float shoe(vec3 p){ p.x=abs(p.x); p.x-=10.9+.06*(p.z+2.); float z=p.z; float w=mix(3.5,4.6,smoothstep(-6.,9.,z))-1.0*smoothstep(11.,16.5,z); vec2 q=vec2(p.x/w,0.); float end=max(z-16.3+.16*p.x*p.x*.5,-z-7.4+.13*p.x*p.x);
+  float top=mix(8.6,4.2,smoothstep(.5,11.,z))-1.3*smoothstep(11.5,17.,z)+.5*ga(z+6.5,2.); float up=length(vec2(max(abs(p.x)-w+2.6,0.),max(p.y-top+2.6,0.)))-2.6; up=su(max(up,-1e3),end+.35,-0.)>0.?max(up,end+.35):max(up,end+.35);
+  float d=max(up,1.2-p.y); d=max(d,-el(p,vec3(0,10.2,-2.),vec3(2.7,5.5,4.0))); float so=length(vec2(max(abs(p.x)-w+.35,0.),max(abs(p.y-1.35-.9*smoothstep(12.,17.,z)*.6)-1.05,0.)))-.32; so=max(so,end-.15); d=su(d,so,.25);
+  float tg=cn(p,vec3(0,8.9,1.6),vec3(0,5.0,9.),1.5,1.3); d=su(d,tg,.3); for(int i=0;i<5;i++){ float f=float(i); vec3 a=vec3(0.,7.9-f*.72,3.2+f*1.55); d=su(d,cn(vec3(abs(p.x),p.yz),a+vec3(0,.72,0),a+vec3(2.1,.1,-.3),.24,.24),.12); } return d; }
+`.replace('BX', '3.15').replace('EYE_', 'vec3(0.,168.5,1.5)').replace(/x_\(p\)/g, 'p.x').replace('uMus; float m=uMus,f=uFat;\n  float d=el(p,vec3(0,130.5', 'float m=uMus,f=uFat;\n  float d=el(p,vec3(0,130.5').replace('vec3 J_S=vec3(16.7,143.6,-1.8),J_E=vec3(23.9,112.5,-3.0),J_W=vec3(26.6,87.2,2.6);', 'const vec3 J_S=vec3(16.7,143.6,-1.8),J_E=vec3(23.9,112.5,-3.0),J_W=vec3(26.6,87.2,2.6);');
+// siatki próbkowania: gęste tam, gdzie są szczegóły; [od, do, krok] kolejnymi odcinkami
+const ax = (...s) => { const o = []; for (const [a, b, h] of s) { const n = Math.max(1, Math.round((b - a) / h)); for (let i = 0; i < n; i++) o.push(a + (b - a) * i / n); } o.push(s[s.length - 1][1]); return Float32Array.from(o); };
+const sym = (...s) => { const r = ax(...s), o = []; for (let i = r.length - 1; i > 0; i--) o.push(-r[i]); return Float32Array.from([...o, ...r]); };
+const PARTS = {
+  head: { f: 'head(p)', id: 0, x: sym([0, 5.0, .068], [5.0, 6.6, .11], [6.6, 9.6, .12]), y: ax([-25, -12, .28], [-12, -9, .12], [-9, 1.6, .066], [1.6, 3.4, .10], [3.4, 13, .30]), z: ax([-12.5, -4.5, .30], [-4.5, .5, .14], [.5, 5.4, .22], [5.4, 7.2, .09], [7.2, 12.6, .066]) },
+  arm: { f: 'arm(p)+1.5*smoothstep(15.,11.,dot(p-J_S,normalize(J_E-J_S)))', id: 1, x: ax([11, 21, .45], [21, 32, .20]), y: ax([65, 92, .20], [92, 155, .55]), z: ax([-11, -2, .35], [-2, 12.5, .18]) },
+  tee: { f: 'tee(p)', id: 2, x: sym([0, 33, .36]), y: ax([86, 146, .42], [146, 160, .22]), z: ax([-18, 15, .32]) },
+  pants: { f: 'pants(p)', id: 3, x: sym([0, 21, .40]), y: ax([2, 106, .46]), z: ax([-16, 13, .40]) },
+  shoe: { f: 'shoe(p)', id: 4, x: ax([5.5, 17.5, .17]), y: ax([-.5, 10.5, .15]), z: ax([-8.6, 17.6, .20]) },
+  body: { f: 'body(p)', id: 5, x: sym([0, 33, .55]), y: ax([-1, 62, .7], [62, 92, .38], [92, 150, .6], [150, 183, .4]), z: ax([-18, 18, .45]) },
+  bones: { f: 'bones(p)', id: 6, x: sym([0, 31, .38]), y: ax([-1, 182, .42]), z: ax([-12, 15, .36]) },
+};
+
+/* ================= nets ================= */
+// Wątek: z próbek d(p) robi siatkę (naiwne „surface nets”), normalne z gradientu, zacienienie zakamarków i krzywiznę. Szuka też cebulek włosów.
+function NETS(self) {
+const S = 4 / 32767; let H = null;
+function mesh(raw, X, Y, Z, tx) {
+  const nx = X.length, ny = Y.length, nz = Z.length, N = nx * ny, F = new Float32Array(N * nz), W = tx * nx; // kafelki plasterków w jednym obrazie
+  for (let k = 0; k < nz; k++) { const ox = (k % tx) * nx, oy = Math.floor(k / tx) * ny; for (let j = 0; j < ny; j++) { let a = ((oy + j) * W + ox) * 4, o = k * N + j * nx; for (let i = 0; i < nx; i++, a += 4) F[o++] = (raw[a] * 256 + raw[a + 1] - 32768) * S; } }
+  const find = (A, v) => { let a = 0, b = A.length - 2; while (a < b) { const m = (a + b + 1) >> 1; if (A[m] <= v) a = m; else b = m - 1; } return a; };
+  const at = (x, y, z) => { const i = find(X, x), j = find(Y, y), k = find(Z, z), u = Math.min(1, Math.max(0, (x - X[i]) / (X[i + 1] - X[i]))), v = Math.min(1, Math.max(0, (y - Y[j]) / (Y[j + 1] - Y[j]))), w = Math.min(1, Math.max(0, (z - Z[k]) / (Z[k + 1] - Z[k]))), o = k * N + j * nx + i, q = (o) => (F[o] * (1 - u) + F[o + 1] * u) * (1 - v) + (F[o + nx] * (1 - u) + F[o + nx + 1] * u) * v; return q(o) * (1 - w) + q(o + N) * w; };
+  const P = [], I = [], id = new Int32Array(N * 2).fill(-1); let n = 0;
+  const E = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]], g = new Float32Array(8);
+  for (let k = 0; k < nz - 1; k++) {
+    const cur = (k & 1) * N, prv = N - cur;
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const o = k * N + j * nx + i; let m = 0; g[0] = F[o]; g[1] = F[o + 1]; g[2] = F[o + nx]; g[3] = F[o + nx + 1]; g[4] = F[o + N]; g[5] = F[o + N + 1]; g[6] = F[o + N + nx]; g[7] = F[o + N + nx + 1];
+      for (let q = 0; q < 8; q++) if (g[q] < 0) m |= 1 << q; const c = cur + j * nx + i; if (m === 0 || m === 255) { id[c] = -1; continue; }
+      let x = 0, y = 0, z = 0, t = 0; for (const [a, b] of E) { const fa = g[a], fb = g[b]; if ((fa < 0) === (fb < 0)) continue; const s = fa / (fa - fb); x += (a & 1) + ((b & 1) - (a & 1)) * s; y += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * s; z += (a >> 2) + ((b >> 2) - (a >> 2)) * s; t++; }
+      x /= t; y /= t; z /= t; P.push(X[i] + (X[i + 1] - X[i]) * x, Y[j] + (Y[j + 1] - Y[j]) * y, Z[k] + (Z[k + 1] - Z[k]) * z); id[c] = n++;
+      const s = g[0] < 0, quad = (a, b, c2, d, f) => { if (a < 0 || b < 0 || c2 < 0 || d < 0) return; if (!f) I.push(a, b, c2, a, c2, d); else I.push(a, c2, b, a, d, c2); };
+      if (j && k && s !== (g[1] < 0)) quad(id[c], id[c - nx], id[prv + (j - 1) * nx + i], id[prv + j * nx + i], !s);
+      if (i && k && s !== (g[2] < 0)) quad(id[c], id[prv + j * nx + i], id[prv + j * nx + i - 1], id[c - 1], !s);
+      if (i && j && s !== (g[4] < 0)) quad(id[c], id[c - 1], id[c - nx - 1], id[c - nx], !s);
+    }
+  }
+  const V = new Float32Array(n * 8);
+  for (let v = 0; v < n; v++) {
+    let x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2], gx, gy, gz, d0; const i = find(X, x), j = find(Y, y), k = find(Z, z), hx = (X[i + 1] - X[i]) * .9, hy = (Y[j + 1] - Y[j]) * .9, hz = (Z[k + 1] - Z[k]) * .9;
+    for (let it = 0; it < 2; it++) { d0 = at(x, y, z); const a = at(x + hx, y, z), b = at(x - hx, y, z), c = at(x, y + hy, z), d = at(x, y - hy, z), e = at(x, y, z + hz), f = at(x, y, z - hz); gx = (a - b) / (2 * hx); gy = (c - d) / (2 * hy); gz = (e - f) / (2 * hz); const l = Math.hypot(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l; if (!it) { const s = Math.max(-.3 * Math.min(hx, hy, hz), Math.min(.3 * Math.min(hx, hy, hz), d0 / l)); x -= gx * s; y -= gy * s; z -= gz * s; } }
+    let ao = 0, w = 1; for (const h of [.18, .45, 1, 2, 3.6]) { ao += Math.max(0, h - at(x + gx * h, y + gy * h, z + gz * h)) / h * w; w *= .8; } const r = .42; const cv = (at(x + gx * 0 + r * gy, y - r * gx, z) + at(x - r * gy, y + r * gx, z) + at(x, y + r * gz, z - r * gy) + at(x, y - r * gz, z + r * gy) - 4 * d0) / (r * r) * .5;
+    V.set([x, y, z, gx, gy, gz, Math.max(0, 1 - ao / 3.36 * 1.25), Math.max(-3, Math.min(3, cv))], v * 8);
+  }
+  return { V, I: Uint32Array.from(I), at };
+}
+self.onmessage = ({ data: m }) => {
+  if (m.ping) { self.postMessage({ k: 0 }); return; }
+  if (m.raw) { const r = mesh(new Uint8Array(m.raw), m.X, m.Y, m.Z, m.tx); if (m.keep) H = r.at; self.postMessage({ k: m.k, V: r.V, I: r.I }, [r.V.buffer, r.I.buffer]); return; }
+  // promienie od środka czaszki (włosy) albo od przodu (brwi): gdzie przecinają skórę
+  if (m.rays && H) { const R = m.rays, o = new Float32Array(R.length / 6 * 6); for (let i = 0; i < R.length; i += 6) { let t = 0, x = R[i], y = R[i + 1], z = R[i + 2]; for (let s = 0; s < 90; s++) { const d = H(x, y, z) * m.sign; if (d < .002) break; const q = Math.max(.01, Math.min(1.5, d * .8)); x += R[i + 3] * q; y += R[i + 4] * q; z += R[i + 5] * q; t += q; if (t > 26) break; } const h = .12; let a = H(x + h, y, z) - H(x - h, y, z), b = H(x, y + h, z) - H(x, y - h, z), c = H(x, y, z + h) - H(x, y, z - h); const l = Math.hypot(a, b, c) || 1; o.set(t > 26 ? [0, 0, 0, 0, 0, 0] : [x, y, z, a / l, b / l, c / l], i); } self.postMessage({ k: m.k, roots: o }, [o.buffer]); }
+};
+}
+
+
+/* ================= shaders ================= */
+
+// ruch wspólny dla wszystkich części: oddech, kołysanie, obrót głowy, mruganie
+const MOVE = `
+uniform mat4 uVP; uniform float uT,uCalm,uBlink; uniform vec2 uHead,uGaze; uniform vec3 uEye; uniform float uZ[12]; uniform vec4 uLg[2],uAr,uBd; uniform float uSideX,uWalk;
+const vec3 EYE=vec3(0.,168.5,1.5);
+mat2 ro(float a){ float c=cos(a),s=sin(a); return mat2(c,s,-s,c); }
+${LIDS}
+void sway(inout vec3 p,inout vec3 n){ float b=sin(uT*1.35)*uCalm; float ch=exp(-pow((p.y-133.)/15.,2.)); p.z+=.28*b*ch*smoothstep(-6.,8.,p.z)*smoothstep(24.,14.,abs(p.x)); p.y+=.22*b*smoothstep(105.,150.,p.y); float h=clamp(p.y/170.,0.,1.); h*=h*(1.-uWalk); p.x+=(.55*sin(uT*.41)+.25*sin(uT*.93+1.))*h*uCalm; p.z+=.35*sin(uT*.53+2.)*h*uCalm; }
+// chód: każdy staw obraca się o kąt policzony ze wzoru, a punkt skóry bierze tylko część obrotu zależną od miejsca
+void turn(inout vec3 p,inout vec3 n,vec2 c,float a){ mat2 m=ro(a); p.yz=m*(p.yz-c)+c; n.yz=m*n.yz; }
+void legTurn(inout vec3 p,inout vec3 n,vec4 a,float y,float z,int id){ float foot=id==4?1.:id==3||id==2?0.:smoothstep(13.,7.,y); turn(p,n,vec2(2.,9.),-a.w*foot*smoothstep(6.,11.,z)); turn(p,n,vec2(8.,-2.),-a.z*foot); turn(p,n,vec2(51.5,0.),a.y*smoothstep(59.,44.,y)); turn(p,n,vec2(94.,-1.),-a.x*smoothstep(102.,82.,y)); }
+void walk(inout vec3 p,inout vec3 n,int id){ if(uWalk<=0.) return; vec3 r=p; float ax=abs(r.x),up=smoothstep(115.,140.,r.y); float aw=smoothstep(-1.,1.,(ax-mix(19.4,15.5,up))/mix(.5,3.6,up))*smoothstep(153.,147.,r.y);
+  if(id==1) aw=max(aw,smoothstep(140.,128.,r.y)); if(id==2) aw*=smoothstep(112.,122.,r.y); if(id==0||id==3||id==4||id<0) aw=0.;
+  if(aw<1.&&r.y<104.){ float w=mix(.35,6.,smoothstep(77.,90.,r.y)),s=smoothstep(-w,w,r.x); vec3 a=p,b=p,na=n,nb=n; legTurn(a,na,uLg[0],r.y,r.z,id); legTurn(b,nb,uLg[1],r.y,r.z,id); p=mix(p,mix(b,a,s),1.-aw); n=mix(n,mix(nb,na,s),1.-aw); }
+  if(aw>0.){ vec2 q=r.x>0.?uAr.xy:uAr.zw; turn(p,n,vec2(112.5,-3.),-q.y*smoothstep(118.,107.,r.y)*aw); turn(p,n,vec2(143.6,-1.8),-q.x*aw); }
+  float h=mix(r.y,143.,aw),yaw=mix(uBd.x,uBd.y,smoothstep(96.,132.,h))*smoothstep(163.,149.,h); mat2 m=ro(yaw); p.xz=m*(p.xz-vec2(0.,-2.))+vec2(0.,-2.); n.xz=m*n.xz;
+  turn(p,n,vec2(94.,-1.),uBd.w*smoothstep(88.,125.,h)); p.y+=uBd.z; p.x+=uSideX*smoothstep(0.,90.,r.y); n=normalize(n); }
+void headTurn(inout vec3 p,inout vec3 n){ float w=smoothstep(-20.5,-10.5,p.y+.35*p.z); vec3 c=vec3(0.,-8.5,-3.8); p-=c; mat2 a=ro(uHead.y*w),b=ro(uHead.x*w); p.yz=a*p.yz; n.yz=a*n.yz; p.xz=b*p.xz; n.xz=b*n.xz; p+=c; }
+void blink(inout vec3 p,inout vec3 n){ vec3 e=vec3(abs(p.x)-3.15*uZ[5],p.y+.05,p.z-6.95); float r=length(e); if(r>2.3||e.z<0.||abs(e.x)>1.75||uBlink<=0.) return; float f=asin(clamp(e.y/length(e.yz),-1.,1.)),fu=asin(lidU(e.x)/1.34),fl=asin(lidL(e.x)/1.34); float side=smoothstep(1.7,1.25,abs(e.x))*smoothstep(2.2,1.6,r),mid=(fu+fl)*.5; float w=f>mid?smoothstep(fu+.62,fu+.02,f):0.; float l=f<=mid?smoothstep(fl-.5,fl,f):0.; float a=side*uBlink*(w*(fl-.05-fu)*1.0+l*.05); mat2 m=ro(-a); p.yz-=vec2(-.05,6.95); p.yz=m*p.yz; n.yz=m*n.yz; p.yz+=vec2(-.05,6.95); }
+`;
+const LIGHT = `
+uniform highp sampler2DShadow uSh; uniform highp sampler2D uShD; uniform mat4 uLVP; uniform vec3 uCam,uL; uniform float uLr;
+const vec3 KEY=vec3(1.0,.93,.84)*3.3;
+float h12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float shadow(vec3 p,vec3 n,float size){ vec3 q=p+n*(.10+uLr*.0022); vec4 c=uLVP*vec4(q,1.); vec3 s=c.xyz*.5+.5; if(any(greaterThan(abs(s.xy-.5),vec2(.495)))) return 1.; float a=6.283*h12(gl_FragCoord.xy); float R=size/(2.*uLr),zb=0.,k=0.; 
+  for(int i=0;i<8;i++){ float f=float(i); vec2 o=sqrt((f+.5)/8.)*vec2(cos(a+f*2.4),sin(a+f*2.4))*R; float d=texture(uShD,s.xy+o).r; if(d<s.z-.0006){ zb+=d; k+=1.; } } if(k<.5) return 1.;
+  float pen=clamp((s.z-zb/k)*400./size*.22,.06,1.)*R; float v=0.; for(int i=0;i<14;i++){ float f=float(i); vec2 o=sqrt((f+.5)/14.)*vec2(cos(a+f*2.4),sin(a+f*2.4))*pen; v+=texture(uSh,vec3(s.xy+o,s.z-.0004)); } return v/14.; }
+float box(vec3 d,vec3 c,vec3 u,vec2 s,float r){ float k=dot(d,c); if(k<=.02) return 0.; vec3 v=normalize(cross(c,u)); vec2 q=vec2(dot(d,v),dot(d,normalize(cross(v,c))))/k; vec2 e=smoothstep(s+r+.02,s-r-.02,abs(q)); return e.x*e.y/(1.+r*r*3.); }
+float kb=1.;
+vec3 env(vec3 d,float r){ vec3 c=mix(vec3(.17,.145,.125),vec3(.34,.35,.38),smoothstep(-.6,.9,d.y)); c=mix(c,vec3(.25,.19,.15),smoothstep(.1,-.8,d.y)*.8);
+  c+=vec3(1.,.94,.86)*5.2*kb*box(d,normalize(vec3(-.62,.50,.66)),vec3(0,1,0),vec2(.36,.46),r); c+=vec3(.70,.82,1.)*.95*box(d,normalize(vec3(.92,.12,.45)),vec3(0,1,0),vec2(.40,.75),r); c+=vec3(.90,.95,1.)*2.6*box(d,normalize(vec3(.72,.38,-.72)),vec3(0,1,0),vec2(.22,.7),r); c+=vec3(1.,.9,.8)*1.7*box(d,normalize(vec3(-.85,.25,-.6)),vec3(0,1,0),vec2(.2,.6),r); return c; }
+vec3 amb(vec3 n){ vec3 c=mix(vec3(.20,.155,.125),vec3(.37,.38,.41),n.y*.5+.5); c+=vec3(.70,.82,1.)*.36*pow(max(dot(n,normalize(vec3(.92,.12,.45)))*.5+.5,0.),2.); c+=vec3(.9,.95,1.)*.46*pow(max(dot(n,normalize(vec3(.72,.38,-.72))),0.),1.3); c+=vec3(1.,.9,.8)*.22*max(dot(n,normalize(vec3(-.85,.25,-.6))),0.); return c; }
+float ggx(float nh,float a){ a*=a; float d=nh*nh*(a-1.)+1.; return a/(3.1416*d*d); }
+float spec(vec3 n,vec3 v,vec3 l,float r,float f0){ vec3 h=normalize(v+l); float nv=max(dot(n,v),.05),nl=max(dot(n,l),0.),vh=max(dot(v,h),0.),k=r*r*.5; return ggx(max(dot(n,h),0.),r*r)*(f0+(1.-f0)*pow(1.-vh,5.))/(4.*(nv*(1.-k)+k)*(nl*(1.-k)+k))*nl; }
+float h13(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+vec3 h33(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+float ns(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0,1); return mix(mix(mix(h13(i),h13(i+e.yxx),f.x),mix(h13(i+e.xyx),h13(i+e.yyx),f.x),f.y),mix(mix(h13(i+e.xxy),h13(i+e.yxy),f.x),mix(h13(i+e.xyy),h13(i+e.yyy),f.x),f.y),f.z); }
+float fb(vec3 p){ return .5*ns(p)+.27*ns(p*2.03+7.)+.15*ns(p*4.1+3.)+.08*ns(p*8.3+1.); }
+float cell(vec3 p,out float id){ vec3 i=floor(p),f=fract(p); float m=9.; id=0.; for(int a=-1;a<2;a++)for(int b=-1;b<2;b++)for(int c=-1;c<2;c++){ vec3 g=vec3(a,b,c),o=h33(i+g); float d=dot(g+o-f,g+o-f); if(d<m){ m=d; id=o.x; } } return sqrt(m); }
+`;
+// linia włosów: wysokość nad oczami w zależności od kąta wokół głowy (0 — czoło, pi — potylica)
+const HL = [[0, 5.9], [.32, 6.1], [.62, 6.4], [.86, 5.3], [1.02, 2.6], [1.13, -.6], [1.24, -2.6], [1.5, -2.2], [1.68, .6], [1.92, -2.4], [2.12, -5.4], [2.45, -7.2], [3.15, -8.4]];
+const HAIRLINE = `float hairline(vec3 p){ float a=atan(abs(p.x),p.z+1.3),h=${HL[0][1].toFixed(2)}; ${HL.slice(1).map(([a, h], i) => `h=mix(h,${h.toFixed(2)},smoothstep(${HL[i][0].toFixed(2)},${a.toFixed(2)},a));`).join(' ')} return p.y-h; }`;
+const VMESH = `#version 300 es
+precision highp float; precision highp int; layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aA; uniform float uMir; uniform int uId; ${MOVE}
+out vec3 vP,vN,vO,vON; out vec2 vA; out float vW;
+void main(){ vec3 p=aP,n=aN; vO=p; vON=n; if(uId==0){ blink(p,n); headTurn(p,n); p+=EYE; } p.x*=uMir; n.x*=uMir; sway(p,n); walk(p,n,uId); vP=p; vN=n; vA=aA; gl_Position=uVP*vec4(p,1.); vW=gl_Position.w; }`;
+const FSH = `#version 300 es
+precision highp float; precision highp int; void main(){}`;
+const OUT = `layout(location=0) out vec4 oC; layout(location=1) out vec4 oI; layout(location=2) out vec4 oA;`;
+const FSKIN = `#version 300 es
+precision highp float; precision highp int; in vec3 vP,vN,vO,vON; in vec2 vA; in float vW; ${OUT} ${LIGHT} ${HAIRLINE}
+uniform int uId; uniform float uZ0,uLook,uLines,uMel,uRed,uAge,uBeard,uHair,uMir; uniform float uZ[12]; uniform vec3 uCloth;
+${LIDS}
+float gs(float x,float s){ x/=s; return exp(-x*x); }
+float gv(vec3 p,vec3 c,vec3 s){ p=(p-c)/s; return exp(-dot(p,p)); }
+float lipMask(vec3 p){ float x=abs(p.x+.05*sin(p.y*.5)),MW=2.55*uZ[8],LF=uZ[7]; float q=clamp(x/MW,0.,1.2); float ym=-7.28-.07*cos(x*2.6)+.019*x*x; float top=ym+(.80+.10*gs(x-.62,.35)-.10*gs(x,.3))*LF*(1.-pow(q,2.2)),bot=ym-1.02*LF*(1.-pow(q,2.6)); float e=.055; return smoothstep(top+e,top-e,p.y)*smoothstep(bot-e*2.,bot+e,p.y)*step(q,1.)*smoothstep(6.5,7.2,p.z); }
+float px;
+float pore(vec3 p){ float id,d=cell(p*7.5,id); float fine=cell(p*19.,id); return -(.011*smoothstep(.34,.0,d))*smoothstep(.09,.02,px)-.0035*smoothstep(.55,.1,fine)*smoothstep(.035,.012,px); }
+float relief(vec3 p,float lip,float face){ float h=0.; 
+  if(uId==0){ float t=mix(1.,.25,lip); float zone=.45+.9*gv(p,vec3(0,-3.4,10.),vec3(2.2,2.,3.))+.6*gs(abs(p.x)-3.4,1.6)*gs(p.y+3.6,2.)*step(4.,p.z); h+=pore(p)*t*zone*.62*(.5+ns(p*1.3)); h+=t*smoothstep(.3,.08,px)*(.020*(fb(p*2.3)-.5)+.006*(ns(p*6.3)-.5)); 
+    float lx=p.x*4.6+.8*ns(vec3(p.x*3.,p.y*1.3,2.)); h+=lip*(.007*pow(abs(sin(lx*2.1)),.5)-.008*ns(vec3(p.x*9.,p.y*2.,p.z*2.)))*smoothstep(.12,.03,px);
+    float fy=p.y+.16*sin(p.x*.9)+.10*ns(vec3(p.x*.9,1.,4.)); float fo=gs(p.y-4.7,1.8)*smoothstep(4.,7.,p.z); h-=uAge*fo*.022*(gs(fy-3.7,.11)+gs(fy-4.75,.12)+.8*gs(fy-5.8,.11))*(.4+.9*ns(vec3(p.x*.8,p.y*3.,7.)));
+    float ex=abs(p.x); h-=uAge*.016*gs(ex-.62-.10*(p.y-1.5),.09)*gs(p.y-1.75,.7)*step(6.,p.z); vec2 c=vec2(ex-4.95*uZ[5],p.y+.05); float an=atan(c.y,c.x); h-=uAge*.010*smoothstep(.0,.35,length(c))*smoothstep(1.5,.6,length(c))*step(0.,c.x)*pow(.5+.5*cos(an*9.5+.6),6.); h-=uAge*.018*gs(length(vec2(c.x+1.75,(p.y+1.35-.10*c.x*c.x)*1.))*0.+p.y+1.28-.16*(ex-3.1)*(ex-3.1),.09)*gs(ex-2.9,1.)*step(6.,p.z); }
+  else { h+=pore(p*.8)*.8; h+=.008*(ns(p*vec3(5.,5.,5.))-.5)*smoothstep(.3,.08,px); vec3 q=p-vec3(26.7,80.9,3.4); if(p.y<78.&&q.x>-.6){ for(int i=0;i<4;i++){} } float kn=smoothstep(.0,1.,p.x-26.6); h-=.016*smoothstep(.12,.04,px)*pow(.5+.5*sin(p.y*11.+3.*ns(p*3.)),3.)*kn*smoothstep(79.,76.,p.y)*ns(p*vec3(1.2,1.6,1.2)+3.); 
+    float z=p.z; float vein=abs(ns(vec3(z*.55+.25*p.y*.3,p.y*.16,3.))-.5); h+=.045*gs(vein,.10)*smoothstep(25.5,27.,p.x)*smoothstep(76.5,80.,p.y)*smoothstep(112.,90.,p.y); } return h; }
+void main(){
+  vec3 n=normalize(vN),v=normalize(uCam-vP),p=vO; if(!gl_FrontFacing&&uId<2) { n=-n; } px=length(fwidth(p))*.6; float ao=clamp(vA.x,0.,1.); oC=vec4(0.,0.,0.,1.); oI=vec4(0.); oA=vec4(0.);
+  if(uLook<.5||(uId>1&&uLook<1.5)){ // glina
+    float sh=shadow(vP,n,7.); vec3 a=uId==6?vec3(.56,.52,.43):vec3(.37,.34,.32); float nl=max(dot(n,uL),0.); vec3 c=a*(KEY*nl*sh*.318+amb(n)*ao)+spec(n,v,uL,.48,.04)*KEY*sh+env(reflect(-v,n),.5)*.03*ao; 
+    if(uLines>0.){ float y=(uId==0?p.y+168.5:p.y)/1.5,w=fwidth(y); float l=1.-smoothstep(w*.6,w*1.6,abs(fract(y+.5)-.5)); c=mix(c,vec3(.95,.42,.14),l*uLines*clamp(.35/w,0.,1.)*.8); } oC.rgb=c; return; }
+  if(uId<2){ // skóra
+    kb=.12; float face=uId==0?1.:0.,lip=uId==0?lipMask(p):0.; float ax=abs(p.x);
+    vec3 P=p; P.x*=uMir; float h0=relief(P,lip,face); vec3 dx=dFdx(vP),dy=dFdy(vP); float hx=dFdx(h0),hy=dFdy(h0); vec3 r1=cross(dy,n),r2=cross(n,dx); float det=dot(dx,r1); vec3 g=sign(det)*(hx*r1+hy*r2); vec3 nb=normalize(abs(det)*n-g*1.5);
+    // barwnik (melanina) i krew (hemoglobina): kolor skóry jako pochłanianie obu, prawo Beera i Lamberta
+    float mel=uMel*(.80+.55*fb(P*.55+4.)),hb=.55+.55*fb(P*.42+17.); float ear=0.;
+    if(uId==0){ ear=smoothstep(6.9,7.9,ax)*gv(p,vec3(p.x,-1.9,-1.8),vec3(99.,4.,3.)); hb+=uRed*(.85*gv(vec3(ax,p.yz),vec3(4.4,-3.6,6.6),vec3(2.1,1.9,3.))+.42*gv(p,vec3(0,-3.9,11.),vec3(1.35,1.1,2.1))+.55*ear+.30*gv(p,vec3(0,-10.2,8.5),vec3(1.8,1.2,3.))); hb+=.5*gs(ax-1.9,.35)*gs(p.y+4.3,.6)*step(7.5,p.z); mel-=uMel*.22*gv(p,vec3(0,5.,8.),vec3(5.,2.,4.)); 
+      vec2 e=vec2(ax-3.15*uZ[5],p.y+.05); float un=gs(e.y+1.0-.1*e.x,.55)*gs(e.x+.25,1.5)*step(5.5,p.z); hb+=.16*un; mel+=.06*un; float ld=gs(e.y-.62,.4)*gs(e.x,1.3)*step(5.5,p.z); hb+=.25*ld; mel+=.10*ld; float rim=step(length(vec3(e,p.z-6.95)),1.50)*step(6.,p.z); hb+=.30*rim*smoothstep(.10,.02,min(abs(e.y-lidU(e.x)),abs(e.y-lidL(e.x)))); }
+    else { hb+=uRed*(.75*gs(p.y-76.2,1.3)*smoothstep(26.4,27.4,p.x)+.65*smoothstep(72.5,69.5,p.y)+.25*smoothstep(84.,76.,p.y)); mel+=uMel*.25*smoothstep(25.,28.,p.x)*smoothstep(118.,95.,p.y); }
+    float id,fr=cell(P*2.6+3.,id); mel+=uMel*.30*smoothstep(.36,.10,fr)*step(.86,id)*(uId==0?gs(p.y+2.4,2.6)*step(4.,p.z):.8); float mo=cell(P*.33+9.3,id); float mole=smoothstep(.060,.040,mo)*step(.80,id); mel+=1.1*mole;
+    float ex=max(mel-.9,0.); vec3 me=vec3(.30,.66,1.06)*(mel-ex+ex/(1.+.27*ex))+vec3(.40,.34,.26)*ex; hb/=1.+.35*ex; vec3 a=exp(-me-vec3(.045,.47,.40)*hb)*vec3(.90,.86,.83)*(1.-.5*mole);
+    if(lip>0.) a=mix(a,exp(-me-vec3(.20,.92,.80)*(1.0+.25*ns(P*vec3(4.,1.5,2.))))*vec3(.92,.86,.82),lip*.74);
+    if(uId==0){ float ym=-7.28-.07*cos(ax*2.6)+.019*ax*ax; a*=1.-.72*gs(p.y-ym,.07)*smoothstep(2.75,2.4,ax)*step(6.5,p.z); }
+    float beard=0.,sc=0.; if(uId==0){ sc=smoothstep(-.35,.7,hairline(p)+.35*(ns(P*3.)-.5))*(1.-ear)*step(0.,.5-ear); float yl=mix(-7.0,-2.2,smoothstep(7.2,2.,p.z)); float jaw=smoothstep(yl+1.,yl-1.3,p.y+.5*(ns(P*1.1)-.5))*smoothstep(-15.5,-11.,p.y-.3*p.z)*smoothstep(-2.6,-.2,p.z); jaw=max(jaw,smoothstep(1.05,.35,abs(p.y+5.95))*smoothstep(3.1,1.9,ax)*smoothstep(7.,8.,p.z)); jaw*=smoothstep(-4.85,-5.25,p.y-smoothstep(2.2,3.2,ax)*9.); beard=jaw*(1.-lip)*uBeard; float s1,ds=cell(P*vec3(13.)+2.,s1); float dots=smoothstep(.36,.14,ds)*smoothstep(.07,.025,px); float cover=mix(.34,0.,smoothstep(.02,.07,px)*0.); a=mix(a,a*vec3(.66,.72,.80),beard*.55); a=mix(a,vec3(.045,.036,.032),beard*(dots*.62+.10*smoothstep(.02,.07,px))); a=mix(a,vec3(.05,.036,.028),sc*uHair*.88); a=mix(a,a*.90,sc*(1.-uHair)*.6); }
+    if(uId==1&&p.y<79.){ // paznokcie
+      vec3 w=p-vec3(-.4,.2,-.9); float Z[4]=float[4](7.35,5.15,2.95,.95),Y[4]=float[4](76.6,76.2,76.7,77.9),A[4]=float[4](4.5,5.0,4.6,3.5),B[4]=float[4](2.7,3.1,2.9,2.1),C[4]=float[4](2.1,2.2,2.2,1.9),Q[4]=float[4](.93,.96,.90,.80);
+      for(int i=0;i<4;i++){ float f=float(i),a1=.16+.05*f,b1=a1+.42+.05*f,c1=b1+.30,s=(1.4-f)*.045; vec3 m=vec3(27.25,Y[i],Z[i])+A[i]*normalize(vec3(-sin(a1),-cos(a1),s)),n0=m+B[i]*normalize(vec3(-sin(b1),-cos(b1),s)),di=normalize(vec3(-sin(c1),-cos(c1),s)),up=vec3(cos(c1),-sin(c1),0.); vec3 e=w-n0; float u=dot(e,di)-C[i]*.62,t=dot(e,normalize(cross(di,up))),o=length(vec2(t/(.60*Q[i]),u/.72)); o=pow(pow(abs(t/(.62*Q[i])),3.)+pow(abs(u/.72),3.),.333); float k=smoothstep(1.,.93,o)*smoothstep(.25,.4,dot(n,vec3(up.x*uMir,up.yz)))*step(abs(u),1.); a=mix(a,vec3(.60,.335,.275)*(1.+.25*smoothstep(-.35,-.6,u)+.5*smoothstep(.56,.62,u)),k*.85); a*=1.-.35*smoothstep(.12,.0,abs(o-1.02))*smoothstep(.1,.4,dot(n,vec3(up.x*uMir,up.yz)))*step(abs(u),1.); } }
+    ao*=mix(1.,.82,sc*uHair); ao=clamp(ao,0.,1.);
+    float sh=shadow(vP,n,6.); float nl=dot(nb,uL),nls=dot(n,uL); float rough=mix(.52,.42,gv(p,vec3(0,-1.,9.),vec3(3.5,7.,5.))*face); rough=mix(rough,.42,lip); rough+=.10*(ns(P*6.)-.5);
+    vec3 aoC=pow(vec3(ao),vec3(.80,1.,1.07)); vec3 irr=KEY*max(mix(nls,nl,.6),0.)*sh*.318+amb(nb)*aoC; irr+=vec3(1.,.24,.10)*.16*ear*max(dot(-n,normalize(vec3(.72,.38,-.72)))+.3,0.);
+    float nv=max(dot(nb,v),0.); vec3 rf=reflect(-v,nb); float fr0=.028+.5*pow(1.-nv,5.)*(1.-rough); float so=clamp(pow(nv+ao,1.5)-1.+ao,0.,1.)*ao; vec3 sp=(spec(nb,v,uL,rough,.028)*.52+spec(nb,v,uL,rough*.62,.028)*.11)*KEY*sh*.80+env(rf,rough)*fr0*so*mix(.34,.55,face); 
+    sp+=vec3(1.,.92,.85)*.05*pow(1.-nv,3.)*ao*amb(n);  // meszek na brzegu
+    oC.rgb=sp*(1.-.75*sc*uHair); oI=vec4(irr,1.); oA=vec4(a,clamp((vW-uZ0)/64.+.5,0.,1.)); return; }
+  // ubranie
+  float sh=shadow(vP,n,7.); vec3 a; float rg=.85,sheen=.0,f0=.03; vec3 q=vO; vec3 nb=n;
+  if(uId==2){ vec2 w=vec2(atan(q.x,q.z+1.4)*16.,q.y); if(abs(q.x)>17.) w=vec2(atan(q.z+1.8,q.x-20.)*6.,q.y); w*=vec2(7.5,6.); float fd=smoothstep(.55,.15,max(fwidth(w.x),fwidth(w.y))); float k=abs(fract(w.x)-.5)*2.,wv=.5+.5*cos(6.283*(w.y+k*.45)); float st=(wv*.6+.4*(1.-k*k)); a=uCloth*(1.+fd*(st-.55)*.42)*(.90+.2*fb(q*vec3(3.,3.,3.))); a*=.93+.14*ns(q*vec3(1.,24.,1.)); nb=normalize(n+fd*.20*vec3(sin(w.x*6.283)*n.z,cos(6.283*(w.y+k*.45)),-sin(w.x*6.283)*n.x)); sheen=.20; }
+  else if(uId==3){ vec2 w=vec2(q.x*1.+q.z*.9,q.y)*9.; float fd=smoothstep(.6,.2,max(fwidth(w.x),fwidth(w.y))); float tw=.5+.5*sin(6.283*(w.x+w.y)); float worn=gv(vec3(abs(q.x),q.y,q.z),vec3(10.,64.,7.),vec3(6.,24.,6.))*.8+.35*gs(q.y-52.,7.); a=mix(vec3(.028,.038,.062),vec3(.105,.145,.205),clamp(.18+worn*.55+.30*(fb(q*vec3(2.,.5,2.))-.5)+(vA.y<0.?.0:.10*min(vA.y*2.,1.)),0.,1.)); a*=1.+fd*(tw-.5)*.5; nb=normalize(n+fd*.10*(tw-.5)*vec3(1.,1.,0.)); float sx=abs(q.x)-10.2; float seam=gs(q.z+.9,.09)*step(13.,abs(q.x)); a*=1.-.5*seam; sheen=.06; }
+  else { float ax=abs(q.x); float sole=smoothstep(2.35,2.15,q.y-.9*.6*smoothstep(12.,17.,q.z)); float X=ax-10.9-.06*(q.z+2.); bool lace=q.y>4.6&&abs(X)<2.5&&q.z>2.3&&q.z<11.; a=mix(vec3(.42,.405,.38),vec3(.52,.51,.485),sole); a*=.9+.2*fb(q*2.); if(sole>.5) a*=.86+.14*smoothstep(.0,.25,abs(q.y-1.7)); rg=mix(.55,.6,sole); a*=mix(.8,1.,smoothstep(0.,1.2,q.y)); }
+  float nl=max(dot(nb,uL),0.),nv=max(dot(nb,v),0.); vec3 c=a*(KEY*mix(nl,(nl+.25)/1.25,.35)*sh*.318+amb(nb)*ao*ao)+spec(nb,v,uL,rg,f0)*KEY*sh*.7; c+=sheen*a*pow(1.-nv,3.)*(amb(n)+KEY*.2*sh)*ao*2.; if(!gl_FrontFacing) c*=.25; oC.rgb=c; }`;
+const VEYE = `#version 300 es
+precision highp float; precision highp int; layout(location=0) in vec3 aP; uniform float uSide; ${MOVE}
+out vec3 vP,vE,vG,vN; out float vW; flat out vec3 vCam;
+uniform vec3 uCam;
+mat3 gz(){ vec2 g=uGaze; float cx=cos(g.x),sx=sin(g.x),cy=cos(g.y),sy=sin(g.y); return mat3(vec3(cx,0.,-sx),vec3(sx*sy,cy,cx*sy),vec3(sx*cy,-sy,cx*cy)); }
+void main(){ vec3 d=aP; float c=smoothstep(.845,.90,d.z); vec3 l=d*1.22; float rr=length(d.xy); if(d.z>0.&&rr<.56){ float bulge=sqrt(max(.80*.80-rr*rr*1.4884,0.))+.50; l.z=max(l.z,mix(l.z,bulge,smoothstep(.56,.47,rr))); } vG=l; l*=1.02-.09*uBlink; mat3 R=gz(); vec3 e=R*l; vE=e; vN=e; vec3 p=e+vec3(3.15*uSide*uZ[5],-.05,6.95); vec3 n=normalize(e); headTurn(p,n); p+=EYE; vec3 m=n; sway(p,m); walk(p,m,-1); vP=p; gl_Position=uVP*vec4(p,1.); vW=gl_Position.w; }`;
+const FEYE = `#version 300 es
+precision highp float; precision highp int; in vec3 vP,vE,vG; in float vW; ${OUT} ${LIGHT} uniform float uSide,uLook; uniform vec3 uIris; uniform vec2 uHead,uGaze; uniform float uZ[12],uBlink;
+${LIDS}
+mat2 ro(float a){ float c=cos(a),s=sin(a); return mat2(c,s,-s,c); }
+mat3 gz(){ vec2 g=uGaze; float cx=cos(g.x),sx=sin(g.x),cy=cos(g.y),sy=sin(g.y); return mat3(vec3(cx,0.,-sx),vec3(sx*sy,cy,cx*sy),vec3(sx*cy,-sy,cx*cy)); }
+void main(){ oI=vec4(0.); oA=vec4(0.); kb=2.6; mat3 R=gz(); float rr=length(vG.xy); vec3 ng=normalize(vG); if(vG.z>0.&&rr<.66){ vec3 cn=normalize(vec3(vG.xy,sqrt(max(.64-rr*rr,.01)))); ng=normalize(mix(ng,cn,smoothstep(.66,.55,rr))); }
+  vec3 v=normalize(uCam-vP),vl=v; vl.xz=ro(-uHead.x)*vl.xz; vl.yz=ro(-uHead.y)*vl.yz; vec3 vg=vl*R; vec3 nl=R*ng,n=nl; n.yz=ro(uHead.y)*n.yz; n.xz=ro(uHead.x)*n.xz;
+  float x=vE.x*uSide; float up=lidU(x)-vE.y,lo=vE.y-lidL(x); float q=lidQ(x); float occ=smoothstep(-.02,.42,up)*.62+.38; occ*=smoothstep(-.05,.20,lo)*.35+.65; occ*=.55+.45*smoothstep(1.02,.55,abs(q)); 
+  if(uLook<.5){ float s=shadow(vP,n,5.); oC=vec4(vec3(.62,.59,.56)*(KEY*max(dot(n,uL),0.)*s*.318+amb(n)*occ),1.); return; }
+  // źrenica i tęczówka leżą za rogówką: promień załamany, n = 1,376
+  float R0=.595; vec3 c; vec3 rl=refract(-vg,ng,1./1.376); float t=(vG.z-1.045)/max(-rl.z,.1); vec2 ip=rr<.66?vG.xy+rl.xy*max(t,0.)*.9:vG.xy; float ir=length(ip)/R0,an=atan(ip.y,ip.x);
+  float ves=0.; { vec3 w=vE*1.1+uSide*5.; float a=abs(ns(vec3(w.x*2.2+ns(w*3.)*1.2,w.y*7.,w.z*2.))-.5); ves=smoothstep(.030,.0,a)*smoothstep(.55,1.15,abs(x))*.55; a=abs(ns(vec3(w.x*4.+ns(w*5.)*1.5,w.y*13.,w.z*4.)+9.)-.5); ves+=smoothstep(.035,.0,a)*smoothstep(.5,1.2,abs(x))*.3; }
+  vec3 scl=mix(vec3(.56,.525,.49),vec3(.52,.24,.19),clamp(ves*.55+.20*smoothstep(.8,1.25,abs(x)),0.,1.)); scl=mix(scl,vec3(.55,.30,.26),smoothstep(-.84,-1.02,q)*.8);
+  float fib=.5*ns(vec3(an*9.,ir*2.2,1.+uSide))+.3*ns(vec3(an*22.,ir*3.,4.))+.2*ns(vec3(an*44.,ir*5.,8.)); float fw=ns(vec3(cos(an)*7.,sin(an)*7.,ir*3.)); fib=mix(fib,fw,.25);
+  vec3 iris=uIris*(.45+1.35*pow(fib,1.5)*1.6); iris=mix(iris,vec3(.30,.17,.06)*(.6+fib),smoothstep(.62,.36,ir+.10*(fib-.5))*.62); iris*=mix(1.,.34,smoothstep(.72,1.,ir)); float pr=.40+.004*sin(an*7.); iris*=smoothstep(pr-.02,pr+.045,ir); float ao=.55+.45*smoothstep(1.1,.5,ir);
+  float im=smoothstep(1.03,.90,length(vG.xy)/R0)*step(0.,vG.z); 
+  float sh=shadow(vP,n,4.); float nlk=max(dot(n,uL),0.); vec3 L=KEY*sh*.318; vec3 lit=L*(nlk*.75+.1)+amb(n)*occ; vec3 litI=(L*(.55+.55*max(dot(vec3(-uL.x,-uL.y,uL.z),vec3(ip/R0*.5,.85)),0.))*1.15+amb(n)*occ)*.80*ao;
+  c=mix(scl*lit*vec3(1.,.97,.95),iris*litI,im); c*=mix(1.,occ,.55);
+  vec3 rf=reflect(-v,n); float nv=max(dot(n,v),0.),F=.025+.6*pow(1.-nv,5.); vec3 e=env(rf,.012); float wet=mix(.75,1.,im); c+=e*F*wet*mix(occ,1.,.35)*smoothstep(-.02,.12,up)*1.35; 
+  float men=exp(-pow((lo-.035)/.030,2.)); c+=men*env(normalize(rf+vec3(0.,.5,.2)),.25)*.10; 
+  oC=vec4(c,1.); }`;
+const VHAIR = `#version 300 es
+precision highp float; precision highp int; layout(location=0) in vec2 aU; layout(location=1) in vec4 aR; layout(location=2) in vec4 aD; layout(location=3) in vec4 aC; ${MOVE}
+uniform vec3 uCam; uniform float uPx,uLen; out vec3 vP,vTn,vSN; out vec4 vQ; out float vW;
+/* aR korzeń i długość, aD kierunek na początku i los, aC kierunek na końcu i rodzaj (0 włosy, 1 brwi, 2 rzęsy, 3 ręce) */
+vec3 st(float u){ float L=aR.w*(aC.w<.5?uLen:1.); vec3 p=aR.xyz+L*(aD.xyz*(u-.5*u*u)+aC.xyz*.5*u*u); if(aC.w<.5){ float w=aD.w*40.; p+=L*.045*u*vec3(sin(w+u*3.),cos(w*1.7+u*3.5),sin(w*2.3)); vec3 c=vec3(0.,2.8,-1.2),s=vec3(7.5,8.9,9.7); vec3 a=(aR.xyz-c)/s,b=(p-c)/s; float ra=length(a),rb=length(b); p=c+s*b*(max(rb,ra+.006+.010*u*aD.w)/rb); } else if(aC.w<1.5) p.z+=.0; return p; }
+void main(){ float u=aU.x; vec3 p=st(u),q=st(u+.06); vec3 t=q-p,n=aD.xyz; vec3 sn=normalize((aR.xyz-vec3(0.,2.5,-1.))/vec3(7.5,8.9,9.7)); vec3 k=t; if(aC.w>1.5&&aC.w<2.5){ vec3 z=aD.xyz; float s=p.y>aR.y-2.&&aC.y>0.?1.:0.; if(s>.5&&uBlink>0.){ vec3 e=vec3(abs(aR.x)-3.15*uZ[5],aR.yz-vec2(-.05,6.95)); float a=uBlink*(asin(lidL(e.x)/1.34)-asin(lidU(e.x)/1.34))*.95; mat2 m=ro(-a); p.yz=m*(p.yz-vec2(-.05,6.95))+vec2(-.05,6.95); t.yz=m*t.yz; } }
+  if(aC.w<2.5){ vec3 o=p; headTurn(p,t); headTurn(o,sn); p+=EYE; } else { sn=aD.xyz; } vec3 m=t; sway(p,m); walk(p,t,-1); t=normalize(t); vec3 v=uCam-p; float d=length(v); v/=d; vec3 s=normalize(cross(t,v)); float w=aC.w<.5?.0125:(aC.w<1.5?.0095:(aC.w<2.5?.0105:.0045)); float real=w*(1.-.75*u*u); float pw=max(real,uPx*d*.34); vQ=vec4(u,aD.w,aC.w,min(1.,max(real/pw*(aC.w<.5?2.6:1.5),.26*(1.-u)*(1.-u)))); p+=s*aU.y*pw; vP=p; vTn=t; vSN=sn; gl_Position=uVP*vec4(p,1.); vW=gl_Position.w; }`;
+const FHAIR = `#version 300 es
+precision highp float; precision highp int; in vec3 vP,vTn,vSN; in vec4 vQ; in float vW; ${OUT} ${LIGHT} uniform vec3 uHc; uniform float uGrey;
+void main(){ float h=h12(gl_FragCoord.xy+vQ.y*91.); float al=vQ.w*(vQ.z>.5?1.-.5*vQ.x:1.); if(al<.03) discard; oI=vec4(0.); oA=vec4(0.); vec3 t=normalize(vTn),v=normalize(uCam-vP),n=normalize(vSN); float u=vQ.x; bool sc=vQ.z<.5;
+  float sh=shadow(vP+n*.10,n,5.); float tl=dot(t,uL),tv=dot(t,v),sl=sqrt(1.-tl*tl); vec3 H=normalize(uL+v); float j=(vQ.y-.5)*.16; float th=dot(t,H); float s1=pow(sqrt(max(1.-(th+.07+j)*(th+.07+j),0.)),90.),s2=pow(sqrt(max(1.-(th-.11+j)*(th-.11+j),0.)),22.);
+  vec3 a=uHc*(.72+.6*vQ.y); if(fract(vQ.y*57.)<uGrey) a=mix(a,vec3(.135,.130,.122),.9); if(vQ.z>1.5&&vQ.z<2.5) a*=.35; float nl=dot(n,uL); float wrap=clamp((nl+.45)/1.45,0.,1.); float dep=sc?mix(.34,1.,smoothstep(0.,.75,u)):.85; 
+  vec3 c=a*(KEY*.318*sl*wrap*sh*1.25+amb(n)*1.1)*dep; c+=KEY*sh*wrap*(s1*.040+s2*a*.55)*dep; vec3 b=normalize(vec3(.72,.38,-.72)); float tb=dot(t,normalize(b+v)); c+=vec3(.9,.95,1.)*(pow(sqrt(max(1.-tb*tb,0.)),40.)*(.03+a*.5))*smoothstep(-.1,.7,dot(n,b))*dep; vec3 rf=normalize(n-t*dot(n,t)); c+=env(reflect(-v,normalize(mix(rf,v,.3))),.6)*.012*dep; oC=vec4(c,al); }`;
+const VFLOOR = `#version 300 es
+precision highp float; precision highp int; out vec3 vP; out float vW; uniform mat4 uVP; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vP=vec3(q.x*900.,0.,q.y*900.); gl_Position=uVP*vec4(vP,1.); vW=gl_Position.w; }`;
+const BG = `vec3 back(vec2 s,float y){ vec3 c=mix(vec3(.205,.150,.122),vec3(.118,.098,.092),smoothstep(-.2,1.,length(s*vec2(.75,.9)-vec2(-.18,.1)))); return c; }`;
+const FFLOOR = `#version 300 es
+precision highp float; precision highp int; in vec3 vP; in float vW; ${OUT} ${LIGHT} ${BG} uniform vec2 uRes; uniform vec4 uFt; uniform float uWalk,uRoll; 
+void main(){ oI=vec4(0.); oA=vec4(0.); vec2 s=(gl_FragCoord.xy*2.-uRes)/uRes.y; vec3 b=back(s,0.); float sh=shadow(vP,vec3(0,1,0),16.); float d=length(vP.xz-vec2(0.,2.)); float c1=exp(-dot((vP.xz-(vec2(11.2,4.)+vec2(0.,uFt.x)))/vec2(6.5,13.),(vP.xz-(vec2(11.2,4.)+vec2(0.,uFt.x)))/vec2(6.5,13.))),c2=exp(-dot((vP.xz-(vec2(-11.2,4.)+vec2(0.,uFt.z)))/vec2(6.5,13.),(vP.xz-(vec2(-11.2,4.)+vec2(0.,uFt.z)))/vec2(6.5,13.))); float ao=1.-.72*max(c1*exp(-uFt.y*.22),c2*exp(-uFt.w*.22)); ao*=1.-.25*exp(-d*d/1500.); vec3 c=vec3(.235,.175,.145)*(.55+.55*sh)*ao; c*=.97+.06*h12(floor((vP.xz+vec2(0.,uRoll))*6.)); { vec2 q=(vP.xz+vec2(30.,uRoll))/60.,w=fwidth(q); vec2 l=smoothstep(w*1.2+.006,w*.2+.004,abs(fract(q+.5)-.5)); float e=max(l.x,l.y)*clamp(.03/max(w.x,w.y),0.,1.); c*=1.+uWalk*(.16*(h12(floor(q+.5)+9.)-.5)-.38*e); } oC=vec4(mix(c,b,smoothstep(60.,420.,d)),1.); }`;
+const VFULL = `#version 300 es
+precision highp float; precision highp int; out vec2 vU; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.; vU=q; gl_Position=vec4(q*2.-1.,0.,1.); }`;
+const FBACK = `#version 300 es
+precision highp float; precision highp int; in vec2 vU; ${OUT} ${BG} uniform vec2 uRes; void main(){ oC=vec4(back((gl_FragCoord.xy*2.-uRes)/uRes.y,0.),1.); oI=vec4(0.); oA=vec4(0.); }`;
+// światło rozproszone pod skórą: czerwone idzie najdalej (ok. 3,5 mm), niebieskie najbliżej
+const FSSS = `#version 300 es
+precision highp float; precision highp int; in vec2 vU; uniform sampler2D uI,uC; uniform float uZ0; uniform vec2 uDir; uniform float uSc; out vec4 o;
+void main(){ vec4 m=texture(uI,vU); if(m.a<.02){ o=m; return; } float z=(texture(uC,vU).a/m.a-.5)*64.+uZ0; vec3 w=vec3(1.),s=m.rgb; float wa=1.,a=m.a; vec2 st=uDir*uSc/z; 
+  for(int i=1;i<=9;i++){ float r=float(i)/9.; r=r*r*1.; for(int k=-1;k<2;k+=2){ vec2 q=vU+st*r*float(k)*.85; vec4 t=texture(uI,q); float zz=(texture(uC,q).a/max(t.a,.02)-.5)*64.+uZ0; float g=t.a*exp(-pow((zz-z)/.55,2.)); vec3 f=exp(-r*r/vec3(.34,.052,.022))*r*1.3; s+=t.rgb/max(t.a,.01)*f*g*step(.05,t.a); w+=f*g*step(.05,t.a); } } vec3 c0=m.rgb/max(m.a,.01); s=s-m.rgb+c0; o=vec4(s/w*m.a,m.a); }`;
+const FPOST = `#version 300 es
+precision highp float; precision highp int; in vec2 vU; uniform sampler2D uC,uI,uA,uB; uniform vec2 uRes; uniform float uT; out vec4 o;
+float h12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+vec3 tone(vec3 x){ x*=.98; vec3 a=x*(2.51*x+.03),b=x*(2.43*x+.59)+.14; return clamp(a/b,0.,1.); }
+void main(){ vec4 i=texture(uI,vU); vec3 c=texture(uC,vU).rgb+texture(uA,vU).rgb*i.rgb/max(i.a,.02)*step(.01,i.a); vec2 s=(vU*2.-1.); c*=1.-.16*dot(s,s)*.6; c=tone(c); c=pow(c,vec3(1./2.2)); c=mix(c,c*c*(3.-2.*c),.22); c+=(h12(gl_FragCoord.xy+fract(uT)*71.)-.5)*.013; o=vec4(c,1.); }`;
+
+/* ================= main ================= */
+
+
+
+const $ = (i) => document.getElementById(i), root = document.documentElement, cv = $('c'); let lang = 'pl', note = null;
+const say = (pl, en) => { note = [pl, en]; $('msg').textContent = lang === 'pl' ? pl : en; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+const V = { mus: 1, fat: 1, k: 1, jaw: 1, nose: 1, noseW: 1, lip: 1, cheek: 1, eyeo: 1, mel: .95, red: .75, age: .55, tempo: 1, step: 1, arms: 1, len: 1, grey: 0, beard: .75 }; let stage = 5, play = !calm;
+const cam = { y: -.30, p: .03, d: 100, t: [0, 164.5, 2], f: 'face' }, goal = { ...cam };
+const views = () => { const a = cv.clientWidth / Math.max(1, cv.clientHeight), m = Math.max(1, .82 / a); return { face: { d: 100 * m, t: [0, 164.6, 2] }, half: { d: 255 * m, t: [0, 143, 0] }, body: { d: 640 * Math.max(1, .5 / a), t: [0, 88, 0] } }; };
+if (!gl) say('Ta przeglądarka nie obsługuje WebGL 2, więc nic się tu nie narysuje.', 'This browser does not support WebGL 2, so nothing can be drawn here.'); else start();
+function start() {
+  if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return say('Karta graficzna nie rysuje do tekstur zmiennoprzecinkowych, a skóra ich potrzebuje.', 'This graphics card cannot draw to floating-point textures, which the skin needs.');
+  const sh = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); return h; }, all = [];
+  const prog = (v, f) => { const p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, v), b = sh(gl.FRAGMENT_SHADER, f); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); const o = { p, a, b, u: {} }; all.push(o); return o; };
+  const ready = (o) => { if (o.ok) return; if (!gl.getProgramParameter(o.p, gl.LINK_STATUS)) { const e = [gl.getProgramInfoLog(o.p), gl.getShaderInfoLog(o.a), gl.getShaderInfoLog(o.b)].join(' '); console.error(e); say('Shader się nie skompilował: ' + e.slice(0, 200), 'A shader failed to compile: ' + e.slice(0, 200)); throw new Error(e); } for (let i = 0, n = gl.getProgramParameter(o.p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(o.p, i), k = a.name.replace('[0]', ''); o.u[k] = gl.getUniformLocation(o.p, a.name); } o.ok = 1; };
+  const P = { mesh: prog(VMESH, FSKIN), meshD: prog(VMESH, FSH), eye: prog(VEYE, FEYE), hair: prog(VHAIR, FHAIR), hairD: prog(VHAIR, FSH), floor: prog(VFLOOR, FFLOOR), back: prog(VFULL, FBACK), sss: prog(VFULL, FSSS), post: prog(VFULL, FPOST) };
+  const none = gl.createVertexArray();
+  /* ---------- liczenie kształtu: karta liczy d(p) plasterkami, wątek robi siatkę ---------- */
+  const samp = {}; const sampler = (k) => samp[k] ||= prog(VFULL, `#version 300 es\nprecision highp float; precision highp int; uniform highp sampler2D uG; uniform ivec4 uN; out vec4 o; ${SDF}\nvoid main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 t=f/uN.xy; int k=t.y*uN.w+t.x; if(k>=uN.z){ o=vec4(1.); return; } ivec2 c=f-t*uN.xy; vec3 p=vec3(texelFetch(uG,ivec2(c.x,0),0).r,texelFetch(uG,ivec2(c.y,1),0).r,texelFetch(uG,ivec2(k,2),0).r); float d=clamp(${PARTS[k].f}/4.,-1.,1.)*32767.+32768.; float h=floor(d/256.); o=vec4(h,floor(d-h*256.),0.,255.)/255.; }`);
+  let worker; const wait = new Map(), got = ({ data }) => { wait.get(data.k)?.(data); wait.delete(data.k); };
+  const local = () => { const s = { postMessage: (d) => setTimeout(() => got({ data: d }), 0) }; NETS(s); return { postMessage: (d) => setTimeout(() => s.onmessage({ data: d }), 0) }; };
+  try { worker = new Worker(URL.createObjectURL(new Blob([`(${NETS.toString()})(self)`], { type: 'text/javascript' }))); worker.onmessage = got; } catch { worker = null; }
+  // gdy przeglądarka nie pozwala na wątek, siatkę liczy sama strona
+  const thread = new Promise((ok) => { const own = () => { worker = local(); ok(); }; if (!worker) return own(); const t = setTimeout(own, 4000); wait.set(0, () => { clearTimeout(t); ok(); }); worker.onerror = (e) => { e.preventDefault?.(); clearTimeout(t); own(); }; worker.postMessage({ ping: 1 }); }); let jobN = 0; const ask = async (m, tr = []) => { await thread; return new Promise((ok) => { m.k = ++jobN; wait.set(m.k, ok); worker.postMessage(m, tr); }); };
+  const frame = () => new Promise((r) => { let d = 0; const f = () => { if (!d) { d = 1; r(); } }; requestAnimationFrame(f); setTimeout(f, 60); });
+  const zs = (neutral) => neutral ? [1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1] : [V.jaw, (V.jaw - 1) * 2, V.nose, V.noseW, (V.nose - 1) * .6 + .10, 1, V.eyeo, V.lip, 1.0, V.cheek, 1, 1];
+  const M = {}; // gotowe siatki
+  async function bake(part, set) {
+    const d = PARTS[part], nx = d.x.length, ny = d.y.length, nz = d.z.length, mx = gl.getParameter(gl.MAX_TEXTURE_SIZE), tx = Math.min(nz, Math.floor(Math.min(mx, 8192) / nx)), ty = Math.ceil(nz / tx), W = tx * nx, Hh = ty * ny, g = sampler(part); await frame(); ready(g);
+    const ln = Math.max(nx, ny, nz), G = new Float32Array(ln * 3); G.set(d.x); G.set(d.y, ln); G.set(d.z, 2 * ln); const tg = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tg); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, ln, 3, 0, gl.RED, gl.FLOAT, G); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    const rb = gl.createRenderbuffer(), fb = gl.createFramebuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, W, Hh); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+    const raw = new Uint8Array(W * Hh * 4);
+    for (let r = 0; r < ty; r++) { for (let q = 0; q < tx; q += 8) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, W, Hh); gl.enable(gl.SCISSOR_TEST); gl.scissor(q * nx, r * ny, 8 * nx, ny); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(g.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tg); gl.uniform1i(g.u.uG, 0); gl.uniform4i(g.u.uN, nx, ny, nz, tx); gl.uniform1f(g.u.uK, set.k); gl.uniform1f(g.u.uMus, set.mus); gl.uniform1f(g.u.uFat, set.fat); gl.uniform1f(g.u.uFace, set.face); gl.uniform1fv(g.u.uZ, set.z); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); gl.flush(); } gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.readPixels(0, r * ny, W, ny, gl.RGBA, gl.UNSIGNED_BYTE, raw, r * ny * W * 4); await frame(); }
+    gl.deleteFramebuffer(fb); gl.deleteRenderbuffer(rb); gl.deleteTexture(tg);
+    const r = await ask({ raw: raw.buffer, X: d.x, Y: d.y, Z: d.z, tx, keep: part === 'head' }, [raw.buffer]);
+    const o = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(o); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, r.V, gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([l, n, f]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 32, f); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, r.I, gl.STATIC_DRAW); gl.bindVertexArray(null);
+    return { o, n: r.I.length, v: r.V.length / 8, vb, ib };
+  }
+  const swap = (k, m) => { const a = M[k]; if (a) { gl.deleteVertexArray(a.o); gl.deleteBuffer(a.vb); gl.deleteBuffer(a.ib); } M[k] = m; };
+  const USES = [['bones'], ['body'], ['body'], ['body', 'head'], ['head', 'arm', 'tee', 'pants', 'shoe'], ['head', 'arm', 'tee', 'pants', 'shoe']];
+  const want = (part) => { const s = { k: 1, mus: V.mus, fat: V.fat, face: stage >= 3 ? 1 : 0, z: zs(false) }; if (part === 'body' && stage === 1) s.k = .02; if (part === 'body' && stage === 2) s.k = V.k; if (part !== 'head') s.z = zs(true); if (part === 'shoe' || part === 'bones') s.mus = s.fat = 1; if (part !== 'body') s.face = 1; s.key = JSON.stringify(s); return s; };
+  const NAMES = { head: ['głowa', 'head'], arm: ['ręce', 'arms'], tee: ['koszulka', 'T-shirt'], pants: ['spodnie', 'trousers'], shoe: ['buty', 'shoes'], body: ['ciało', 'body'], bones: ['szkielet', 'skeleton'] };
+  let busy = false, shown = -1;
+  async function update() {
+    if (busy) return; busy = true;
+    try { for (;;) { const s = stage, todo = USES[s].filter((p) => M[p]?.key !== want(p).key); if (!todo.length) { shown = s; break; } const p = todo[0], w = want(p); say(`Liczę: ${NAMES[p][0]}…`, `Computing: ${NAMES[p][1]}…`); const m = await bake(p, w); m.key = w.key; swap(p, m); if (p === 'head') await hair(); } note = null; $('msg').textContent = ''; document.body.dataset.ready = '1'; } catch (e) { console.error(e); if (!note || !/hader/.test(note[0])) say('Nie udało się policzyć kształtu: ' + e.message, 'The shape could not be computed: ' + e.message); }
+    busy = false; dirty = true;
+  }
+  /* ---------- włosy, brwi, rzęsy, włosy na rękach ---------- */
+  let sd = 5; const rnd = () => { sd = (Math.imul(sd, 1103515245) + 12345) & 0x7fffffff; return sd / 0x7fffffff; }, nor = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
+  const hl = (x, y, z) => { const a = Math.atan2(Math.abs(x), z + 1.3); let h = HL[0][1]; for (let i = 1; i < HL.length; i++) h = mix(h, HL[i][1], ss(HL[i - 1][0], HL[i][0], a)); return y - h; };
+  const tang = (d, n, lift) => { const k = dot(d, n); return nor(d.map((v, i) => v - n[i] * k + n[i] * lift)); };
+  const HR = { o: null, b: null, n: 0 };
+  async function hair() {
+    sd = 5; const ray = [], meta = [], C = [0, 2.6, -1.2], N = 62000, ga = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) { const y = 1 - 1.72 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * ga + rnd() * .03; ray.push(...C, Math.cos(a) * r, y + (rnd() - .5) * .006, Math.sin(a) * r); meta.push(0); }
+    const back = await ask({ rays: Float32Array.from(ray), sign: -1 });
+    const br = []; for (const s of [-1, 1]) for (let i = 0; i < 780; i++) { const u = Math.pow(rnd(), .85), x = mix(1.15, 5.35, u), th = mix(.48, .12, Math.pow(u, 1.3)) * (u < .07 ? .6 + u * 5 : 1), v = (rnd() + rnd()) - 1, y = 1.56 + .44 * Math.sin(Math.min(1, u / .68) * 1.45) - 1.0 * Math.pow(Math.max(0, u - .62) / .38, 1.5) * .75 + v * th; br.push(s * x, y, 15, 0, 0, -1, s, u, v); }
+    const fr = await ask({ rays: Float32Array.from(br.flatMap((v, i) => i % 9 < 6 ? [v] : [])), sign: 1 });
+    const out = []; const add = (p, L, d0, d1, k) => out.push(...p, L, ...d0, rnd(), ...d1, k);
+    for (let i = 0; i < N; i++) { const o = i * 6, p = [...back.roots.slice(o, o + 3)], n = [...back.roots.slice(o + 3, o + 6)]; if (!n[0] && !n[1]) continue; const h = hl(...p) + (rnd() - .5) * .55; if (h < 0) continue; const ax = Math.abs(p[0]); if (ax > 6.6 && p[1] < 1.4 && p[1] > -5.6 && p[2] > -3.9 && p[2] < 1.0) continue; if (rnd() > ss(0, .7, h) * .75 + .25) continue;
+      const top = ss(5.2, 9.8, p[1] + .12 * p[2]), fade = ss(0, 6, h), L = mix(mix(.30, 1.9, fade), 4.4 - 1.2 * ss(3, -7, p[2]), top) * (.72 + .5 * rnd()); // na górze dłuższe, na bokach krótko
+      const fw = ss(-5, 1, p[2]), up = [mix(.25, .85, ss(-3, 6, p[2])), mix(-.4, .15, fw), mix(-.9, .62 - .5 * ss(4, 8, p[2]), fw)], dn = [.0, -1, p[2] > 0 ? .1 : -.25]; const nz = [rnd() - .5, rnd() - .5, rnd() - .5], cd = up.map((v, q) => mix(dn[q], v, top) + nz[q] * mix(.35, .42, top)); const front = top * ss(3.5, 7.5, p[2]); add(p, L, tang(cd, n, mix(.45, .95, front)), tang(cd, n, mix(-.02, -.10, top) + front * .12), 0); }
+    for (let i = 0; i < br.length / 9; i++) { const o = i * 6, p = [...fr.roots.slice(o, o + 3)], n = [...fr.roots.slice(o + 3, o + 6)], [s, u, v] = br.slice(i * 9 + 6, i * 9 + 9); if (!n[2]) continue; const upw = mix(1.15, -.12, ss(0, .42, u)) - v * .42 * ss(.1, .6, u); const d = [s * (.55 + u * .6), upw + (rnd() - .5) * .25, 0]; add(p, mix(.62, .5, u) * (.7 + .5 * rnd()), tang(d, n, .38), tang([d[0] * 1.3, d[1] * .55 - .12, 0], n, .02), 1); }
+    const lidQ = (x) => (x - .06) / 1.44, E = V.eyeo, lU = (x) => { const q = lidQ(x), a = Math.max(0, 1 - Math.pow(Math.abs(q), q < 0 ? 1.9 : 2.5)); return .440 * a * E + .075 * q; }, lL = (x) => { const q = lidQ(x), a = Math.max(0, 1 - Math.pow(Math.abs(q), q < 0 ? 2.6 : 2)); return -.415 * a * E + .075 * q; };
+    for (const s of [-1, 1]) for (let i = 0; i < 186; i++) { const up = i < 140, q = mix(-.80, .97, up ? (i + rnd()) / 140 : (i - 140 + rnd()) / 46), x = .06 + 1.44 * q, y = up ? lU(x) + .03 : lL(x) - .03, R = 1.375, z = Math.sqrt(Math.max(.05, R * R - y * y - (x * .9) ** 2)), L = (up ? .80 - .28 * q * q : .34) * (.7 + .5 * rnd()), sp = q * .55 + (rnd() - .5) * .28; add([s * (3.15 + x), -.05 + y, 6.95 + z], L, nor([s * sp, up ? -.12 : -.35, 1]), nor([s * sp * 1.6, up ? 1.25 : -1.1, .72]), 2); }
+    if (HR.b) gl.deleteBuffer(HR.b); const o = HR.o ||= gl.createVertexArray(); HR.b = gl.createBuffer(); HR.n = out.length / 12; gl.bindVertexArray(o); gl.bindBuffer(gl.ARRAY_BUFFER, hu); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, HR.b); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(out), gl.STATIC_DRAW); for (let l = 1; l < 4; l++) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, (l - 1) * 16); gl.vertexAttribDivisor(l, 1); } gl.bindVertexArray(null);
+    HR.scalp = 0; for (let i = 11; i < out.length; i += 12) { if (out[i] !== 0) break; HR.scalp++; }
+  }
+  const SEG = 7, hu = gl.createBuffer(); { const a = []; for (let i = 0; i <= SEG; i++) a.push(i / SEG, -1, i / SEG, 1); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, hu); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(a), gl.STATIC_DRAW); }
+  const ball = (() => { const A = 96, B = 72, v = [], ix = []; for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const t = Math.pow(j / B, 1.5) * 2.2, f = i / A * 2 * Math.PI; v.push(Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f), Math.cos(t)); if (i < A && j < B) { const a = j * (A + 1) + i, b = a + A + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } } const o = gl.createVertexArray(); gl.bindVertexArray(o); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, Uint16Array.from(ix), gl.STATIC_DRAW); gl.bindVertexArray(null); return { o, n: ix.length }; })();
+  /* ---------- obrazy pośrednie ---------- */
+  const tex = (w, h, f, lin) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, f, w, h); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, lin ? gl.LINEAR : gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t; };
+  const SM = 2048, tS = tex(SM, SM, gl.DEPTH_COMPONENT24), fS = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fS); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tS, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+  const sCmp = gl.createSampler(), sRaw = gl.createSampler(); for (const s of [sCmp, sRaw]) { gl.samplerParameteri(s, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.samplerParameteri(s, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); } gl.samplerParameteri(sCmp, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.samplerParameteri(sCmp, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); gl.samplerParameteri(sCmp, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.samplerParameteri(sCmp, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.samplerParameteri(sRaw, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.samplerParameteri(sRaw, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  let T = null, W = 0, H = 0; const F16 = gl.RGBA16F, fmts = [F16, F16, gl.RGBA8];
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return false; let s = dpr * scale; s = Math.min(s, Math.sqrt(2.1e6 / (cw * ch))); const w = Math.max(2, Math.round(cw * s)), h = Math.max(2, Math.round(ch * s)); if (w === W && h === H) return true; W = cv.width = w; H = cv.height = h;
+    if (T) { T.t.forEach((t) => gl.deleteTexture(t)); T.r.forEach((r) => gl.deleteRenderbuffer(r)); T.f.forEach((f) => gl.deleteFramebuffer(f)); } T = { t: [], r: [], f: [] };
+    const ms = gl.createFramebuffer(), n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); gl.bindFramebuffer(gl.FRAMEBUFFER, ms); [...fmts, gl.DEPTH_COMPONENT24].forEach((f, i) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, i < 3 ? gl.COLOR_ATTACHMENT0 + i : gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r); T.r.push(r); });
+    T.ms = ms; T.f.push(ms); const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER); if (st !== gl.FRAMEBUFFER_COMPLETE) say('Karta nie przyjęła obrazów pośrednich (' + st + ').', 'The card refused the intermediate images (' + st + ').');
+    T.c = fmts.map((f) => tex(w, h, f, f === F16)); T.t.push(...T.c); T.cf = T.c.map((t) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); T.f.push(f); return f; }); const x = tex(w, h, F16, true), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); T.t.push(x); T.f.push(f); T.x = x; T.xf = f; return true;
+  }
+  /* ---------- kamera i światło ---------- */
+  const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a, b) => a.map((v, i) => v - b[i]);
+  const look = (e, t) => { const z = nor(sub(e, t)), x = nor(cross([0, 1, 0], z)), y = cross(z, x); return Float32Array.from([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]); };
+  const FOV = 17 * Math.PI / 180, L = nor([-.62, .50, .66]), iris = [.085, .130, .155]; let time = 0, last = 0, scale = 1, dirty = true, slow = 0, blinkAt = 2.2, bl = 0; const g = { hx: 0, hy: 0, gx: 0, gy: 0, px: 0, py: 0, on: 0 };
+  /* ---------- chód: kąty stawów jako suma fal (szereg Fouriera) ---------- */
+  const DEG = Math.PI / 180, wave = (k) => { const N = k.length, H = []; for (let n = 0; n <= 4; n++) { let a = 0, b = 0; k.forEach((v, i) => { const f = 2 * Math.PI * n * i / N; a += v * Math.cos(f); b += v * Math.sin(f); }); const s = (n ? 2 : 1) / N; H.push([a * s, b * s]); } return (f) => H.reduce((s, [a, b], n) => s + a * Math.cos(n * f) + b * Math.sin(n * f), 0); };
+  // stopnie co 1/10 cyklu, od postawienia pięty: biodro, kolano, kostka
+  const GAIT = { walk: { hz: .86, h: wave([29, 25, 15, 5, -5, -10, -3, 15, 28, 32]), k: wave([5, 17, 14, 8, 6, 12, 38, 62, 50, 18]), a: wave([0, -5, 3, 7, 10, 4, -18, -6, 1, 2]), arm: 19, el: 16, elA: 9, lean: 1.5, yaw: 5, hop: 0 }, march: { hz: 1.08, h: wave([36, 31, 19, 6, -8, -15, -5, 19, 35, 39]), k: wave([5, 21, 18, 9, 6, 15, 43, 68, 54, 18]), a: wave([1, -5, 4, 9, 11, 2, -22, -8, 2, 3]), arm: 33, el: 42, elA: 16, lean: 4, yaw: 8, hop: 0 }, run: { hz: 1.38, h: wave([29, 27, 17, 3, -9, -7, 10, 32, 42, 37]), k: wave([13, 30, 34, 27, 22, 46, 82, 100, 74, 30]), a: wave([3, 11, 17, 8, -14, -17, -8, 0, 4, 5]), arm: 36, el: 88, elA: 14, lean: 9, yaw: 9, hop: 20 } };
+  const wk = { on: false, kind: 'walk', f: 0, w: 0, roll: 0, v: 0, lg: new Float32Array(8), ar: new Float32Array(4), bd: new Float32Array(4), ft: new Float32Array(4), sx: 0, last: null }; let mixG = { walk: 1, march: 0, run: 0 };
+  const val = (k, f) => { let s = 0; for (const g in mixG) s += mixG[g] * (typeof GAIT[g][k] === 'function' ? GAIT[g][k](f) : GAIT[g][k]); return s; };
+  const SOLE = [[.05, -7], [.05, 8], [.3, 16]], turn = (q, c, a) => { const s = Math.sin(a), o = Math.cos(a), y = q[0] - c[0], z = q[1] - c[1]; return [c[0] + o * y - s * z, c[1] + s * y + o * z]; };
+  // bieg ma fazę lotu: ciało leci po łuku i ląduje dokładnie wtedy, gdy stopa dotyka ziemi
+  const land = () => -pose(0, true);
+  function pose(f, only) {
+    const w = wk.w, L = only ? new Float32Array(8) : wk.lg, pts = []; for (let i = 0; i < 2; i++) { const t = f + i * Math.PI, h = val('h', t) * V.step, k = Math.max(2, val('k', t)), a = val('a', t) * V.step, lift = Math.max(0, k - h - a - 6); L[i * 4] = h * DEG * w; L[i * 4 + 1] = k * DEG * w; L[i * 4 + 2] = a * DEG * w; const c = ((t / (2 * Math.PI)) % 1 + 1) % 1; L[i * 4 + 3] = Math.min(30, lift) * ss(.30, .48, c) * (1 - ss(.58, .72, c)) * DEG * w; }
+    for (let i = 0; i < 2; i++) SOLE.forEach((s, j) => { let q = [...s]; if (j === 2) q = turn(q, [2, 9], -L[i * 4 + 3]); q = turn(q, [8, -2], -L[i * 4 + 2]); q = turn(q, [51.5, 0], L[i * 4 + 1]); q = turn(q, [94, -1], -L[i * 4]); pts.push(q); });
+    let m = 0; pts.forEach((q, i) => { if (q[0] < pts[m][0]) m = i; }); const low = pts[m][0]; if (only) return low; const hop = val('hop', f) * w, y = hop > .2 ? Math.max(-low, land() + hop * (Math.cos(2 * f + .32 * Math.PI) - Math.cos(.32 * Math.PI))) : -low; return { pts, m, y, air: y + low };
+  }
+  function stride(dt) {
+    wk.w += ((wk.on ? 1 : 0) - wk.w) * (1 - Math.exp(-dt * 4)); if (!wk.on && wk.w < .004) { wk.w = 0; return; } const e = 1 - Math.exp(-dt * 4); for (const k in mixG) mixG[k] += ((k === wk.kind ? 1 : 0) - mixG[k]) * e;
+    const df = 2 * Math.PI * val('hz', 0) * V.tempo * dt * Math.min(1, wk.w * 1.3); let a = pose(wk.f), b; for (let i = 0; i < 6; i++) { b = pose(wk.f + df / 6); if (a.air < .4) { const d = a.pts[a.m][1] - b.pts[a.m][1]; wk.v += (Math.max(0, d) - wk.v) * (i || wk.v ? .5 : 1); wk.roll += Math.max(0, d); } else wk.roll += wk.v; wk.f += df / 6; a = b; } wk.roll %= 6000; settle(b);
+  }
+  function settle(b) { // reszta ciała: ręce w przeciwfazie do nóg, miednica i barki skręcają się przeciwnie
+    const w = wk.w, f = wk.f, am = val('arm', 0) * V.arms, el = val('el', 0), ea = val('elA', 0) * V.arms; for (let i = 0; i < 2; i++) { const c = Math.cos(f + i * Math.PI - .05); wk.ar[i * 2] = (-am * c + 3) * DEG * w; wk.ar[i * 2 + 1] = Math.max(4, el - ea * c) * DEG * w; } const c = Math.cos(f - .1), yw = val('yaw', 0) * V.step * DEG * w; wk.bd.set([yw * c * .8, -yw * c, b.y, val('lean', 0) * DEG * w]); wk.sx = Math.sin(f - .25) * 1.7 * w * (1 - mixG.run * .6);
+    for (let i = 0; i < 2; i++) { const q = b.pts.slice(i * 3, i * 3 + 3); wk.ft[i * 2] = (q[0][1] + q[2][1]) / 2 - 4.5; wk.ft[i * 2 + 1] = Math.max(0, Math.min(q[0][0], q[1][0], q[2][0]) + b.y); }
+  }
+  const num = (p, k, v) => p.u[k] !== undefined && gl.uniform1f(p.u[k], v);
+  function common(p, vp, eye, lvp, lr) {
+    const u = p.u; gl.useProgram(p.p); u.uVP && gl.uniformMatrix4fv(u.uVP, false, vp); u.uLVP && gl.uniformMatrix4fv(u.uLVP, false, lvp); u.uCam && gl.uniform3fv(u.uCam, eye); u.uL && gl.uniform3fv(u.uL, L); u.uSh && gl.uniform1i(u.uSh, 1); u.uShD && gl.uniform1i(u.uShD, 2); u.uRes && gl.uniform2f(u.uRes, W, H); u.uHead && gl.uniform2f(u.uHead, g.hx, g.hy); u.uGaze && gl.uniform2f(u.uGaze, g.gx, g.gy); u.uZ && gl.uniform1fv(u.uZ, zs(stage < 3)); u.uCloth && gl.uniform3f(u.uCloth, .060, .088, .084); u.uIris && gl.uniform3fv(u.uIris, iris); u.uHc && gl.uniform3f(u.uHc, .050, .027, .014);
+    u.uLg && gl.uniform4fv(u.uLg, wk.lg); u.uAr && gl.uniform4fv(u.uAr, wk.ar); u.uBd && gl.uniform4fv(u.uBd, wk.bd); u.uFt && gl.uniform4fv(u.uFt, wk.ft); num(p, 'uSideX', wk.sx); num(p, 'uWalk', wk.w); num(p, 'uRoll', wk.roll);
+    num(p, 'uLr', lr); num(p, 'uZ0', cam.d); num(p, 'uT', time); num(p, 'uCalm', calm ? 0 : 1); num(p, 'uBlink', bl); num(p, 'uMel', V.mel); num(p, 'uRed', V.red); num(p, 'uAge', V.age); num(p, 'uBeard', shown === 5 ? V.beard : 0); num(p, 'uHair', shown === 5 ? 1 : 0); num(p, 'uGrey', V.grey); num(p, 'uLen', V.len); num(p, 'uLook', shown === 5 ? 2 : shown === 4 ? 1 : 0); num(p, 'uLines', shown === 2 ? 1 : 0); num(p, 'uPx', 2 * Math.tan(FOV / 2) / H);
+  }
+  const IDS = Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, v.id]));
+  function parts(p) { for (const k of USES[shown]) { const m = M[k]; if (!m) continue; gl.uniform1i(p.u.uId, IDS[k]); gl.bindVertexArray(m.o); for (const s of k === 'arm' || k === 'shoe' ? [1, -1] : [1]) { gl.uniform1f(p.u.uMir, s); gl.frontFace(s > 0 ? gl.CCW : gl.CW); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); } } gl.frontFace(gl.CCW); }
+  function strands(p, skip) { if (shown !== 5 || !HR.n) return; gl.bindVertexArray(HR.o); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2, skip ? HR.scalp : HR.n); }
+  const bindT = (i, t, s = null) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.bindSampler(i, s); };
+  function draw() {
+    if (shown < 0) return; const a = cam.y, b = cam.p, eye = [cam.t[0] + Math.sin(a) * Math.cos(b) * cam.d, Math.max(3, cam.t[1] + Math.sin(b) * cam.d), cam.t[2] + Math.cos(a) * Math.cos(b) * cam.d]; const f = 1 / Math.tan(FOV / 2), nr = Math.max(2, cam.d - 130), fr = cam.d + 900, pm = Float32Array.from([f * H / W, 0, 0, 0, 0, f, 0, 0, 0, 0, (fr + nr) / (nr - fr), -1, 0, 0, 2 * fr * nr / (nr - fr), 0]), vp = mul(pm, look(eye, cam.t));
+    const lr = Math.min(105, Math.max(17, cam.d * .26)), lc = [...cam.t]; if (lr > 90) lc[1] = 86; const lv = look(lc.map((v, i) => v + L[i] * 200), lc), lvp = mul(Float32Array.from([1 / lr, 0, 0, 0, 0, 1 / lr, 0, 0, 0, 0, -2 / 400, 0, 0, 0, -1, 1]), lv);
+    P && Object.values(P).forEach(ready); bindT(1, null); bindT(2, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fS); gl.viewport(0, 0, SM, SM); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2); common(P.meshD, lvp, eye, lvp, lr); parts(P.meshD); gl.disable(gl.POLYGON_OFFSET_FILL); common(P.hairD, lvp, eye, lvp, lr); num(P.hairD, 'uPx', 0); strands(P.hairD, true);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.ms); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1, gl.COLOR_ATTACHMENT2]); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT); bindT(1, tS, sCmp); bindT(2, tS, sRaw);
+    gl.disable(gl.DEPTH_TEST); common(P.back, vp, eye, lvp, lr); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
+    common(P.mesh, vp, eye, lvp, lr); parts(P.mesh);
+    if (shown > 2) { common(P.eye, vp, eye, lvp, lr); gl.bindVertexArray(ball.o); for (const s of [-1, 1]) { gl.uniform1f(P.eye.u.uSide, s); gl.drawElements(gl.TRIANGLES, ball.n, gl.UNSIGNED_SHORT, 0); } }
+    common(P.hair, vp, eye, lvp, lr); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); strands(P.hair); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); common(P.floor, vp, eye, lvp, lr); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms); T.cf.forEach((f, i) => { gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f); gl.readBuffer(gl.COLOR_ATTACHMENT0 + i); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); });
+    bindT(1, null); bindT(2, null); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(none); const s = P.sss; gl.useProgram(s.p); gl.uniform1i(s.u.uI, 0); gl.uniform1i(s.u.uC, 3); bindT(3, T.c[2]); gl.uniform1f(s.u.uSc, .34 * f / 2); gl.uniform1f(s.u.uZ0, cam.d);
+    for (const [src, dst, d] of [[T.c[1], T.xf, [H / W, 0]], [T.x, T.cf[1], [0, 1]]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, dst); bindT(0, src); gl.uniform2fv(s.u.uDir, d); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); const q = P.post; gl.useProgram(q.p); gl.uniform1i(q.u.uC, 3); gl.uniform1i(q.u.uI, 0); gl.uniform1i(q.u.uA, 4); num(q, 'uT', play ? time : 0); q.u.uRes && gl.uniform2f(q.u.uRes, W, H); bindT(0, T.c[1]); bindT(3, T.c[0]); bindT(4, T.c[2]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  /* ---------- pętla: oddech, spojrzenie, mruganie ---------- */
+  function tick(now) {
+    requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const e = 1 - Math.exp(-dt * 7); let mv = 0; for (const k of ['y', 'p', 'd']) { const v = (goal[k] - cam[k]) * e; cam[k] += v; mv += Math.abs(v) / (k === 'd' ? 50 : 1); } for (let i = 0; i < 3; i++) { const v = (goal.t[i] - cam.t[i]) * e; cam.t[i] += v; mv += Math.abs(v) / 50; }
+    if (play) { time += dt; stride(dt); const ya = Math.atan2(Math.sin(cam.y), Math.cos(cam.y)), see = Math.abs(ya) < 1.15, tx = see ? ya : 0, ty = see ? -cam.p : 0, sac = Math.floor(time * .7), jx = (Math.sin(sac * 91.7) * .5) * .035, jy = Math.sin(sac * 47.3) * .018; const hx = Math.max(-.55, Math.min(.55, tx * .42)) + .03 * Math.sin(time * .5), hy = ty * .25 + .018 * Math.sin(time * .67 + 1); g.hx += (hx - g.hx) * (1 - Math.exp(-dt * 2.2)); g.hy += (hy - g.hy) * (1 - Math.exp(-dt * 2.2)); const q = 1 - Math.exp(-dt * 22), gx = Math.max(-.55, Math.min(.55, tx - g.hx)) + jx, gy = Math.max(-.35, Math.min(.35, ty - g.hy)) + jy; g.gx += (gx - g.gx) * q; g.gy += (gy - g.gy) * q; if (time > blinkAt) { const t = time - blinkAt; bl = t < .09 ? t / .09 : t < .13 ? 1 : Math.max(0, 1 - (t - .13) / .16); if (t > .3) { bl = 0; blinkAt = time + 2 + 3.5 * Math.abs(Math.sin(time * 7.7)); } } }
+    if (document.hidden || !size()) return; if (!play && mv < 1e-5 && !dirty) return; dirty = false; draw();
+    if (dt > .045 && dt < .1 && !busy) slow++; else slow = Math.max(0, slow - 2); if (slow > 40 && scale > .5) { scale *= .8; slow = 0; }
+  }
+  new ResizeObserver(() => { dirty = true; }).observe(cv);
+  /* ---------- obsługa ---------- */
+  const pts = new Map(); let pinch = 0; cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; }); const end = (e) => { pts.delete(e.pointerId); pinch = 0; }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  const zoom = (k) => { goal.d = Math.min(900, Math.max(32, goal.d * k)); const v = views(); const t = Math.min(1, Math.max(0, (goal.d - v.face.d) / (v.body.d - v.face.d))), s = Math.sqrt(t); goal.t = goal.d < v.face.d ? [0, mix(166.5, 164.6, ss(32, v.face.d, goal.d)), 2] : v.face.t.map((a, i) => mix(a, v.body.t[i], s)); };
+  cv.addEventListener('pointermove', (e) => { const o = pts.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY]; pts.set(e.pointerId, n); if (pts.size === 1) { goal.y -= (n[0] - o[0]) * .0075; goal.p = Math.min(1.1, Math.max(-.35, goal.p + (n[1] - o[1]) * .006)); } else { const [a, b2] = [...pts.values()], d = Math.hypot(a[0] - b2[0], a[1] - b2[1]); if (pinch) zoom(pinch / d); pinch = d; } });
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .0016)); }, { passive: false });
+  cv.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (k) { goal.y += k[0]; goal.p = Math.min(1.1, Math.max(-.35, goal.p + k[1])); e.preventDefault(); } else if (e.key === '+' || e.key === '=') zoom(.88); else if (e.key === '-') zoom(1.14); });
+  const setW = (v) => { wk.on = v; if (v) play = true; $('walk').setAttribute('aria-pressed', v); $('play').setAttribute('aria-pressed', play); document.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', v && b.dataset.g === wk.kind)); dirty = true; }; $('walk').onclick = () => { setW(!wk.on); if (wk.on) view('body'); };
+  const view = (k) => { const v = views()[k]; goal.d = v.d; goal.t = [...v.t]; document.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === k)); }; document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => view(b.dataset.v));
+  const go = (i, v) => { stage = Math.min(i, 5); if (i === 6) { setW(true); goal.y = -.95; } document.querySelectorAll('ol>li').forEach((l, j) => { l.classList.toggle('on', j === i); l.querySelector('button').setAttribute('aria-expanded', j === i); }); if (v !== false) view(i < 3 || i === 6 || wk.on ? 'body' : i === 4 || i === 3 ? 'face' : goal.f || 'face'); update(); }; document.querySelectorAll('ol>li>button').forEach((b, i) => b.onclick = () => go(i));
+  document.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { wk.kind = b.dataset.g; setW(true); });
+  let tm = 0; document.querySelectorAll('input[type=range]').forEach((r) => { const k = r.dataset.k, o = r.parentNode.querySelector('output'), put = () => { o.value = (+r.value).toLocaleString(lang, { maximumFractionDigits: 2 }); }; r.value = V[k]; put(); r.oninput = () => { V[k] = +r.value; put(); dirty = true; clearTimeout(tm); tm = setTimeout(update, 140); }; r.re = put; });
+  const pb = () => { $('play').setAttribute('aria-pressed', play); dirty = true; }; $('play').onclick = () => { play = !play; pb(); }; pb();
+  const KEY = 'gameLab.pokazy.swiat-z-funkcji.jezyk', setL = (l) => { lang = l; root.lang = l; root.dataset.l = l; document.title = l === 'pl' ? 'Człowiek z wzorów' : 'A Human Made of Formulas'; document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === l)); cv.setAttribute('aria-label', l === 'pl' ? 'Trójwymiarowy człowiek narysowany wzorami; przeciągnij, żeby obrócić' : 'A three-dimensional human drawn with formulas; drag to turn'); document.querySelectorAll('input[type=range]').forEach((r) => r.re()); if (note) say(...note); }; document.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { setL(b.dataset.lang); try { localStorage.setItem(KEY, b.dataset.lang); } catch {} }); let own = null; try { own = localStorage.getItem(KEY); } catch {} setL(own === 'pl' || own === 'en' ? own : /^pl/i.test(navigator.languages?.[0] || navigator.language || '') ? 'pl' : 'en');
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); say('Karta graficzna przerwała rysowanie. Odśwież stronę.', 'The graphics card stopped drawing. Reload the page.'); });
+  go(stage, false); view('face'); Object.assign(cam, { d: goal.d, t: [...goal.t] }); requestAnimationFrame(tick);
+  window.HUMAN = { wk, step: (k, f) => { play = false; wk.on = true; wk.kind = k; wk.w = 1; mixG = { walk: 0, march: 0, run: 0, [k]: 1 }; wk.f = f * 2 * Math.PI; const b = pose(wk.f); settle(b); dirty = true; return [b.y, b.air, b.m]; }, V, cam, goal, go, view, M, HR, freeze: (y, p, d, t, b = 0) => { play = false; Object.assign(cam, { y, p, d, t: [...t] }); Object.assign(goal, { y, p, d, t: [...t] }); bl = b; time = 1; const a = Math.max(-.55, Math.min(.55, y)); g.hx = a * .42; g.hy = 0; g.gx = Math.abs(y) < 1.1 ? a - g.hx : 0; g.gy = -p; dirty = true; } };
+}
+
+}
+</script>
+</body>
+</html>

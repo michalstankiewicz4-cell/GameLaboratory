@@ -27,9 +27,8 @@ button,input{font:inherit}:focus-visible{outline:3px solid #fff;outline-offset:2
 <style>
 aside{background:var(--panel);overflow-y:auto;padding:0 0 22px;--on:#1b2ea0}[data-o=t] aside{--on:#0c5a35}
 [data-l=pl] [lang=en],[data-l=en] [lang=pl],[data-o=j] .t,[data-o=t] .j{display:none!important}
-nav{display:flex;gap:0;border-block-end:1px solid var(--line);margin-block-end:24px;position:sticky;inset-block-start:0;background:var(--panel);z-index:1}
-nav button{min-height:52px;padding:0 16px;border:0;background:none;color:var(--dim);cursor:pointer;font-weight:600}nav button:hover{color:var(--ink)}nav button[aria-pressed=true]{color:#fff;background:var(--on)}nav .l{padding:0 13px}nav #lpl{margin-inline-start:auto}
-nav button:first-child{padding-inline-start:24px}
+nav{display:flex;border-block-end:1px solid var(--line);margin-block-end:24px;position:sticky;inset-block-start:0;background:var(--panel);z-index:1}
+nav button,nav a{display:flex;align-items:center;min-height:52px;padding:0 11px;border:0;background:none;color:var(--dim);cursor:pointer;font-weight:600;text-decoration:none}nav button:hover,nav a:hover{color:var(--ink)}nav [aria-pressed=true],nav [aria-current]{color:#fff;background:var(--on)}nav .l{padding:0 11px}nav .l:nth-last-child(2){margin-inline-start:auto}
 h1{font-size:34px;line-height:1.05;margin:0 24px 10px;font-weight:700}
 aside>p{margin:0 24px 18px;color:var(--dim)}
 ol{list-style:none;margin:0;padding:0;border-block-end:1px solid var(--line)}li{border-block-start:1px solid var(--line)}
@@ -43,7 +42,7 @@ li div button{min-height:44px;padding:0 16px;border:1px solid #fff9;background:n
 li div p.s{margin:12px 0 0}#n,#tl,output{font-variant-numeric:tabular-nums}
 </style>
 <aside>
-<nav><button id="oj"><span lang="pl">Jaszczurka</span><span lang="en">Lizard</span></button><button id="ot"><span lang="pl">Drzewo</span><span lang="en">Tree</span></button><button class="l" id="lpl" title="Polski">PL</button><button class="l" id="len" title="English">EN</button></nav>
+<nav><button id="oj"><span lang="pl">Jaszczurka</span><span lang="en">Lizard</span></button><button id="ot"><span lang="pl">Drzewo</span><span lang="en">Tree</span></button><a href="czlowiek.html"><span lang="pl">Człowiek</span><span lang="en">Human</span></a><button class="l" id="lpl" title="Polski">PL</button><button class="l" id="len" title="English">EN</button></nav>
 <div class="j">
 <h1><span lang="pl">Jaszczurka z wzorów</span><span lang="en">A lizard made of formulas</span></h1>
 </div><div class="t"><h1><span lang="pl">Drzewo z wzorów</span><span lang="en">A tree made of formulas</span></h1></div>
@@ -476,7 +475,7 @@ function start(){
   const hot=window.claude&&window.claude.hot,state=()=>({P:{...P},obj,stages:{...stages},cams,lang});function keep(){hot&&hot.snapshot&&hot.snapshot(state)}
   /* język: najpierw wybór na przełączniku, potem język przeglądarki */
   const auto=()=>{let l=null;try{l=localStorage.getItem('gameLab.pokazy.swiat-z-funkcji.jezyk')}catch{}return l==='pl'||l==='en'?l:/^pl/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'pl':'en'};
-  const boot=(s)=>{s=s||{};if(s.P)Object.assign(P,s.P);if(s.cam)Object.assign(cams.j,s.cam);if(s.cams)for(const o of['j','t'])Object.assign(cams[o],s.cams[o]);if(s.stages)Object.assign(stages,s.stages);else if(s.stage>=0)stages.j=s.stage;for(const k of SL)$(k).value=P[k];show_('t');show_(s.obj==='t'?'t':'j');setLang(s.lang==='pl'||s.lang==='en'?s.lang:auto())};if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+  const boot=(s)=>{s=s||{};if(s.P)Object.assign(P,s.P);if(s.cam)Object.assign(cams.j,s.cam);if(s.cams)for(const o of['j','t'])Object.assign(cams[o],s.cams[o]);if(s.stages)Object.assign(stages,s.stages);else if(s.stage>=0)stages.j=s.stage;for(const k of SL)$(k).value=P[k];show_('t');const tab={'#jaszczurka':'j','#drzewo':'t'}[location.hash];show_(s.obj||tab||'j');setLang(s.lang==='pl'||s.lang==='en'?s.lang:auto())};if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
   const loop=(n)=>{requestAnimationFrame(loop);const dt=Math.min(.1,(n-last)/1000);last=n;if(playing){playing+=dt;const i=AT.filter((a)=>playing>=a).length-1;if(i!==stage)pick(i);if(playing>14)halt()}if(!window.__stop)frame(dt)};
   window.jaszczurka={frame,mode,get cam(){return cam},P,pick,box,tb,mor,show:show_,set time(v){time=v},snap(){const q=want();Object.assign(mode,q);mode.grow=mode.bud=1}};
   requestAnimationFrame(loop);
