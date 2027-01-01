@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.253.0 — 2027-01-01 (Ostatni termin: kamera nasobna)
+
+- Pokaz „Ostatni termin” 0.17.0: obraz z kamery nasobnej, pięć przełączników w menu. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.252.1 — 2027-01-01 (Jedna losowość w shaderach)
 
 - **Losowość w shaderach liczy się teraz tak samo na każdej karcie**, na WebGL i WebGPU (`js/core/hash.js`, zamiast 18 kopii z `sin()`). Styl został ten sam, ale wzory raz się przesunęły: pasma kamieni, kra, płomienie, trawa, krople, noktowizor.

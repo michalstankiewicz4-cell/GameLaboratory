@@ -7,7 +7,7 @@ import { DNI, BLOK, ZAJ, PRZEDM } from './obsada.js';
 import { FIOLKI, tropOpis, pasuje, hhmm } from './sledztwo.js';
 import { BY } from './plan.js';
 import * as D from './dzwiek.js';
-import { camera } from './obraz.js';
+import { camera, obiektyw } from './obraz.js';
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const okno = () => $('okno'); export const fn = { zamknij: () => {}, czysc: null, redr: (r) => { redr = r; } }; let onKey = null, redr = null;
 export function texts() { for (const e of document.querySelectorAll('[data-t]')) e.textContent = e.dataset.t.split('|')[lang.now === 'pl' ? 0 : 1]; document.documentElement.lang = lang.now; for (const b of document.querySelectorAll('.jez button')) b.setAttribute('aria-pressed', b.dataset.l === lang.now); $('skok').textContent = t(['Do dzwonka (N)', 'To the bell (N)']); $('bdz').textContent = t(['Dźwięk', 'Sound']); $('bgl').textContent = t(['Głosy', 'Voices']); $('bgl').title = t(['Głosy osób pobierają się raz, po rozpoczęciu gry (ok. 54 MB)', 'English voices come from your browser']); $('bdz').setAttribute('aria-pressed', D.snd.on); $('bgl').setAttribute('aria-pressed', D.snd.voice);
@@ -19,7 +19,7 @@ export function say(a, x, dur, waz) { const s = t(x); if (!s || !G.play) return;
 /** to, co mówi gracz */
 export function me(x) { const s = t(x); subs.push({ who: t(['Ty', 'You']), s, t: 2 + s.length * .07 }); if (subs.length > 2) subs.shift(); draw(); }
 const draw = () => { $('napisy').innerHTML = subs.map((s) => `<div><b>${esc(s.who)}:</b> ${esc(s.s)}</div>`).join(''); };
-const v = new THREE.Vector3(), proj = (x, y, z) => { v.set(x, y, z).project(camera); return v.z < 1 ? [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight] : null; };
+const v = new THREE.Vector3(), proj = (x, y, z) => { v.set(x, y, z).project(camera); if (v.z < 1) obiektyw(v); return v.z < 1 ? [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight] : null; };
 export function stepText(dt) { let c = false; for (let i = subs.length - 1; i >= 0; i--) if ((subs[i].t -= dt) < 0) { subs.splice(i, 1); c = true; } if (c) draw(); for (let i = bub.length - 1; i >= 0; i--) { const b = bub[i]; if ((b.t -= dt) < 0) { b.el.remove(); bub.splice(i, 1); continue; } const q = proj(b.p.x + (b.p.hx || 0), b.p.y + (b.p.hh || 1.6) + .28, b.p.z + (b.p.hz || 0)); b.el.hidden = !q; if (q) b.el.style.transform = `translate(${q[0]}px,${q[1]}px) translate(-50%,-100%)`; } }
 export function znak(x, y, z, s) { const e = $('znak'), q = x === null ? null : proj(x, y, z); e.hidden = !q; if (q) { e.style.transform = `translate(${clamp(q[0], 40, innerWidth - 40)}px,${clamp(q[1], 90, innerHeight - 60)}px) translate(-50%,-50%)`; e.lastChild.textContent = s; } }
 /* ---------- stały pasek stanu ---------- */

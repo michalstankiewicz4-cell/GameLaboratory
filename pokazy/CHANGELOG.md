@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.17.0
+
+- **Kamera nasobna jak w „Skraju lasu”**, w menu pod Esc jako pięć osobnych przełączników (właściciel): ruch kamery, rozmycie w ruchu, obiektyw, matryca, barwy. Siła słabsza niż w lesie, żeby dało się czytać tablice i celować. Wybór się zapisuje.
+
 ## 2027-01-01 — Ostatni termin 0.16.0
 
 - **Nowe światło**: słońce i lampy odbijają się od podłóg, ścian i mebli, 16 najbliższych lamp rzuca miękki cień, w kątach jest ciemniej. Obraz mniej migocze w ruchu. Wygląd sprawdzony i przyjęty przez właściciela na osobnym spacerze próbnym.

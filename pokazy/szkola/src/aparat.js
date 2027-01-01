@@ -4,7 +4,7 @@ import { P, G } from './stan.js';
 import { S, A, JA, rel, zdarzenie, busy } from './ludnosc.js';
 import { DNI, data } from './obsada.js';
 import * as DW from './dowody.js';
-import { camera } from './obraz.js';
+import { camera, obiektyw } from './obraz.js';
 import { THREE } from './rdzen.js';
 import * as U from './okna.js';
 import * as D from './dzwiek.js';
@@ -22,7 +22,7 @@ export function wylacz() { if (!G.foto) return; G.foto = strzal = false; ramka()
 export const kolko = (dy) => { zoom = clamp(zoom * (dy < 0 ? 1.18 : 1 / 1.18), 1, 4); ramka(); };
 export const pstryk = () => { if (G.foto) strzal = true; };
 /** osoby, które naprawdę widać w kadrze, od najbliższej */
-function wKadrze(r, W, H) { const L = []; for (const a of A) { if (a.away || a.poza || Math.abs(a.p.y - P.y) > 3) continue; const d = hyp(a.p.x - P.x, a.p.z - P.z); if (d > 15 * zoom || d < .3) continue; v.set(a.p.x + (a.p.hx || 0) * .5, a.p.y + (a.p.rag ? .3 : 1.35), a.p.z + (a.p.hz || 0) * .5).project(camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; if (v.z > 1 || v.z < -1 || x < r.left || x > r.right || y < r.top || y > r.bottom || on.mur(P.x, P.z, P.eye.y, a.p.x, a.p.z, a.p.y + (a.p.rag ? .3 : 1.35))) continue; L.push([d, a]); } return L.sort((x, y) => x[0] - y[0]).map((x) => x[1]); }
+function wKadrze(r, W, H) { const L = []; for (const a of A) { if (a.away || a.poza || Math.abs(a.p.y - P.y) > 3) continue; const d = hyp(a.p.x - P.x, a.p.z - P.z); if (d > 15 * zoom || d < .3) continue; v.set(a.p.x + (a.p.hx || 0) * .5, a.p.y + (a.p.rag ? .3 : 1.35), a.p.z + (a.p.hz || 0) * .5).project(camera); obiektyw(v); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; if (v.z > 1 || v.z < -1 || x < r.left || x > r.right || y < r.top || y > r.bottom || on.mur(P.x, P.z, P.eye.y, a.p.x, a.p.z, a.p.y + (a.p.rag ? .3 : 1.35))) continue; L.push([d, a]); } return L.sort((x, y) => x[0] - y[0]).map((x) => x[1]); }
 /** wołane zaraz po narysowaniu klatki, gdy obraz jest jeszcze w płótnie */
 export function poKlatce() {
   if (!strzal || !G.foto) return; strzal = false; const c = $('c'), r = $('apr').getBoundingClientRect(), b = c.getBoundingClientRect(), kx = c.width / b.width, ky = c.height / b.height, o = document.createElement('canvas'); o.width = 640; o.height = 480; o.getContext('2d').drawImage(c, (r.left - b.left) * kx, (r.top - b.top) * ky, r.width * kx, r.height * ky, 0, 0, 640, 480);

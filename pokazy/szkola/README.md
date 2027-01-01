@@ -35,7 +35,7 @@ Na korytarzu każdego piętra wiszą dwie mapy z zaznaczonym miejscem „Jesteś
 | J, P, Tab | notatnik; telefon (plan, oceny, czat, 112, aparat, wąż); plecak |
 | N | przewiń do dzwonka |
 | + i − | szybkość czasu: ×1, ×3, ×10 |
-| Esc | menu i pauza; w rozmowie: odejście |
+| Esc | menu i pauza (jakość obrazu, kamera nasobna, dźwięk); w rozmowie: odejście |
 | Backspace | menu deweloperskie: złoczyńca, dane osoby, pola widzenia, miejsca do chodzenia |
 
 ## Jak znaleźć złoczyńcę
