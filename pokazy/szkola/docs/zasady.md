@@ -104,6 +104,12 @@ Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy
   - Twoje zadanie to cztery długości basenu w każdym stylu. Woda sięga do piersi, więc idzie się w niej wolniej. Wychodzi się klawiszem [E] przy brzegu.
   - Gdy włączy się alarm albo ktoś ma ważniejszy powód, najpierw wychodzi z wody, a potem idzie dalej.
 
+## Siłownia (`src/silownia.js`)
+
+- Dobudówka przy sali gimnastycznej, wejście obok drzwi na boisko. Dziesięć stanowisk: ława ze sztangą, dwa miejsca z hantlami, wyciąg, drążek, dwa rowery, dwie bieżnie i mata.
+- Student, który lubi ćwiczyć (około 30% osób i ludzie z AZS), przychodzi tu w dłuższym okienku, najwyżej raz dziennie. Przebiera się, robi dwa albo trzy różne ćwiczenia i wraca do szatni.
+- Ty siadasz klawiszem [E]. [Spacja] to jedno powtórzenie, a na rowerze i bieżni kolejny krok. Ćwiczenia budzą pragnienie.
+
 ## Zastępstwa i odwołane zajęcia (`src/wydzial.js`)
 
 - **Prowadzący zasłabł albo ktoś go ogłuszył**: grupa czeka i zajęcia wracają, gdy on wróci. Po 10 minutach bez niego zajęcia przepadają.

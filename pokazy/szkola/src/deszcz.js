@@ -13,7 +13,7 @@ export const PLAN = [[9.2, 11.6, .8], [12.6, 14.6, 1], null, [7.7, 10.4, .6], [1
 export const pog = { ile: 0, mokro: 0 };
 const dwor = (r) => !!r?.out && !r.roof, ILE = 1500, KROK = .66, WSIAK = .03; // KROK: co ile metrów ślad; WSIAK: ile brudu schodzi z buta na jeden krok
 const slady = []; let nr = 0, M = null, krople = null, plusk = null, zm = false; const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), sila = new Float32Array(ILE);
-const dachy = ROOMS.filter((r) => ['gim', 'przeb', 'natr', 'basen'].includes(r.kind)).map((r) => [r.x0 - .4, r.z0 - .4, r.x1 + .4, r.z1 + .4, r.y + r.h + .4]); dachy.push([-.45, -.45, LX + .45, ZE + .45, 3 * H], [21, ZE, 27, ZE + 1.4, 4.4]);
+const dachy = ROOMS.filter((r) => ['gim', 'przeb', 'natr', 'basen', 'silownia'].includes(r.kind)).map((r) => [r.x0 - .4, r.z0 - .4, r.x1 + .4, r.z1 + .4, r.y + r.h + .4]); dachy.push([-.45, -.45, LX + .45, ZE + .45, 3 * H], [21, ZE, 27, ZE + 1.4, 4.4]);
 const POD = `uniform vec4 uD[${dachy.length}]; uniform float uDh[${dachy.length}]; bool pod(vec3 p){ for(int i=0;i<${dachy.length};i++) if(p.x>uD[i].x&&p.z>uD[i].y&&p.x<uD[i].z&&p.z<uD[i].w&&p.y<uDh[i]) return true; return false; }`, un = () => ({ uD: { value: dachy.map((d) => new THREE.Vector4(d[0], d[1], d[2], d[3])) }, uDh: { value: dachy.map((d) => d[4]) }, uT: U.uT, uSky: U.uSky, uK: { value: new THREE.Vector3() }, uI: { value: 0 } });
 export function init() {
   // krople: smugi w pudełku wokół kamery, bez dachów i wnętrz

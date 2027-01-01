@@ -46,6 +46,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `uczelnia.js` | spina zajęcia, szatnię, dziekana, alarm i światło po stronie gracza |
 | `wyklady.js`, `wyklady2.js` | treść wykładów `WYK` i zadania `ZAD` |
 | `zajecia.js`, `wf.js`, `zeszyt.js` | lista, pytania i notatki; WF; zeszyt na ławce |
+| `silownia.js` | siłownia: mury i sprzęt, ruchome części, ćwiczenia osób i gracza; miejsca dłoni i stóp w `RUCH` (`ludzie.js`) |
 | `plywanie.js` | WF na basenie: plan lekcji i ruch osób w wodzie (`a.plynie`) |
 | `dyscyplina.js`, `kary.js` | uwagi i dziekan; rachunki, donosy, hałas i wypytywanie |
 | `szatnia.js`, `alarm.js`, `zamki.js` | kurtki z numerkami; ewakuacja; zacięte drzwi i wołanie o pomoc |

@@ -30,10 +30,6 @@ cztery najbliższe osoby. Kto zobaczy gracza z bronią w ręku, pyta „po co ci
   zostaje, jak gracz może pomyłkę wykryć.
 - Czy rewizja obejmuje też gracza i co się dzieje z rzeczami, które policja znajdzie.
 
-## Siłownia (właściciel, 2027-01-01)
-
-Po basenie, przy sali gimnastycznej.
-
 ## Droga do domu i mieszkanie (właściciel, 2027-01-01)
 
 - Po lekcjach szkoła się zamyka. Gracz idzie na przystanek i jedzie autobusem. Na przystanku i w autobusie może z kimś porozmawiać. Tak samo jest rano w drodze
@@ -67,3 +63,15 @@ Po basenie, przy sali gimnastycznej.
 ## Kolejne piętro w remoncie (właściciel, 2027-01-01)
 
 Nowe piętro nad ostatnim, w trakcie remontu.
+
+## Odkładanie rzeczy (właściciel, 2027-01-01)
+
+Każdą rzecz z ręki można odłożyć w dowolne miejsce.
+
+## Nauczyciel na lekcji (właściciel, 2027-01-01)
+
+Nauczyciel pisze na tablicy, a czasem chodzi po klasie.
+
+## Telefon (właściciel, 2027-01-01)
+
+Telefon ma wyglądać jak prawdziwy smartfon.

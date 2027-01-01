@@ -15,7 +15,7 @@ import { U2, GLSL_N, GLSL_M, siatki, TANH } from './odbite.js';
 #endif
  float a=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy+fr,vec2(.06711056,.00583715)))), R; { c.z-=bias*.8; float b=0.,k=0.; for(int i=0;i<7;i++){ float g=a+float(i)*2.39996; float z=textureLod(m,c.xy+vec2(cos(g),sin(g))*sqrt((float(i)+.5)/7.)*.0016,0.).r; if(z<c.z){ b+=z; k+=1.; } } if(k<.5) return 1.; R=clamp((c.z-b/k)*159.*.0055/52.,.55/sz.x,.0024); c.z-=R*.55; } for(int i=0;i<10;i++){ float g=a+1.+float(i)*2.39996; s+=step(c.z,textureLod(m,c.xy+vec2(cos(g),sin(g))*sqrt((float(i)+.5)/10.)*R,0.).r); } return mix(1.,s*.1,si); }
 ` + a.slice(j); }
-const GW = LX * 2 + 66, GH = 66, N = ROOMS.length + 1, COLS = 80, grid = new Uint8Array(GW * GH * 3), data = new Float32Array(COLS * N * 4);
+const GW = LX * 2 + 66, GH = 72, N = ROOMS.length + 1, COLS = 80, grid = new Uint8Array(GW * GH * 3), data = new Float32Array(COLS * N * 4);
 for (let l = 0; l < NL; l++) for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const x = i / 2 - 31.75, z = j / 2 - 12.75; let k = 0; ROOMS.forEach((r, q) => { if (r.out) return; if ((r.lv === l || r.kind === 'gim' && l < 2) && x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) k = q + 1; }); grid[(l * GH + j) * GW + i] = k; }
 const gridT = new THREE.DataTexture(grid, GW, GH * 3, THREE.RedIntegerFormat, THREE.UnsignedByteType); gridT.internalFormat = 'R8UI'; gridT.unpackAlignment = 1; gridT.needsUpdate = true;
 const roomT = new THREE.DataTexture(data, COLS, N, THREE.RGBAFormat, THREE.FloatType); roomT.needsUpdate = true;

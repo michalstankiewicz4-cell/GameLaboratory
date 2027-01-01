@@ -1,5 +1,12 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.21.0
+
+- **Siłownia** (właściciel): dziesięć stanowisk ze sprzętem, który rusza się razem z ćwiczącym.
+- Studenci sami wybierają siłownię w okienku, przebierają się i zmieniają przyrządy.
+- Gracz ćwiczy klawiszem [Spacja].
+- Ze ściany sali gimnastycznej zniknęły ramy okien należące do basenu.
+
 ## 2027-01-01 — Ostatni termin 0.20.0
 
 - **Basen** (właściciel): hala z niecką 12,5 × 6 m, torami, drabinkami i lampami pod wodą, a obok natryski wspólne dla obu przebieralni.

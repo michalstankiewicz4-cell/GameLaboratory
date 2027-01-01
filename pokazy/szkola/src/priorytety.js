@@ -16,7 +16,7 @@ export const PRIO = {
   // 6. potrzeby
   wc: 37, szatnia: 36, przebiera: 36, bufet: 34, kanapka: 33,
   // 7. czas wolny
-  gapi: 28, klotnia: 25, dziekanat: 22, ksero: 22, ucz: 20, czytaj: 20, kanapa: 20, radio: 20, azs: 20, dziedziniec: 20, dach: 20, gra: 20, rozmowa: 15, czekaj: 10,
+  gapi: 28, klotnia: 25, dziekanat: 22, ksero: 22, ucz: 20, czytaj: 20, kanapa: 20, silownia: 20, radio: 20, azs: 20, dziedziniec: 20, dach: 20, gra: 20, rozmowa: 15, czekaj: 10,
 };
 const RATUNEK = ['gasi', 'wyprowadza', 'ratuje', 'pomaga', 'rozdziela'], SLUZBA = 14;
 /** progi poziomów: od ilu punktów zaczyna się poziom i który to poziom; służba stoi nad zagrożeniem, choć to też ratunek */

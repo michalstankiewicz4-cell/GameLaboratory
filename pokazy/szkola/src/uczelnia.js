@@ -2,6 +2,7 @@
 // zajęcia od strony ławki i alarm. gra.js woła stąd przygotuj(), krok(), klawisz() i nowyDzien().
 import { t, hyp, clamp } from './rdzen.js';
 import { P, G, need } from './stan.js';
+import * as SI from './silownia.js';
 import { BY, ROOMS, COURT, stair, levelOf, H as LH } from './plan.js';
 import { PRZEDM, BLOK, ZAJ } from './obsada.js';
 import { WYK } from './wyklady.js';
@@ -31,8 +32,8 @@ export { AP, SZ, Y, TEL, ZJ, AL, KARY, WF };
 /* ---------- światło ---------- */
 /* sale z dużymi oknami w dzień nie potrzebują lamp; w deszczu, rano i wieczorem świecą wszędzie, gdzie ktoś jest albo są zajęcia */
 const zawsze = ['kor', 'schody', 'portier', 'szatnia', 'arch', 'klub', 'wc', 'warsztat', 'schowek', 'ksero', 'basen', 'natr'], uzywane = new Set();
-export const lampOn = (r) => r.kind !== 'mag' && !G.ciemno.has(r.id) && (G.jasno.has(r.id) || zawsze.includes(r.kind) || S.t < 8.6 * 3600 || r.kind === 'gim' && uzywane.has(r.id) || (S.leje || S.t > 16 * 3600) && (['hol', 'aula', 'bufet', 'czyt'].includes(r.kind) || uzywane.has(r.id)));
-export function swieci() { uzywane.clear(); for (const k in S.zajecia) { const z = S.zajecia[k]; if (z.st !== 'koniec' && S.t > z.a - 900 && !z.pole && !z.bas) uzywane.add(z.r.id); } for (const a of A) if (!a.away && a.room && ['gim', 'przeb', 'piel', 'dokt', 'biuro', 'palarnia', 'kolo'].includes(a.room.kind)) uzywane.add(a.room.id); if (P.room) uzywane.add(P.room.id); }
+export const lampOn = (r) => r.kind !== 'mag' && !G.ciemno.has(r.id) && (G.jasno.has(r.id) || zawsze.includes(r.kind) || S.t < 8.6 * 3600 || ['gim', 'silownia'].includes(r.kind) && uzywane.has(r.id) || (S.leje || S.t > 16 * 3600) && (['hol', 'aula', 'bufet', 'czyt'].includes(r.kind) || uzywane.has(r.id)));
+export function swieci() { uzywane.clear(); for (const k in S.zajecia) { const z = S.zajecia[k]; if (z.st !== 'koniec' && S.t > z.a - 900 && !z.pole && !z.bas) uzywane.add(z.r.id); } for (const a of A) if (!a.away && a.room && ['gim', 'silownia', 'przeb', 'piel', 'dokt', 'biuro', 'palarnia', 'kolo'].includes(a.room.kind)) uzywane.add(a.room.id); if (P.room) uzywane.add(P.room.id); }
 const przelacz = (r, on) => { (on ? G.jasno : G.ciemno).add(r.id); (on ? G.ciemno : G.jasno).delete(r.id); lampyTeraz(); };
 /* ---------- punkty użycia ---------- */
 export function przygotuj(hot, lampy) {
@@ -95,11 +96,11 @@ export function krok(dt, sd) {
   if (S.dzien === 1 && S.t > BLOK[2][0] + 1500 && S.t < BLOK[2][1] && G.ach.proba !== 1 && !K.sprawy.length && !K.pol.st && !Z.fires.length) { G.ach.proba = 1; AL.start('proba'); }
   if (G.doDziekana && S.t > G.doDziekana.t) { const d = by.borsuk; if (!R.busy(d) && !d.away && !d.jail) Y.punkty(-10, ['Dziekan się nie doczekał', 'Kept the dean waiting']); G.doDziekana = null; }
   if (G.act === 'pisze' || G.act === 'spi') P.pit += (((G.act === 'spi' ? -1.25 : -.74)) - P.pit) * Math.min(1, dt * (G.act === 'spi' ? 3 : 1.6));
-  U.lawka(G.win ? [] : [...ZJ.pasek(), ...(!P.seat && G.hand && ZJ.JEDZ.includes(G.hand.k) && G.hand.k !== 'taca' ? [['3', ['Zjedz', 'Eat it']]] : [])]); U.oko(G.podejrz, G.podejrz > .6 ? ['Ktoś patrzy!', 'Someone’s watching!'] : ['Ktoś zerka', 'Someone’s glancing']);
+  U.lawka(G.win ? [] : SI.pasek() || [...ZJ.pasek(), ...(!P.seat && G.hand && ZJ.JEDZ.includes(G.hand.k) && G.hand.k !== 'taca' ? [['3', ['Zjedz', 'Eat it']]] : [])]); U.oko(G.podejrz, G.podejrz > .6 ? ['Ktoś patrzy!', 'Someone’s watching!'] : ['Ktoś zerka', 'Someone’s glancing']);
 }
 /** dokąd prowadzi znacznik, gdy to nie zajęcia: { x, y, z, n } albo null */
 export function cel() { const na = (r, x, z, n) => { const l = r.lv - levelOf(P.y); if (!l || r.out || stair(P.x, P.z, P.y)) return { x, y: (r.out ? 0 : r.lv * LH) + 1.7, z, n: t(n) }; return { x: Math.abs(P.x - 17) < Math.abs(P.x - 38) ? 17.2 : 38.2, y: P.y + 1.6, z: 6.4, n: r.lv ? t([`piętro ${r.lv}`, `floor ${r.lv}`]) : t(['parter', 'ground floor']) }; };
   if (S.alarm > 0) return hyp(P.x + 17, P.z - 30) < 8 ? null : na({ lv: 0, out: false }, (COURT.x0 + COURT.x1) / 2, COURT.z0 + 4, ['zbiórka', 'assembly']); if (K.PR.czekamJa()) { const r = K.pol.pok; return P.room === r ? null : na(r, r.doors[0].x, r.doors[0].z, K.PR.czekamJa() === 'teraz' ? ['wejdź', 'go in'] : ['przesłuchanie', 'questioning']); } if (G.doDziekana) { const r = BY.dziekan; return P.room === r ? null : na(r, r.doors[0].x, r.doors[0].z, ['dziekan', 'the dean']); } const m = U.moje(); if (m?.subj === 'wf' && S.t > m.a - 1500 && S.t < m.a + 600) { if (!P.stroj && G.bag.stroj > 0) { const r = P.fem ? BY.przebK : BY.przebM; if (P.room !== r) return na(r, r.doors[0].x, r.doors[0].z, ['przebieralnia', 'changing room']); return null; } const zz = S.zajecia[m.i + m.r.id], pole = zz ? zz.pole : m.i % 3 === 0 && !S.leje; /* w deszczu WF jest w sali */ if (pole && !WF.naTerenie({ pole }, P)) return na({ lv: 0 }, WF.POLE.sr[0], WF.POLE.sr[1], ['WF, boisko', 'PE, court']); if (!pole && m.i % 3 === 1) { const b = BY.basen; return P.room === b || P.room === BY.natr ? null : na(b, -14, -7.75, ['WF, basen', 'PE, pool']); } if (!pole && P.room !== BY.gim) return na(BY.gim, P.room?.out ? -14 : 0, P.room?.out ? 17 : 8.25, ['WF, sala', 'PE, gym']); return null; } return undefined; }
 /** klawisze; true — obsłużony */
-export function klawisz(e) { const n = /^Digit([1-6])$/.exec(e.code); if (n) { ZJ.cyfra(+n[1]); return true; } if (G.foto && (e.code === 'KeyP' || e.code === 'Escape')) { AP.wylacz(); return true; } if (G.foto && (e.code === 'Space' || e.code === 'Enter')) { AP.pstryk(); return true; } if (e.code === 'KeyP') { TEL.telefon(); return true; } if (e.code === 'Tab') { TEL.plecak(); return true; } if (e.code === 'KeyH') { ZJ.reka(); return true; } if (e.code === 'Space' && ZJ.cwicz()) return true; if (e.code === 'Escape') { TEL.menu(); return true; } return false; }
+export function klawisz(e) { const n = /^Digit([1-6])$/.exec(e.code); if (n) { if (!SI.moje()) ZJ.cyfra(+n[1]); return true; } if (G.foto && (e.code === 'KeyP' || e.code === 'Escape')) { AP.wylacz(); return true; } if (G.foto && (e.code === 'Space' || e.code === 'Enter')) { AP.pstryk(); return true; } if (e.code === 'KeyP') { TEL.telefon(); return true; } if (e.code === 'Tab') { TEL.plecak(); return true; } if (e.code === 'KeyH') { ZJ.reka(); return true; } if (e.code === 'Space' && (SI.powtorz() || ZJ.cwicz())) return true; if (e.code === 'Escape') { TEL.menu(); return true; } return false; }
 void F; void need; void ZAJ;

@@ -2,7 +2,8 @@
 // Trzy kondygnacje po 4,2 m, korytarz przez środek, sale od południa (S) i od północy (N).
 import { clamp, hyp } from './rdzen.js';
 export const H = 4.2, CLEAR = 3.85, LX = 48, ZN = 6.5, ZS = 10, ZE = 16.5, NL = 3, NF = 4, GATE = { x: 24, z: 40 }, YARD = { x0: -34, x1: 62, z0: -12, z1: 42 }, GYM = { x0: -28, x1: 0, z0: -1, z1: 17, h: 7.6 }, COURT = { x0: -30, x1: -4, z0: 22.5, z1: 38.5 },
-  /* basen: hala, a w niej niecka 12,5 × 6 m; dno i lustro wody w metrach względem posadzki */ BASEN = { x0: -31, x1: -14, z0: -11.6, z1: -1, h: 3.9 }, NIECKA = { x0: -29.2, x1: -16.7, z0: -9.4, z1: -3.4, dno: -1.3, woda: -.13 };
+  /* basen: hala, a w niej niecka 12,5 × 6 m; dno i lustro wody w metrach względem posadzki */ BASEN = { x0: -31, x1: -14, z0: -11.6, z1: -1, h: 3.9 }, NIECKA = { x0: -29.2, x1: -16.7, z0: -9.4, z1: -3.4, dno: -1.3, woda: -.13 },
+  /* siłownia: dobudówka od południa, wejście z sali gimnastycznej */ SILOWNIA = { x0: -27.6, x1: -15.6, z0: GYM.z1, z1: 21.6, h: 3.1 };
 
 const L = [ // id, piętro, strona, od, do, rodzaj, nazwa, numer
   ['aula', 0, 'S', 0, 13.5, 'aula', ['Aula', 'Lecture hall']], ['szatnia', 0, 'S', 13.5, 19.5, 'szatnia', ['Szatnia', 'Cloakroom']], ['hol', 0, 'S', 19.5, 28.5, 'hol', ['Hol', 'Entrance hall']], ['portier', 0, 'S', 28.5, 32, 'portier', ['Portiernia', 'Porter’s lodge']], ['bufet', 0, 'S', 32, 43.5, 'bufet', ['Bufet', 'Canteen']], ['kuchnia', 0, 'S', 43.5, 48, 'kuchnia', ['Kuchnia', 'Kitchen']],
@@ -21,6 +22,7 @@ extra('dach', { lv: 3, x0: 0, x1: LX, z0: 0, z1: ZE, kind: 'dach', name: ['Dach'
 extra('gim', { lv: 0, x0: GYM.x0, x1: GYM.x1, z0: GYM.z0, z1: GYM.z1, h: GYM.h, kind: 'gim', name: ['Sala gimnastyczna', 'Gym'] });
 extra('przebM', { lv: 0, x0: -14, x1: -7, z0: -6.5, z1: -1, h: 3, kind: 'przeb', name: ['Przebieralnia męska', 'Men’s changing room'] }); extra('przebK', { lv: 0, x0: -7, x1: 0, z0: -6.5, z1: -1, h: 3, kind: 'przeb', name: ['Przebieralnia damska', 'Women’s changing room'] });
 extra('natr', { lv: 0, x0: -14, x1: 0, z0: -9, z1: -6.5, h: 3, kind: 'natr', name: ['Natryski', 'Showers'] }); extra('basen', { lv: 0, x0: BASEN.x0, x1: BASEN.x1, z0: BASEN.z0, z1: BASEN.z1, h: BASEN.h, kind: 'basen', name: ['Basen', 'Swimming pool'] });
+extra('silownia', { lv: 0, ...SILOWNIA, kind: 'silownia', name: ['Siłownia', 'Weights room'] });
 extra('dwor', { lv: 0, x0: -80, x1: 130, z0: -80, z1: 90, kind: 'dwor', name: ['Dziedziniec', 'Courtyard'], out: true });
 
 /* ---------- drzwi: a, b — strefy; (x, z) środek; w szerokość; ax — kierunek ściany ---------- */
@@ -37,7 +39,7 @@ for (const r of ROOMS) {
   const wide = ['bufet', 'szatnia', 'aula', 'czyt', 'klub'].includes(r.kind);
   door(k, r.id, x, z, wide ? 1.7 : 1, 'x', { locked: r.kind === 'mag', free: r.kind === 'szatnia' });
 }
-door('hol', 'dwor', 24, ZE, 2.8, 'x', { h: 2.7, glass: true }); door('kor0', 'gim', 0, 8.25, 1.7, 'z'); door('gim', 'dwor', -14, GYM.z1, 1.7, 'x'); door('gim', 'przebM', -10.5, GYM.z0, 1, 'x'); door('gim', 'przebK', -3.5, GYM.z0, 1, 'x'); door('przebM', 'natr', -8.6, -6.5, 1, 'x'); door('przebK', 'natr', -1.6, -6.5, 1, 'x'); door('natr', 'basen', -14, -7.75, 1.3, 'z'); door('dach', 'stB3', 39.4, ZN, 1.1, 'x'); door('bufet', 'kuchnia', 43.5, 15.2, 1, 'z'); door('dziek', 'dziekan', 7.5, 15.2, 1, 'z');
+door('hol', 'dwor', 24, ZE, 2.8, 'x', { h: 2.7, glass: true }); door('kor0', 'gim', 0, 8.25, 1.7, 'z'); door('gim', 'dwor', -14, GYM.z1, 1.7, 'x'); door('gim', 'przebM', -10.5, GYM.z0, 1, 'x'); door('gim', 'przebK', -3.5, GYM.z0, 1, 'x'); door('przebM', 'natr', -8.6, -6.5, 1, 'x'); door('przebK', 'natr', -1.6, -6.5, 1, 'x'); door('natr', 'basen', -14, -7.75, 1.3, 'z'); door('gim', 'silownia', -17.4, GYM.z1, 1.1, 'x'); door('dach', 'stB3', 39.4, ZN, 1.1, 'x'); door('bufet', 'kuchnia', 43.5, 15.2, 1, 'z'); door('dziek', 'dziekan', 7.5, 15.2, 1, 'z');
 
 /* ---------- okna: strona, a0–a1 wzdłuż ściany, b0–b1 wysokość nad podłogą ---------- */
 export const WINDOWS = [];
@@ -50,6 +52,7 @@ for (const r of ROOMS) {
     const n = Math.max(1, Math.round(w / 3)), p = w / n;
     for (let i = 0; i < n; i++) { const c = r.x0 + (i + .5) * p, h = small ? Math.min(.7, p / 2 - .4) : Math.min(1.0, p / 2 - .45); add(r.side, c - h, c + h, small ? 2.2 : .85, 3.45, small); }
   } else if (r.kind === 'kor') { add('E', 7.1, 9.4, .5, 3.4); if (r.lv > 1) add('W', 7.1, 9.4, .5, 3.4); } else if (r.kind === 'gim') { for (let i = 0; i < 7; i++) { const c = GYM.x0 + 2.4 + i * 3.87; add('N', c - 1.3, c + 1.3, 4.3, 6.9); add('S', c - 1.3, c + 1.3, 4.3, 6.9); } }
+  else if (r.kind === 'silownia') { for (let i = 0; i < 4; i++) { const c = -26.1 + i * 3; add('S', c - 1, c + 1, 1.25, 2.75); } }
   else if (r.kind === 'basen') { for (let i = 0; i < 5; i++) { const c = BASEN.x0 + 2 + i * 3.25; add('N', c - 1.15, c + 1.15, 1, 3.3); } for (let i = 0; i < 2; i++) { const c = -9.4 + i * 4.2; add('W', c - 1.3, c + 1.3, 1, 3.3); } }
 }
 
@@ -74,7 +77,7 @@ for (const r of ROOMS) {
 
 BY.gim.speak = [-14, 6.2, 0];
 /* włącznik światła przy drzwiach, od środka: miejsce i kierunek do wnętrza */
-for (const r of ROOMS) { if (r.out || r.roof || ['kor', 'schody', 'hol', 'dwor'].includes(r.kind)) continue; if (r.kind === 'gim') { r.wlacznik = { x: -.2, z: 9.75, dx: -1, dz: 0 }; continue; } if (r.kind === 'basen') { r.wlacznik = { x: -14.2, z: -6.75, dx: -1, dz: 0 }; continue; } if (['przeb', 'natr'].includes(r.kind)) { const d = r.doors[0]; r.wlacznik = { x: d.x + .85, z: r.z1 - .2, dx: 0, dz: -1 }; continue; } const d = r.doors.find((q) => q.a.kind === 'kor'); if (!d) continue; const s = r.side === 'S' ? 1 : -1, x = d.x + d.w / 2 + .3 < r.x1 - .2 ? d.x + d.w / 2 + .3 : d.x - d.w / 2 - .3; r.wlacznik = { x, z: d.z + s * .1, dx: 0, dz: s }; }
+for (const r of ROOMS) { if (r.out || r.roof || ['kor', 'schody', 'hol', 'dwor'].includes(r.kind)) continue; if (r.kind === 'gim') { r.wlacznik = { x: -.2, z: 9.75, dx: -1, dz: 0 }; continue; } if (r.kind === 'silownia') { r.wlacznik = { x: -18.4, z: r.z0 + .2, dx: 0, dz: 1 }; continue; } if (r.kind === 'basen') { r.wlacznik = { x: -14.2, z: -6.75, dx: -1, dz: 0 }; continue; } if (['przeb', 'natr'].includes(r.kind)) { const d = r.doors[0]; r.wlacznik = { x: d.x + .85, z: r.z1 - .2, dx: 0, dz: -1 }; continue; } const d = r.doors.find((q) => q.a.kind === 'kor'); if (!d) continue; const s = r.side === 'S' ? 1 : -1, x = d.x + d.w / 2 + .3 < r.x1 - .2 ? d.x + d.w / 2 + .3 : d.x - d.w / 2 - .3; r.wlacznik = { x, z: d.z + s * .1, dx: 0, dz: s }; }
 
 /* ---------- schody ---------- */
 export const ST = { z0: 2.05, z1: 5.25, n: 13 };
@@ -91,6 +94,7 @@ export const levelOf = (y) => clamp(Math.floor((y + 1.05) / H), 0, NF - 1);
 export function roomAt(x, z, y) {
   const l = levelOf(y); if (l === 3) return x > -.4 && x < LX + .4 && z > -.4 && z < ZE + .4 ? x > 36 && x < 40.5 && z > 0 && z < ZN ? BY.stB3 : BY.dach : BY.dwor; if (x >= 0 && x < LX && z >= 0 && z < ZE) for (const r of ROOMS) if (r.lv === l && !r.out && x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) return r;
   if (l < 2 && x >= GYM.x0 && x < 0) { if (z >= GYM.z0 && z < GYM.z1) return BY.gim; if (z >= -6.5 && z < GYM.z0 && x >= -14 && y < 3) return x < -7 ? BY.przebM : BY.przebK; }
+  if (!l && y < 3.2 && x >= SILOWNIA.x0 && x < SILOWNIA.x1 && z >= SILOWNIA.z0 && z < SILOWNIA.z1) return BY.silownia;
   if (!l && y < 3.6 && x >= BASEN.x0 && x < BASEN.x1 && z >= BASEN.z0 && z < BASEN.z1) return BY.basen; if (!l && y < 3 && x >= -14 && x < 0 && z >= -9 && z < -6.5) return BY.natr;
   return BY.dwor;
 }
