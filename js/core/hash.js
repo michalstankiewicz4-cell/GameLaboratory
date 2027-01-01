@@ -3,7 +3,7 @@
 // zależało od tego, jak karta liczy sin dużej liczby, i dawało inne wzory (docs/tools/webgpu.md).
 //   GLSL:  ${HASH_GLSL} w shaderze, potem hash12(vec2) · hash13(vec3) → float, hash22(vec2) → vec2
 //   JS:    hash12(x, y), hash13(x, y, z), hash22(x, y) → [a, b] — te same liczby (próby, obliczenia zgodne z obrazem)
-//   TSL:   js/render/gpu/hash.js
+//   WebGPU: ten sam tekst — zamienia go tłumacz (js/render/gpu/glsl/)
 // Uwaga: najmniejsza różnica argumentu daje zupełnie inną liczbę. Podawać numer kratki (floor) albo liczbę stałą dla całego
 // obiektu, kilka liczb osobno (vec2(numer, ziarno)), nie ich sumę liczoną w dwóch miejscach. Ułamek z piksela — tylko na ziarno obrazu.
 export const HASH_GLSL = /* glsl */`

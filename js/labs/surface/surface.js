@@ -1,6 +1,7 @@
 // The surface lab's own script (surface.html): its scene and panels, wired to the kits'
 // public APIs. Moved out of the page (2026-10-03) so the page is markup and styles.
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { createRenderer } from '../../render/renderer.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() : { w: innerWidth, h: innerHeight, x: 0, y: 0 });
 (() => {
@@ -8,7 +9,7 @@ const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() 
 const $ = (id) => document.getElementById(id);
 const SK = window.SurfaceKit, BK = window.BodyKit;
 const view = $("viewCanvas");
-const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true });
+const renderer = createRenderer({ canvas: view, antialias: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
 renderer.localClippingEnabled = true;

@@ -3,6 +3,10 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.90.7 — 2027-01-01
+
+- Edytor i ▶ Graj mogą rysować przez WebGPU: `editor/index.html?renderer=webgpu`. Bez tego dopisku działają jak dotąd (`docs/tools/webgpu.md`).
+
 ## 0.90.6 — 2027-01-01
 
 - Rozglądanie się myszą w grze (▶ Graj, `play.html`) nie przeskakuje już o kilkadziesiąt stopni: silnik bierze surowy ruch myszy, gdy przeglądarka go daje, i odrzuca pojedyncze fałszywe skoki, które zgłasza ona przy złapanym kursorze. Szybki obrót ręką działa jak dotąd.

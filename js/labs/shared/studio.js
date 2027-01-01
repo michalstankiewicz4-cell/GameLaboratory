@@ -3,6 +3,7 @@
 // parameters, face and gaits. Which creatures there are depends on the models the page loads (js/models/life/ or
 // js/models/human/); each lab's own script (js/labs/life/life.js, js/labs/human/human.js) starts the studio.
 import { themeBackdrop, drawStudioFloor } from "./backdrop.js";
+import { createRenderer } from '../../render/renderer.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() : { w: innerWidth, h: innerHeight, x: 0, y: 0 });
 window.LifeStudio = function () {
@@ -10,7 +11,7 @@ window.LifeStudio = function () {
 const $ = (id) => document.getElementById(id);
 const LK = window.LifeKit;
 const view = $("viewCanvas");
-const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true });
+const renderer = createRenderer({ canvas: view, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;

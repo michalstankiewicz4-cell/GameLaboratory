@@ -12,11 +12,12 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { viewSize, fitTo } from './view.js';
+import { createRenderer } from '../../render/renderer.js';
 
 export { WEATHER } from '../../envs/sky/skykit.js';
 
 export function createLabStage(viewEl, { far = 6000, near = 0.05, surface = 'land', groundY = 0 } = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   viewEl.append(renderer.domElement);

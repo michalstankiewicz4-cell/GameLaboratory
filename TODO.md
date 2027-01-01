@@ -38,7 +38,7 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
 - [x] **2. Wspólny stan środowiska** w silniku, same dane: temperatura, wilgotność gruntu, grubość śniegu, wiatr, pora roku (0.249.0;
   `js/envs/conditions.js`, `docs/scene/conditions.md`). Odczytują go na razie rośliny i pojazdy; teren i woda — gdy pokażą śnieg i mokry grunt (punkt 5).
 - [x] **3. Bieg potoków**, same dane, na każdym lądzie (0.250.0; `js/envs/land/streams.js`, `docs/labs/land.md` „Streams”).
-- [ ] **4. Przejście na WebGPU** (niżej). Zrobione: spis i próba na minerałach (0.252.0), losowość w shaderach bez `sin()` (0.252.1); dalsza kolejność w `docs/tools/webgpu.md`.
+- [ ] **4. Przejście na WebGPU** (niżej). Zrobione: spis i próba na minerałach (0.252.0), losowość w shaderach bez `sin()` (0.252.1), tłumacz GLSL, obraz kamery, scena bazowa (niebo, woda, ląd, cienie), edytor, gra i prawie wszystkie laboratoria (0.257.0). Zostało: strony z listy „Jeszcze przez WebGL”, pomiar na karcie i decyzja o przełączeniu (`docs/tools/webgpu.md`).
 - [ ] **5. Na WebGPU**: mokra ziemia, kałuże, śnieg i zaspy; woda w potokach i wodospady; lawa i dym; kafle i duży teren; gejzery, lawiny, osuwiska.
 
 ## Przejście z WebGL na WebGPU (właściciel, 2026-12-30: do zrobienia, termin do ustalenia)
@@ -62,7 +62,7 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
 - **Materiały**: ✔ przeświecanie liści i kartki (`js/render/translucency.js`), ◐ przeświecanie skóry i wosku, ◐ transmisja i refrakcja (woda, szkło),
   ○ kaustyka, ◐ paralaksa (fasady CityKit; w MatKit brak), ✔ filtrowanie anizotropowe, ◐ odbicia anizotropowe i iryzacja (SkinKit, robot; w MatKit
   brak), ✔ clearcoat, ◐ odbicia (mapa otoczenia z nieba, odbicia morza; brak SSR i sond odbić), ✔ triplanar (RockKit), ◐ kalkomanie (uszkodzenia),
-  ✔ starzenie. Teksturowanie stochastyczne, paralaksa, anizotropia i iryzacja są w próbie „Materiał z klocków” (`docs/labs/material-stack.md`).
+  ✔ starzenie. Teksturowanie stochastyczne, paralaksa, anizotropia i iryzacja były w próbie „Materiał z klocków” (usunięta 2027-01-01 przez właściciela; ostatni commit z nią: f096540) — dostosować do nich laboratorium materiałów przy przejściu na WebGPU.
 - **Atmosfera**: ◐ niebo (SkyKit: niebo z pogodą; rozpraszanie Rayleigha i Mie tylko w niebie dużych rakiet, `js/envs/space/earth/earth-sky.js`),
   ✔ ACES i bloom (potok kamery: także AgX, Hable).
 - **Proceduralność**: ✔ szum gradientowy i fBm, ✔ Woronoj (kra, spękania MatKit, łuski SkinKit, pękanie DestructKit), ◐ zniekształcanie domeny

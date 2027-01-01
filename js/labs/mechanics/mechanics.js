@@ -36,6 +36,7 @@ import { createItemsMode } from './items-mode.js';
 import { createOrbit } from '../shared/orbit.js';
 import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { createRenderer } from '../../render/renderer.js';
 
 const $ = (id) => document.getElementById(id);
 translateDom();   // statyczne teksty strony w bieżącym języku (data-pl / data-en)
@@ -52,7 +53,7 @@ const TAU = Math.PI * 2;
 // wspólna scena bazowa laboratoriów (js/scene/stage.js): niebo, światło z pogodą, mgła, płaski grunt; hala
 // (posadzka i lampy) — z modelu układu silnika
 
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);

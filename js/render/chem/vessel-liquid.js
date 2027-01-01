@@ -139,6 +139,7 @@ export function liquidMaterials() {
           if (u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0) return 0.0; return texture2D(uvCookie, u).r; }`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uvBeam(lqW);')
         .replace('#include <color_fragment>', '#include <color_fragment>\nfloat lqM = lqMask(lqP); diffuseColor.rgb = mix(diffuseColor.rgb, lqColB, lqM);')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef GPU_RENDERER\nmaterial.transmission = mix(material.transmission, lqTrB, lqM); material.attenuationColor = mix(material.attenuationColor, lqAttB, lqM);\n#endif')
         .replace('#include <transmission_fragment>', THREE.ShaderChunk.transmission_fragment
           .replace('material.transmission = transmission;', 'material.transmission = mix(transmission, lqTrB, lqM);')
           .replace('material.attenuationColor = attenuationColor;', 'material.attenuationColor = mix(attenuationColor, lqAttB, lqM);'));

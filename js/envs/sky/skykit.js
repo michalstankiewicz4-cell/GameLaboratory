@@ -2,6 +2,7 @@
 // The same GLSL (skyColor) draws the sky dome, the sea's reflections and, through a PMREM pass, the reflections and
 // ambient light of every PBR material, so ship, sea and sky always agree. Units: directions (unit vectors), y up.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { pmremFor } from '../../render/pmrem.js';
 
 // weather presets: cloud coverage 0..1, density (how dark and thick), haze (horizon), wind (m/s, moves the clouds),
 // rain 0..1 (light shower … downpour), vis = visibility in km (fog: the distance at which a dark ship fades to 5 %)
@@ -167,14 +168,15 @@ export function applySky(u, { sunEl = 28, sunAz = 150, coverage = 0.4, density =
 }
 
 // Environment map from the sky (reflections and image-based light for PBR materials)
-export function skyEnvironment(renderer, u) {
-  const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene();
+// old — poprzednia mapa: WebGPU maluje ją od nowa w tej samej teksturze (nowa tekstura to tam nowe shadery wszystkich materiałów)
+export function skyEnvironment(renderer, u, old = null) {
+  const pm = pmremFor(renderer), s = new THREE.Scene();
   s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), new THREE.ShaderMaterial({
     side: THREE.BackSide, uniforms: u,
     vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: GLSL_SKY + 'varying vec3 vD;void main(){gl_FragColor=vec4(skyColor(normalize(vD)),1.);}',
   })));
-  const rt = pm.fromScene(s, 0.02);
+  const rt = renderer.isWebGPURenderer ? pm.fromScene(s, 0.02, 0.1, 100, old ? { renderTarget: old } : {}) : pm.fromScene(s, 0.02);
   pm.dispose();
   s.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });   // kula nieba tylko do tej mapy (mundury u — wspólne)
   return rt;

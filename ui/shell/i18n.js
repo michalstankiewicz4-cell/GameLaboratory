@@ -23,7 +23,7 @@
   const PAGES = new Set(["labs/vehicles-space", "labs/vehicles-water", "labs/vehicles-land", "labs/bodies", "labs/systems", "labs/scale", "labs/buildings",
     "labs/water", "labs/land", "labs/caves", "labs/surface", "labs/look", "labs/filters", "labs/structures", "labs/city", "labs/streets", "labs/plants", "labs/rocks", "labs/items",
     "labs/life", "labs/creator", "labs/human", "labs/skin", "labs/gear", "labs/morgue", "labs/zombies", "labs/walkers",
-    "labs/materials", "labs/material-stack", "labs/art", "labs/pixel", "labs/blocks", "labs/effects", "labs/effects-land",
+    "labs/materials", "labs/art", "labs/pixel", "labs/blocks", "labs/effects", "labs/effects-land",
     "labs/gameui", "labs/graphics", "labs/trees", "labs/sound", "labs/sound-effects", "labs/sound-speech",
     "labs/transform", "tools/doctor", "tools/kitcheck", "tools/graphics-options"]);
   const exact = new Map(), frags = new Map(), cache = new Map(), bare = new Set(), missing = new Set(), polish = new Set();   // polish: the translations (not missing)

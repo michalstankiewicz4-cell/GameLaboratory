@@ -23,6 +23,7 @@ import { colliderBoxes } from '../behaviors/land/machines/statics.js';
 import { createInstancing } from './instancing.js';
 import { createMerging } from './merging.js';
 import { simplified } from '../render/simplify.js';
+import { createRenderer } from '../render/renderer.js';
 
 export { LIGHTS };
 const D2R = Math.PI / 180;
@@ -31,7 +32,7 @@ export const CAVE_NONE = 'none';   // podziemie bez jaskini (env.cave)
 export function readProfiles() { return Object.fromEntries(listAssets('look').map((n) => [n, getAsset('look', n)])); }
 
 export function createWorld(container, store, onWarn) {
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.localClippingEnabled = true;   // budowa modułów bazy (BaseKit setProgress: płaszczyzna odcięcia)
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;

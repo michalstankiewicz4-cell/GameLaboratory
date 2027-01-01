@@ -22,6 +22,16 @@ const ADD = `
 		reflectedLight.directDiffuse += directLight.color * material.diffuseContribution * uTransl * ( back * ( 0.6 + 1.4 * through ) ) * RECIPROCAL_PI * uTranslOn;
 	}
 	#endif`;
+// to samo na WebGPU: funkcja, którą tłumacz woła dla każdego światła (js/render/gpu/glsl/materials.js)
+const GPU = `#ifdef USE_SHADOWMAP
+void gameLabDirectThrough( const in vec3 lightDir, const in vec3 lightColor, const in vec3 N, const in vec3 V, const in vec3 diffuse, inout vec3 directDiffuse ) {
+	if ( uTranslOn > 0.0 ) {
+		float back = saturate( dot( N, - lightDir ) ), through = pow( saturate( dot( V, - lightDir ) ), 3.0 );
+		directDiffuse += lightColor * diffuse * uTransl * ( back * ( 0.6 + 1.4 * through ) ) * RECIPROCAL_PI * uTranslOn;
+	}
+}
+#endif
+`;
 let chunk = null;
 function physicalChunk() {
   if (chunk) return chunk;
@@ -37,7 +47,7 @@ export function translucent(m, { amount = 0.5, tint = [1, 1, 1] } = {}) {
   m.onBeforeCompile = function (sh, r) {
     if (prev) prev.call(this, sh, r);
     sh.uniforms.uTransl = uTransl; sh.uniforms.uTranslOn = TRANSLUCENCY;
-    sh.fragmentShader = 'uniform vec3 uTransl; uniform float uTranslOn;\n' + sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', physicalChunk());
+    sh.fragmentShader = 'uniform vec3 uTransl; uniform float uTranslOn;\n' + sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', `#ifdef GPU_RENDERER\n${GPU}#else\n${physicalChunk()}\n#endif\n`);
   };
   m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|transl'; };
   m.needsUpdate = true;

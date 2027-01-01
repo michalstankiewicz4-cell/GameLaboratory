@@ -450,7 +450,6 @@ createApi(C);
 
 stage.setSky({ weather: 'broken', sunEl: 58, sunAz: 200 });   // światło dzienne z góry (okna laboratorium), miękkie
 glassUI(); burnerUI();
-if (window.LabWindows) for (const w of ['vessel', 'burner', 'glass', 'stand', 'stirrer', 'elements', 'ptable', 'electro', 'hood']) window.LabWindows.show(w, true);
 standUI(); stirUI(); elemUI(); ptUI(); elecUI(); hoodUI();
 if (!restore()) prepDemo(DEMOS[S.demo] ? S.demo : 'elephant');
 scope = createScope({ THREE, scene, camera, cv, TOP, T, num, el, status, SOLIDS, Mixture, ENV, fluoOf, uvLam: () => uv.lam, vesselUI: () => vesselUI() });

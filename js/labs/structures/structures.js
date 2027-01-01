@@ -22,6 +22,7 @@ import { createOrbit } from '../shared/orbit.js';
 import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
 import { disposeObject } from '../../render/dispose.js';
+import { createRenderer } from '../../render/renderer.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -37,7 +38,7 @@ S.depths = { super300: 60, quay: 11, breakwater: 11, ...(S.depths || {}) };     
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
 /* ---------------- renderer, base stage (sky, light, sea), seabed ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);

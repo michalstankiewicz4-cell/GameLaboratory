@@ -12,6 +12,7 @@ import { pick } from '../shared/saved.js';
 import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
 import { savePNG } from '../shared/png.js';
+import { createRenderer } from '../../render/renderer.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,7 +28,7 @@ const status = (s) => { $('status').textContent = s || ''; };
 let def; try { def = normalize(L.def || PRESETS.plate); } catch { def = normalize(PRESETS.plate); }
 
 /* ---------------- scena ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);

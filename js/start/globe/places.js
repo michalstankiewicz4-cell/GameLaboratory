@@ -118,7 +118,6 @@ export const GROUPS = {
   pictures: [
     ['labs/pixel.html', -45.4, -96.5, { model: 'pixels' }],
     ['labs/art.html', -55.5, -77.8, { model: 'easel' }],
-    ['labs/material-stack.html', -36.4, -78.1, { model: 'layers' }],
     ['labs/materials.html', -26.7, -61.6, baked('material-balls', 'stone')],
     ['labs/filters.html', -48.3, -55, { model: 'lenses' }],
   ],

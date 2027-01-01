@@ -270,6 +270,7 @@ function groupOf(w) {
 }
 // a docked window opened from OPTIONS → Windows (or the API) comes into sight: its panel switches to its tab, unfolded
 function reveal(w) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;   // the page opening its windows at the start leaves the panels as they were
   if (!w.docked || !w.el.parentNode || !w.el.parentNode.classList.contains("labDock")) return;
   const side = w.side; state["__tab:" + side] = { key: groupOf(w).key }; save(); tabKeys[side] = "";
   if (w.folded) setFolded(w, false);

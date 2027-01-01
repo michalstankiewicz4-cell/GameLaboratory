@@ -11,15 +11,16 @@
 //   w dokładnej; krążek najwyżej MAX_BLUR wysokości obrazu (promień); szkło i woda rozmywają się jak tło za nimi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { keepTarget } from '../target.js';
+import { DEPTH_GLSL } from '../depth.js';
 
 export const MAX_BLUR = 0.03;   // największy promień krążka: część wysokości obrazu
 const TILE = 8, REACH = 3;      // kafel (piksele połowy), zasięg sąsiednich kafli
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const HEAD = /* glsl */`
+const HEAD = DEPTH_GLSL + /* glsl */`
 precision highp float;
 uniform sampler2D tColor, tDepth, tAO, tPre, tTile; uniform mat4 projInv; uniform vec2 half_, full; uniform float aoK, lens, focus, maxR, useAO;
 varying vec2 vUv;
-float dist(vec2 s){ float d = textureLod(tDepth, s, 0.0).r; if (d >= 1.0) return 1e6; d = d * 2.0 - 1.0; return -(projInv[2][2] * d + projInv[3][2]) / (projInv[2][3] * d + projInv[3][3]); }
+float dist(vec2 s){ float d = textureLod(tDepth, s, 0.0).r; if (d >= 1.0) return 1e6; d = DEPTH_NDC(d); return -(projInv[2][2] * d + projInv[3][2]) / (projInv[2][3] * d + projInv[3][3]); }
 // promień krążka w pikselach połowy: − przed płaszczyzną ostrości, + za nią
 float coc(float z){ return clamp(lens * (1.0 / focus - 1.0 / z), -maxR, maxR); }
 vec3 src(vec2 s){ vec3 c = min(textureLod(tColor, s, 0.0).rgb, vec3(60.0)); return useAO > 0.5 ? c * mix(1.0, textureLod(tAO, s, 0.0).r, aoK) : c; }

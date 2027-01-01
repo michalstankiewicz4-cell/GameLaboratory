@@ -124,13 +124,13 @@ export class FoamMap {
   // u: the variant's water uniforms (WaterKit waterUniforms); glslShip: WaterKit's GLSL_SHIP
   constructor(renderer, u, glslShip, { size = 1536, res = 1024 } = {}) {
     this.renderer = renderer; this.u = u; this.size = size; this.res = res; this.texel = size / res;
-    const gl = renderer.getContext(), ext = renderer.extensions;
+    const ext = renderer.extensions;
     const full = ext.has('EXT_color_buffer_float'), lin = ext.has('OES_texture_float_linear');
     // full float: decay factors like 0.99989 per frame are lost in half precision
     const opt = { type: full ? THREE.FloatType : THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, stencilBuffer: false,
       minFilter: (full && !lin) ? THREE.NearestFilter : THREE.LinearFilter, magFilter: (full && !lin) ? THREE.NearestFilter : THREE.LinearFilter, generateMipmaps: false };
     this.rt = [new THREE.WebGLRenderTarget(res, res, opt), new THREE.WebGLRenderTarget(res, res, opt)];
-    this.cur = 0; this.origin = null; this.precision = full ? 'float' : 'half'; void gl;
+    this.cur = 0; this.origin = null; this.precision = full ? 'float' : 'half';
     this.mat = new THREE.ShaderMaterial({
       uniforms: {
         uWA: u.uWA, uWB: u.uWB, uWN: u.uWN, uTime: u.uTime, uShift: u.uShift, uHull: u.uHull, uHullZ: u.uHullZ, uShip: u.uShip, uShipFx: u.uShipFx,
@@ -186,9 +186,9 @@ export class FoamMap {
     u.uFoamWin.value.set(o[0], o[1], S, 1);
     u.uFoamLook.value.set(windDir[0], windDir[1], windRows, 0);
   }
-  // mean densities in a box (water frame), only of its part on the map (none — zeros) — for tests
+  // mean densities in a box (water frame), only of its part on the map (none — zeros) — for tests (na WebGPU zera: piksele przychodzą tam dopiero po chwili)
   sample(x0, z0, x1, z1) {
-    const T = this.texel, o = this.origin; if (!o) return [0, 0, 0, 0, 0];
+    const T = this.texel, o = this.origin; if (!o || !this.renderer.readRenderTargetPixels) return [0, 0, 0, 0, 0];
     const cut = (a, b, from) => { const i = Math.floor((a - from) / T), e = i + Math.max(1, Math.round((b - a) / T)); return [Math.max(0, i), Math.min(this.res, e)]; }, [i0, i1] = cut(x0, x1, o[0]), [j0, j1] = cut(z0, z1, o[1]), w = i1 - i0, h = j1 - j0;
     if (!(w > 0 && h > 0)) return [0, 0, 0, 0, 0];
     const half = this.rt[this.cur].texture.type === THREE.HalfFloatType, raw = new (half ? Uint16Array : Float32Array)(w * h * 4); this.renderer.readRenderTargetPixels(this.rt[this.cur], i0, j0, w, h, raw);

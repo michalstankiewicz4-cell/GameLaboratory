@@ -12,6 +12,8 @@ import { VEHICLES, VEHICLE_IDS } from '../../models/road/roadkit.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
+import { pmremFor } from '../../render/pmrem.js';
+import { createRenderer } from '../../render/renderer.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -25,7 +27,7 @@ for (const [v, label] of [['sea/blyskawica', 'ORP Błyskawica (ShipKit)'], ...VE
 $('model').onchange = () => { const u = new URL(location.href); u.searchParams.set('model', $('model').value); location.href = u.href; };
 
 /* ---------------- scene ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
@@ -49,7 +51,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
 Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 40, bottom: -40, near: 1, far: 400 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 scene.add(sun, sun.target);
-{ const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat)); scene.environment = pm.fromScene(s, 0.02).texture; }
+{ const pm = pmremFor(renderer), s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat)); scene.environment = pm.fromScene(s, 0.02).texture; }
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.MeshStandardMaterial({ color: 0x103a52, roughness: 0.18, metalness: 0.05, transparent: true, opacity: 0.92 }));
 sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; scene.add(sea);
 if (ROAD) {   // a vehicle stands on a plain asphalt-grey ground, the sun's shadow box fits a 10 m vehicle

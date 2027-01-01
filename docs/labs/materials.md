@@ -58,8 +58,7 @@ Czas: kafelek 512 px ok. 0,5 s; 1024 i 2048 px — z kartą ładowania.
 Na MatKit są już m.in. budowle, moduły bazy, bloki, ulice, wnętrza i maszyny. Reszta materiałów powstaje w wielu miejscach: część modeli tworzy własne, okręty `js/render/sea/materials.js` (z Battle: brud, pokład), teren — barwy
 skał LandKit, laboratorium sztuki — powierzchnie 2D (płótno, papier, drewno, pergamin, metal). Przenoszenie na MatKit
 **stopniowo**, rodzina po rodzinie, z doktorem modeli i porównaniem obrazów (podmiana zmienia wygląd). Potem: tryb 3D laboratorium sztuki (faktura farby jako mapa nierówności),
-złocenie ramy (złoto płatkowe na bolusie), wybór poziomu starzenia dla gier (`TODO.md`). Osobna próba materiału z klocków:
-[material-stack.md](material-stack.md).
+złocenie ramy (złoto płatkowe na bolusie), wybór poziomu starzenia dla gier (`TODO.md`).
 
 **Zrobione (0.120.0):** pierwsza rodzina — budowle (`js/models/structures/materials.js`): duże powierzchnie (kadłub,
 pokład, nadbudówki, dźwigi, silosy, nogi, beton, bloki falochronu, kamień, pale, nawierzchnia) to materiały MatKit

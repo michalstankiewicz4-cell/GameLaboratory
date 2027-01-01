@@ -18,6 +18,7 @@ import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym Å
 import { seaVariant, readSave } from '../shared/lab-saves.js';
 import { onGestureEnd } from '../../core/gesture.js';
 import { runMeasure } from '../shared/measure.js';
+import { createRenderer } from '../../render/renderer.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -25,7 +26,7 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const KN = 0.5144;
 
 /* ---------------- renderer, sky, light ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);

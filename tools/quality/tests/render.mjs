@@ -98,28 +98,6 @@ export default async function tests(env) {
     { id: 'P-394', name: 'odwołany render zombie niczego nie zaczyna', async run(t) {
       const { renderZombieAsync, randomZombie } = await imp('js/models/human/zombie/zombie.js'); const said = []; let r; try { r = await renderZombieAsync({ zombie: randomZombie(3), engine: 'gpu', frames: 1, size: 32, anim: 'walk' }, (...a) => said.push(a), () => true); } catch (e) { r = e.message; } t.ok(r === null && !said.length, `wynik ${r}, komunikaty ${said.length}`);
     } },
-    { id: 'stack-off', name: 'materiał z klocków: wyłączony klocek nie zostawia śladu — bez tekstur, bez kodu, zwykły materiał', async run(t) {
-      const { createStack, BLOCKS, GROUPS, normalize, active } = await imp('js/render/materials/stack/stack.js'), s = createStack({ color: '#336699' }); await s.ready();
-      t.ok(s.cost().textures === 0 && s.cost().reads === 0 && !s.material.isMeshPhysicalMaterial && !Object.hasOwn(s.material, 'onBeforeCompile'), 'zwykły kolor');
-      const only = (id) => ({ blocks: { [id]: { on: true } } }); for (const [id, b] of Object.entries(BLOCKS)) { t.ok(Object.hasOwn(GROUPS, b.group), `grupa ${id}`); t.ok(b.object || active(normalize(only(id))).some((x) => x.id === id) === (b.needs !== 'maps'), `${id} sam: działa, jeśli nie potrzebuje map`); }
-      await s.set({ blocks: { pattern: { on: true }, coat: { on: true } } }); const m = s.material; t.ok(m.isMeshPhysicalMaterial && s.cost().textures === 3, 'wzór i lakier');
-      await s.set({ blocks: { pattern: { on: true }, coat: { on: true, amount: 0 } } }); t.ok(s.material === m && m.clearcoat > 0, 'suwak na zero nie przebudowuje programu'); await s.set({}); t.ok(s.cost().textures === 0 && !s.material.isMeshPhysicalMaterial, 'powrót do koloru'); s.dispose();
-    } },
-    { id: 'stack-normalize', name: 'materiał z klocków: zły opis daje wartości w zakresie, a przesunięcia nie ruszają fug', async run(t) {
-      const { normalize, BLOCKS, fieldsOf } = await imp('js/render/materials/stack/stack.js'), { period } = await imp('js/render/materials/stack/blocks/pattern.js');
-      for (const bad of [null, 5, [], { blocks: 7 }, { blocks: { pattern: null } }, { color: 'red', roughness: NaN, metalness: 9, seed: Infinity, blocks: { pattern: { on: 1, kind: 'constructor', tile: -5 }, depth: { depth: 'x' }, __proto__: { on: true } } }]) {
-        const d = normalize(bad); t.ok(/^#[0-9a-f]{6}$/.test(d.color) && d.roughness >= 0 && d.metalness <= 1 && Number.isInteger(d.seed), 'podstawa');
-        for (const [id, b] of Object.entries(BLOCKS)) for (const [k, f] of Object.entries(fieldsOf(b))) { const x = d.blocks[id][k]; t.ok(f.type !== 'range' || (x >= f.min && x <= f.max), `${id}.${k}: ${x}`); } t.ok(d.blocks.pattern.kind === 'brick', 'znany wzór');
-      }
-      const { generate } = await imp('js/render/materials/matkit.js'), res = 64, d = { kind: 'brick', bricks: 8, tile: 1, roughness: 0.8, metalness: 0, bump: 1 }, m = generate(d, res), [px, py] = period(d), dx = Math.round(px * res), dy = Math.round(py * res); let off = 0;
-      for (let y = 0; y < res; y++) for (let x = 0; x < res; x++) if ((m.height[y * res + x] < 0.4) !== (m.height[((y + dy) % res) * res + (x + dx) % res] < 0.4)) off++; t.ok(off < res * res * 0.01, `fugi po przesunięciu: ${off} pikseli inaczej`);
-    } },
-    { id: 'stack-template', name: 'materiały ze wzorca: różnice wystarczą, a szkło nie płaci za rdzę', async run(t) {
-      const { MATERIALS, material, differences, TEMPLATE } = await imp('js/render/materials/stack/materials.js'), { createStack, normalize } = await imp('js/render/materials/stack/stack.js'), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-      t.ok(Object.keys(differences(TEMPLATE).blocks).length === 0, 'wzorzec bez różnic'); for (const id of Object.keys(MATERIALS)) t.ok(same(normalize(differences(material(id))), material(id)), `${id}: z różnic ten sam materiał`);
-      const s = createStack(material('glass')); await s.ready(); t.ok(s.cost().textures === 0 && s.cost().reads === 0, 'szkło bez tekstur'); await s.set({ ...material('glass'), blocks: { ...material('glass').blocks, rust: { on: true, amount: 0.5 } } }); t.ok(s.cost().textures === 3, 'szkło z włączoną rdzą'); s.dispose();
-      for (const bad of ['constructor', '', null, {}]) t.ok(/no such material/.test((caught(() => material(bad)).e || {}).message || ''), 'nieznany materiał');
-    } },
     { id: 'matkit-relief', name: 'MatKit: relief oświetlony z dobrej strony i cegły w jednym odcieniu na łączeniu kafelków', async run(t) {
       const { generate, normalData, PRESETS } = await imp('js/render/materials/matkit.js'), n = 128;
       for (const id of ['brick', 'plate', 'planks', 'tiles']) {

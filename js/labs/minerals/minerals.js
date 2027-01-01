@@ -5,7 +5,7 @@
 // (labs/rocks.html). Z Tornado.io (laboratorium skał i minerałów 0.3.1): u nas własny renderer studia (bez nieba sceny
 // bazowej — studio fotograficzne), kamera orbitalna laboratoriów, światło w oknie standardowym. Dla AI: MineralsApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { LOOK_PRESETS } from '../../render/sea/look.js';
+import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { AGATE_KINDS, AGATE_DEFAULTS, makeAgate } from '../../models/rocks/agate.js';
 import { loadState } from '../shared/saved.js';
 import { createOrbit } from '../shared/orbit.js';
@@ -14,9 +14,9 @@ import { num, int, own, vec, isObj } from '../shared/args.js';
 import { onGestureEnd } from '../../core/gesture.js';
 import { examine } from '../../../tools/doctor/modeldoctor.js';
 import { T, translateDom } from './lang.js';
-
-// renderer i wygląd: WebGL (webgl.js) albo próba WebGPU (webgpu.js, adres z ?renderer=webgpu — docs/tools/webgpu.md); reszta wspólna
-const gfx = await (new URLSearchParams(location.search).get('renderer') === 'webgpu' ? import('./webgpu.js') : import('./webgl.js')).then((m) => m.create());
+import { createRenderer, rendererName, finish } from '../../render/renderer.js';
+import { pmremFor } from '../../render/pmrem.js';
+import { envOnlyReflections } from '../../render/env-reflections.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -31,7 +31,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 translateDom();
 
 /* ---------------- scena: studio ---------------- */
-const { renderer, look, pmrem } = gfx;
+envOnlyReflections();   // światło nieba odbija się raz — w mapie otoczenia
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' }), look = new LookPipeline(renderer), pmrem = pmremFor(renderer), backend = rendererName(renderer);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
@@ -105,7 +106,7 @@ function build(n = {}) {
 function cutStone(W, halves) {
   const spec = { kind: W.kind, seed: W.seed, size: W.size, detail: W.detail };
   for (let i = 0; i < W.halves; i++) {
-    const built = makeAgate(spec, T); halves.push({ built }); if (gfx.skin) gfx.skin(built); const holder = new THREE.Group(), inner = new THREE.Group();
+    const built = makeAgate(spec, T); halves.push({ built }); const holder = new THREE.Group(), inner = new THREE.Group();
     // druga połówka to lustrzane odbicie pierwszej (piła zabiera tylko ok. 1–2 mm)
     if (i === 1) { built.group.scale.z = -1; inner.rotation.y = Math.PI; }
     inner.add(built.group); holder.add(inner);
@@ -131,7 +132,7 @@ function place(halves) {
   const B = halves[0].built;
   cur = { halves, data: B.data, tris: halves.reduce((s, h) => s + h.built.tris, 0), note: B.note, R };
   setUI(); info();
-  $('status').textContent = T(AGATE_KINDS[S.kind].namePl, AGATE_KINDS[S.kind].name) + (gfx.name === 'WebGL' ? '' : ` · ${gfx.name}`);
+  $('status').textContent = T(AGATE_KINDS[S.kind].namePl, AGATE_KINDS[S.kind].name) + (backend === 'WebGL' ? '' : ` · ${backend}`);
 }
 
 /* ---------------- okna ---------------- */
@@ -236,11 +237,11 @@ window.MineralsApi = {
     const t = target == null ? null : vec(target, 3, 'target'), d = num(dist, 'dist', 0.05, 2), y = num(yaw, 'yaw', -1e3, 1e3), p = num(pitch, 'pitch', -0.1, 1.45);
     viewNo++; if (t) orbit.target.set(...t); Object.assign(orbit, { dist: d, yaw: y, pitch: p });
   },
-  pause(on) { running = !on; }, frame: () => frame(performance.now()), doctor: () => runDoctor(), renderer: gfx.name,
+  pause(on) { running = !on; }, frame: () => frame(performance.now()), doctor: () => runDoctor(), renderer: backend,
   get camera() { return { target: orbit.target.toArray(), dist: orbit.dist, yaw: orbit.yaw, pitch: orbit.pitch }; },
   async bench(n = 60) {
     const k = int(n, 'bench: frames', 1, 2000), was = running; running = false;
-    try { frame(performance.now()); await gfx.finish(); const t0 = performance.now(); for (let i = 0; i < k; i++) frame(performance.now()); await gfx.finish(); return (performance.now() - t0) / k; } finally { running = was; }
+    try { frame(performance.now()); await finish(renderer); const t0 = performance.now(); for (let i = 0; i < k; i++) frame(performance.now()); await finish(renderer); return (performance.now() - t0) / k; } finally { running = was; }
   },
 };
 

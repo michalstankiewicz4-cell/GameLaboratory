@@ -8,6 +8,7 @@ import * as THREE from '../../../../vendor/three/three.module.js';
 import { keepTarget } from '../../../render/target.js';
 import { NATURE, NOISE, WIND, hook, swap, deform, instanced } from '../../../render/nature/parts.js';
 import { translucent } from '../../../render/translucency.js';
+import { uvMatrix } from '../../../render/depth.js';
 
 const U = 0.3, HALF = 100, V3 = THREE.Vector3, C = (h) => new THREE.Color(h), lerp = (a, b, t) => a + (b - a) * t;
 let _s = 1337; const seed = (n) => { _s = n >>> 0; };
@@ -30,7 +31,7 @@ function surf(n, m, fn) { const P = [], I = []; for (let i = 0; i <= n; i++) for
 
 /* ---------- materiały: wzór liczony z miejsca na rynku (wPos — jednostki 0,3 m od fontanny) i cień rynku z jednej mapy ---------- */
 const FAR = { uFar: { value: null }, uFarM: { value: new THREE.Matrix4() }, uFarOn: { value: 0 } };
-const FARSUN = `uniform highp sampler2DShadow uFar; uniform mat4 uFarM; uniform float uFarOn; float farSun(){ if(uFarOn<.5) return 1.; vec4 s=uFarM*vec4(vWM,1.); if(s.x<0.||s.x>1.||s.y<0.||s.y>1.||s.z>1.) return 1.; float v=0.; for(int i=0;i<4;i++) v+=texture(uFar,vec3(s.xy+(vec2(i%2,i/2)-.5)*vec2(.00036),s.z-.0011)); return v*.25; }`;
+const FARSUN = `uniform highp sampler2DShadow uFar; uniform mat4 uFarM; uniform float uFarOn; float farSun(){ if(uFarOn<.5) return 1.; vec4 s=uFarM*vec4(vWM,1.); if(s.x<0.||s.x>1.||s.y<0.||s.y>1.||s.z>1.) return 1.; float v=0.; for(int i=0;i<4;i++) v+=texture(uFar,vec3(s.xy+(vec2(i%2,i/2)-.5)*vec2(.00036),s.z-.0011)); return v*.25; }\n#ifdef GPU_RENDERER\nvoid gameLabSunTint(inout vec3 c){ c*=farSun(); }\n#endif\n`;
 let dirChunk = null;
 function farChunk() { if (dirChunk) return dirChunk; const s = THREE.ShaderChunk.lights_fragment_begin, a = s.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'), b = s.indexOf('RE_Direct(', a); return (dirChunk = a < 0 || b < 0 ? s : s.slice(0, b) + 'directLight.color *= farSun();\n\t\t' + s.slice(b)); }
 function patch(m, o) {
@@ -43,7 +44,7 @@ function patch(m, o) {
     if (o.color) f = swap(f, '#include <color_fragment>', `#include <color_fragment>\n${o.color}`);
     if (o.rough) f = swap(f, '#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough}`);
     if (o.normal) f = swap(f, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`);
-    sh.fragmentShader = swap(f, '#include <lights_fragment_begin>', farChunk());
+    sh.fragmentShader = swap(f, '#include <lights_fragment_begin>', `#ifdef GPU_RENDERER\n#include <lights_fragment_begin>\n#else\n${farChunk()}\n#endif\n`);
   });
 }
 const groundFS = /* glsl */`
@@ -218,7 +219,7 @@ export function createSquare(renderer) {
     group.updateMatrixWorld(true); const c = new V3().setFromMatrixPosition(group.matrixWorld); cam.position.copy(c).addScaledVector(dir, 85); cam.lookAt(c); cam.updateMatrixWorld(); const keep = [], par = group.parent, sc = new THREE.Scene(); sc.matrixWorldAutoUpdate = false;
     group.traverse((m) => { if (!m.isMesh) return; keep.push([m, m.material, m.visible]); if (m.userData.solid) m.material = m.userData.bake || plain; else m.visible = false; }); sc.add(group); FAR.uFar.value = null;
     const toTarget = keepTarget(renderer), sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); toTarget(); renderer.shadowMap.enabled = sm; for (const [m, a, v] of keep) { m.material = a; m.visible = v; } if (par) par.add(group); else sc.remove(group);
-    FAR.uFarM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse); FAR.uFar.value = dt; FAR.uFarOn.value = 1; far.shadow.map = { depthTexture: dt };
+    uvMatrix(FAR.uFarM.value, cam).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse); FAR.uFar.value = dt; FAR.uFarOn.value = 1; far.shadow.map = { depthTexture: dt };
   }
   const LOOK = { day: { zen: '#3a6fb5', mid: '#9cc0de', hor: '#e6dfd0', glow: '#ffe0b0', cl: '#ffffff', i: 1 }, dusk: { zen: '#26365e', mid: '#8d7f98', hor: '#e79a62', glow: '#ff9a50', cl: '#e8b79a', i: .75 } };
   return {

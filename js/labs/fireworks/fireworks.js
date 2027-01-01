@@ -21,6 +21,7 @@ import { play, start } from '../../audio/sfx/sfxkit.js';
 import { loadState } from '../shared/saved.js';
 import { num as argNum, oneOf, bool as argBool, fields as setFields, isObj } from '../shared/args.js';
 import { T, num, translateDom } from '../building-materials/lang.js';
+import { createRenderer } from '../../render/renderer.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 translateDom();
@@ -32,7 +33,7 @@ const S = loadState(KEY, STATE, CH), save = () => { try { localStorage.setItem(K
 let creator = null, mine = null, mode = 'show'; const byId = (id) => (id === 'mine' ? mine || FW[0] : readyId(id));   // mine — projekt z kreatora
 
 /* ---------------- scena ---------------- */
-const host = $('view'), renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, 0.3, 6000), cam2 = new THREE.PerspectiveCamera(); host.append(renderer.domElement); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; renderer.info.autoReset = false;
+const host = $('view'), renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, 0.3, 6000), cam2 = new THREE.PerspectiveCamera(); host.append(renderer.domElement); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; renderer.info.autoReset = false;
 const half = (d) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: d }), skyT = half(false), mirT = half(true), post = createPost(renderer), sky = createEarthSky(renderer, new URL('../../../assets/earth/', import.meta.url).href), SU = sky.U, skyScene = new THREE.Scene(); skyScene.add(sky.mesh); let skyKey = '';
 const fit = () => { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight, r = renderer.getPixelRatio(), W = Math.floor(w * r), H = Math.floor(h * r); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); post.resize(W, H); skyT.setSize(W, H); mirT.setSize(Math.ceil(W / 2), Math.ceil(H / 2)); skyKey = ''; }; new ResizeObserver(fit).observe(host); fit();
 sky.onload = () => { skyKey = ''; envDirty = true; requestAnimationFrame(shown); }; let envDirty = true;

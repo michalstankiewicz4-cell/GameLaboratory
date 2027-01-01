@@ -3,6 +3,8 @@
 // cieni, mgła w kolorze nieba, łatanie standardowych materiałów, mapa terenu, niebo z chmurami i otoczenie z nieba.
 // Różnice stron to parametry; opis: docs/labs/shared.md.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { pmremFor } from '../../render/pmrem.js';
+import { createRenderer } from '../../render/renderer.js';
 
 /** Łączy siatki o tych samych atrybutach w jedną (z indeksami albo bez). */
 function mergeGeometries(list) {
@@ -69,7 +71,7 @@ function outward(g) { // zamknięta bryła: normalne muszą patrzeć na zewnątr
  *  height(x, z) — teren; map(x, z, h) → trzy kanały mapy terenu (poza wysokością). */
 export function createNatureCore({ fov, uniforms = {}, glsl = '', fog, near, height, map }) {
   const canvas = document.getElementById('c');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+  const renderer = createRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NoToneMapping;
@@ -241,7 +243,7 @@ export function createNatureCore({ fov, uniforms = {}, glsl = '', fog, near, hei
     const s = new THREE.Scene(), m = sky.clone(); skyMat.uniforms.uCl.value = null; m.material = skyMat.clone(); m.material.uniforms.uCl.value = skyMat.uniforms.uCl.value = cloudRT.texture; m.material.uniforms.uDisc.value = 0; m.scale.setScalar(5); 
     m.material.vertexShader = 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
     const gr = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40).rotateX(-Math.PI / 2).translate(0, -.35, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(.20, .17, .115) }));
-    s.add(m, gr); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(s, .02, .1, 20).texture; scene.environmentIntensity = .85;
+    s.add(m, gr); const pm = pmremFor(renderer); scene.environment = pm.fromScene(s, .02, .1, 20).texture; scene.environmentIntensity = .85;
   }
 
   return { SKY, SUNVIS, U, WORLD, aimShadow, bakeClouds, bakeEnv, camera, canvas, depthMat, fsMat, fsPass, patch, renderer, scene, shadowOnly, sun, sunNear };

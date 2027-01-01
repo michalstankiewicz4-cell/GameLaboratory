@@ -21,6 +21,7 @@ import { keepTarget } from '../target.js';
 import { createScreenAO } from '../screen-ao.js';
 import { createFastDof } from '../film/fast-dof.js';
 import { HASH_GLSL } from '../../core/hash.js';
+import { DEPTH_GLSL } from '../depth.js';
 export const LOOK_DEFAULTS = {
   exposure: 1.1, autoExposure: 0, autoTarget: 0.22, tone: 0, contrast: 1.0, saturation: 1.0, vibrance: 0, temperature: 0, tint: 0,
   bloom: 0.5, vignette: 0.3, grain: 0.15, ca: 0, distortion: 0, droplets: 0, dirt: 0, glare: 0, sharpen: 0,
@@ -41,6 +42,7 @@ uniform vec3 sunScreen;            // xy in 0..1, z = above the horizon and in f
 uniform sampler2D tDepth; uniform mat4 proj, projInv; uniform vec3 sunView; uniform float contact;   // contact shadow
 uniform sampler2D tAO; uniform vec2 aoSize; uniform float ao;                                          // ambient occlusion (half resolution)
 varying vec2 vUv;
+${DEPTH_GLSL}
 ${HASH_GLSL}
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y); }
@@ -74,7 +76,7 @@ vec3 drops(vec2 uv, float amount){
   }
   return o;
 }
-vec3 viewPos(vec2 s, float d){ vec4 v = projInv * vec4(s * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+vec3 viewPos(vec2 s, float d){ vec4 v = projInv * vec4(s * 2.0 - 1.0, DEPTH_NDC(d), 1.0); return v.xyz / v.w; }
 // contact shadow: from the point seen in this pixel, 16 steps towards the sun (about 40 pixels long, at most 1.5 m);
 // a surface in front of the ray, but not further than the ray is long (not the far background), shades it. Faces turned
 // away from the sun are already in their own shadow. Fades out further away, where a pixel covers more than 5–10 cm.
@@ -273,12 +275,13 @@ export class LookPipeline {
     if (!(this.split > 0)) { this.quad.material = this.mat; this.r.render(this.scene, this.cam); return; }
     // A/B: dwie połowy; w teksturze — w jej pikselach (przycięcie celu), na ekranie — w pikselach CSS
     const r = this.r, sz = target ? { x: target.width, y: target.height } : r.getSize(new THREE.Vector2()), W = sz.x, H = sz.y, x = Math.round(W * this.split), halves = [[this.matB, 0, x], [this.mat, x, W - x]];
+    const clear = r.autoClear; r.autoClear = false;   // obie połowy i tak zamalowują wszystko; WebGPU czyści cały cel, nie samo przycięcie
     if (target) {
       const on = target.scissorTest, box = target.scissor.clone();
-      try { for (const [m, x0, w] of halves) { target.scissorTest = true; target.scissor.set(x0, 0, w, H); r.setRenderTarget(target); this.quad.material = m; r.render(this.scene, this.cam); } } finally { target.scissorTest = on; target.scissor.copy(box); }
+      try { for (const [m, x0, w] of halves) { target.scissorTest = true; target.scissor.set(x0, 0, w, H); r.setRenderTarget(target); this.quad.material = m; r.render(this.scene, this.cam); } } finally { target.scissorTest = on; target.scissor.copy(box); r.autoClear = clear; }
     } else {
       const on = r.getScissorTest(), box = r.getScissor(new THREE.Vector4()), port = r.getViewport(new THREE.Vector4());
-      try { r.setScissorTest(true); r.setViewport(0, 0, W, H); for (const [m, x0, w] of halves) { r.setScissor(x0, 0, w, H); this.quad.material = m; r.render(this.scene, this.cam); } } finally { r.setScissorTest(on); r.setScissor(box); r.setViewport(port); }
+      try { r.setScissorTest(true); r.setViewport(0, 0, W, H); for (const [m, x0, w] of halves) { r.setScissor(x0, 0, w, H); this.quad.material = m; r.render(this.scene, this.cam); } } finally { r.setScissorTest(on); r.setScissor(box); r.setViewport(port); r.autoClear = clear; }
     }
   }
 }

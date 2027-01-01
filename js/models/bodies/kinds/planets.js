@@ -6,6 +6,7 @@
    ======================================================================= */
 import { THREE } from '../../../core/three-global.js';
 import { keepTarget } from '../../../render/target.js';
+import { readbackRenderer } from '../../../render/readback.js';
 import '../bodykit.js';   // BodyKit
 (function () {
 "use strict";
@@ -367,7 +368,8 @@ function buildPlanet(values, detail) {
   const probePx = new Uint8Array(PW * PH * 4);
 
   // Area-weighted coverage (cos(latitude)), read back from the GPU.
-  function measure(renderer) {
+  function measure(screen) {
+    const renderer = readbackRenderer(screen);
     const toTarget = keepTarget(renderer);
     try { renderer.setRenderTarget(probeRT); renderer.render(probeScene, probeCam); renderer.readRenderTargetPixels(probeRT, 0, 0, PW, PH, probePx); } finally { toTarget(); }
     let wSum = 0, water = 0, ice = 0, cloud = 0;
@@ -459,7 +461,8 @@ function planetTerrain(groupId, bodyId, values) {
   return {
     values: v, U,
     // → { h: Float32Array (the planet's height), d: detail -1..1, sea: Uint8Array, ice: Uint8Array }
-    sample(renderer, face, uv0x, uv0y, step, n, detailFreq) {
+    sample(screen, face, uv0x, uv0y, step, n, detailFreq) {
+      const renderer = readbackRenderer(screen);
       if (!rt || rt.width !== n) {
         if (rt) rt.dispose();
         rt = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });

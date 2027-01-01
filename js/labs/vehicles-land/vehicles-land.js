@@ -25,6 +25,7 @@ import { viewSize as VS } from '../shared/view.js';   // widok w wolnym środku 
 import { disposeObject } from '../../render/dispose.js';
 import { LIBRARY as SCRIPT_LIBRARY } from "../../scripts/registry.js";
 import { partsOf } from "../../models/shared/recipes.js";   // panel Części
+import { createRenderer } from '../../render/renderer.js';
 // panel Skrypty na dole (ui/shell/scripts.js): skrypty pokazanego pojazdu (kit.scripts) i biblioteka
 function showScripts(k, title) {
   if (window.LabScripts) window.LabScripts.show({ title, get: () => (k && k.scripts ? k.scripts.describe() : []), library: SCRIPT_LIBRARY });
@@ -43,7 +44,7 @@ const LIST = VK.VEHICLES.map((def) => ({ def, kit: "vk" })).concat(MK ? MK.VESSE
   .concat(window.ShipKit ? window.ShipKit.SHIP_DEFS.filter((d) => SPACE_NUMBERS["space/" + d.id]).map((d) => ({ def: { id: d.id, name: d.name, role: "Spacecraft — landing: lift thrusters (Space), main engine (W / S), turn (A / D); AUTO lands it", work: "Lights", numbers: SPACE_NUMBERS["space/" + d.id] }, kit: "ship" })) : []);
 const NO_WATER = () => -1e9;   // the water's height where there is none
 const view = $("viewCanvas");
-const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true });
+const renderer = createRenderer({ canvas: view, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;

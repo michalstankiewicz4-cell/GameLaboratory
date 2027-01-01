@@ -14,6 +14,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { Reflector } from '../../../vendor/three/addons/objects/Reflector.js';
 import { PRESETS, makeMaterial } from '../../render/materials/matkit.js';
 import { metricUV } from '../../render/materials/metric-uv.js';
+import { pmremFor } from '../../render/pmrem.js';
 
 export const info = { id: 'tiled-room', name: 'Tiled room', namePl: 'Pokój z kafelkami' };
 // ciepłe światło (ok. 3000 K) i panel: rozpraszacz 1,2 × 1,2 m
@@ -143,7 +144,7 @@ export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h,
   let renderer = null, envRT = null, tried = false;   // tried — jedna próba: po błędzie pokój zostaje bez mapy odbić
   floor.onBeforeRender = (r) => { if (!envRT && !tried) renderer = r; };
   function makeEnv() {
-    const proxy = proxyScene(w, d, h, spots), pm = new THREE.PMREMGenerator(renderer);
+    const proxy = proxyScene(w, d, h, spots), pm = pmremFor(renderer);
     tried = true;
     try { envRT = pm.fromScene(proxy.scene, 0, 0.05, 50, { position: new THREE.Vector3(0, h * 0.45, 0) }); } catch (e) { console.error('tiled room: no reflections', e); return; } finally { pm.dispose(); proxy.dispose(); }
     for (const m of [M.tiles, M.ceiling, M.frame]) { m.envMap = envRT.texture; m.envMapIntensity = 1; m.needsUpdate = true; }

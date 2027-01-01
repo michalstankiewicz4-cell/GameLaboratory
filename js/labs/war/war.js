@@ -16,6 +16,7 @@ import { loadState } from '../shared/saved.js';
 import { num as argNum, int as argInt, oneOf, bool as argBool, fields as setFields, isObj } from '../shared/args.js';
 import { T, num, LOC, translateDom } from '../building-materials/lang.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { createRenderer } from '../../render/renderer.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 translateDom();
@@ -29,7 +30,7 @@ const [J, M, hp, lp] = await Promise.all([fetch(new URL('europe.json', base)).th
 const map = createMap(J, HH, L8, M), name = (o) => T(o.pl, o.en), RN = (i) => (i >= 0 ? name(J.regions[i]) : '—');
 
 /* ---------------- scena ---------------- */
-const host = $('view'), renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }), scene = new THREE.Scene(), skyScene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 10, 1e7); host.append(renderer.domElement); const cv = renderer.domElement, hud = el('canvas', { className: 'hud' }), g2 = hud.getContext('2d'); host.append(hud); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
+const host = $('view'), renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' }), scene = new THREE.Scene(), skyScene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 10, 1e7); host.append(renderer.domElement); const cv = renderer.domElement, hud = el('canvas', { className: 'hud' }), g2 = hud.getContext('2d'); host.append(hud); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
 const post = createPost(renderer), sky = createEarthSky(renderer, new URL('../../../assets/earth/', import.meta.url).href), SU = sky.U; skyScene.add(sky.mesh); { const e = makeSite(49.5, 10.5).ecef, x = e([1, 0, 0]), y = e([0, 1, 0]), z = e([0, 0, 1]); SU.uE.value.set(x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]); SU.uCam.value.set(1e5, 1e5); SU.uLocal.value = 0; }
 const ground = createGround(map, HH, L8, M, sky), GU = ground.U, units = createUnits(GU, M, [...COLS, '#ffffff', '#ffffff']); scene.add(ground.group, units.group);
 const fit = () => { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight, r = renderer.getPixelRatio(); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); post.resize(Math.floor(w * r), Math.floor(h * r)); hud.width = Math.round(w * devicePixelRatio); hud.height = Math.round(h * devicePixelRatio); }; new ResizeObserver(fit).observe(host); fit();

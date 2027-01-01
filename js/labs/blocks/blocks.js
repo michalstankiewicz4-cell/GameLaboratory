@@ -20,6 +20,7 @@ import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym Å
 import { mergeKnown, wholeOf } from '../shared/saved.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { disposeObject } from '../../render/dispose.js';
+import { createRenderer } from '../../render/renderer.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -45,7 +46,7 @@ const matOf = (k, mats = L.mats, own = L.own) => { if (own[k]) return own[k]; co
 function matsNow(mats = L.mats, own = L.own) { const o = {}; for (const k of Object.keys(KINDS)) if (KINDS[k].state === 'solid') { const m = matOf(k, mats, own); if (m) o[k] = { ...m }; } return o; }
 
 /* ---------------- scena ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);

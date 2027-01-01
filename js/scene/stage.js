@@ -429,7 +429,7 @@ ${HASH_GLSL}
         tornado.update(lastDt, camera, { isWater: (x, z) => stage.isWater(x, z, 0.5), groundAt: (x, z) => (land && surfaceKind === 'land' ? sampleHeight(land.T, x, z) : 0), light: WU.uLight.value, fog: scene.fog });
         if (!tornado.state) { tornado.dispose(); tornado = null; }
       }
-      if (envDirty && !space && (now || envT > envEvery)) { if (envRT) envRT.dispose(); envRT = skyEnvironment(renderer, skyU); scene.environment = envRT.texture; envDirty = false; envT = 0; }
+      if (envDirty && !space && (now || !envRT || envT > envEvery)) { const old = envRT; envRT = skyEnvironment(renderer, skyU, old); if (old && old !== envRT) old.dispose(); scene.environment = envRT.texture; envDirty = false; envT = 0; }
     },
     update(dt, camera) { stage.tick(dt); stage.follow(camera); return t; },
   };

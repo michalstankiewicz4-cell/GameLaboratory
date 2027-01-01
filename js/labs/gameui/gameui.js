@@ -17,6 +17,7 @@ import { HUD_TYPES, ANCHORS } from '../../gameui/hud.js';
 import { SAMPLES, sampleState } from './samples.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { createRenderer } from '../../render/renderer.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -28,7 +29,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch
 const status = (s) => { $('status').textContent = s || ''; };
 
 /* ---------------- scena za UI ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene();

@@ -15,6 +15,8 @@ import { num as argNum, bool as argBool, fields as setFields, isObj } from '../s
 import { T, translateDom } from '../building-materials/lang.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { envOnlyReflections } from '../../render/env-reflections.js';
+import { pmremFor } from '../../render/pmrem.js';
+import { createRenderer } from '../../render/renderer.js';
 
 envOnlyReflections();   // przed pierwszym rysowaniem: wnętrze słoja nie odbija nieba przez ściankę
 
@@ -54,7 +56,7 @@ const simOpts = () => ({
 /* ---------------- scena: pokój, stół ---------------- */
 const LUX = 0.01;
 const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() : { w: innerWidth, h: innerHeight });
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.01, 20);
@@ -86,7 +88,7 @@ Object.assign(sun.shadow.camera, { left: -0.4, right: 0.4, top: 0.4, bottom: -0.
 sun.target.position.set(0, TABLE_Y, 0); scene.add(sun, sun.target);
 const spot = new THREE.SpotLight(0xfff6ee, 0, 0, 0.9, 0.5, 2); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004; scene.add(spot, spot.target);
 { // mapa otoczenia: pokój z oknem (odbicia na szkle)
-  const pm = new THREE.PMREMGenerator(renderer), room = new THREE.Scene();
+  const pm = pmremFor(renderer), room = new THREE.Scene();
   room.add(new THREE.Mesh(new THREE.BoxGeometry(4, 2.8, 4), new THREE.MeshBasicMaterial({ color: 0x8a8478, side: THREE.BackSide })));
   const w = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xe6eef8).multiplyScalar(4) })); w.position.set(-1.95, 0.2, 0); w.rotation.y = Math.PI / 2; room.add(w);
   scene.environment = pm.fromScene(room, 0.02).texture;

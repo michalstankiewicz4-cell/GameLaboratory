@@ -11,6 +11,7 @@ import { DamageFx, shipDamage } from "../../render/effects/damage.js";
 import { listAssets, getAsset, onAssetsChange } from "../../scene/assets.js";
 import { viewSize as VS } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
+import { createRenderer } from '../../render/renderer.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 (() => {
@@ -20,7 +21,7 @@ import { onGestureEnd } from '../../core/gesture.js';
 // Renderer, scene, camera, controls
 // =====================================================================
 const view = document.getElementById("viewCanvas");
-const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true });
+const renderer = createRenderer({ canvas: view, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(VS().w, VS().h, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;

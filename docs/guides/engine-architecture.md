@@ -86,7 +86,7 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | Engine (gra) | `js/engine/` (0.120.0): świat 3D `world.js` (jednakowe modele instancjami — `instancing.js`, nieruchome części modeli sklejone według materiału — `merging.js`), pętla gry `play.js`, wejście `input.js`, UI gry `play-ui.js` — wspólne dla edytora i gier; jedno wejście `game.js` (`createGame`), strona gry `play.html` — [API](engine-api.md) |
 | Wspólne podstawy | `js/core/`: zdarzenia, ustawienia, gesty, liczby losowe, język (`lang.js`), stan jako dane (`plain.js`) |
 | Jednostki | `js/core/units.js` (0.120.0): metr jako jednostka sceny, skala kosmosu w scenie, stałe fizyczne |
-| Materiały w scenie | `js/scene/materials.js` (0.120.0): pole `materials` obiektu — podmiana materiału gniazda modelu (gotowy MatKit albo zasób z laboratorium materiałów); rodziny: budowle, moduły bazy. Materiał z klocków (StackKit, `js/render/materials/stack/`) to na razie osobna próba, niepołączona ze sceną |
+| Materiały w scenie | `js/scene/materials.js` (0.120.0): pole `materials` obiektu — podmiana materiału gniazda modelu (gotowy MatKit albo zasób z laboratorium materiałów); rodziny: budowle, moduły bazy. |
 
 Brakuje: jednego silnika brył sztywnych na lądzie (dziś przedmioty i odłamki razem, przeguby XPBD osobno — `TODO.md`), wspólnej sceny bazowej
 we wszystkich laboratoriach (`js/scene/stage.js` ma około połowa stron; reszta buduje własną scenę Three.js), pada i dotyku w warstwie Input, sieci,

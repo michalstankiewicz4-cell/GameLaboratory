@@ -23,6 +23,8 @@ import { onGestureEnd } from '../../core/gesture.js';
 import { substeps } from './steps.js';
 import { T, translateDom } from '../building-materials/lang.js';
 import { envOnlyReflections } from '../../render/env-reflections.js';
+import { pmremFor } from '../../render/pmrem.js';
+import { createRenderer } from '../../render/renderer.js';
 
 envOnlyReflections();   // światło nieba odbija się raz — w mapie otoczenia
 
@@ -46,14 +48,14 @@ const num = (v, d) => v.toLocaleString(T('pl', 'en'), { minimumFractionDigits: d
 translateDom();
 
 /* ---------------- scena ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene(), persp = new THREE.PerspectiveCamera(30, 1, 0.02, 80), iso = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 12);
 let camera = persp;
 const look = new LookPipeline(renderer); look.set({ ...LOOK_PRESETS.clean, tone: 1, exposure: 1.0, bloom: 0.1, vignette: 0.25, grain: 0.03 });
-const pmrem = new THREE.PMREMGenerator(renderer);
+const pmrem = pmremFor(renderer);
 function skyEnv(top, hor, ground, sunCol, I) {
   const room = new THREE.Scene(), g = new THREE.SphereGeometry(10, 32, 24), n = g.attributes.position.count, col = new Float32Array(n * 3), a = new THREE.Color(top), b = new THREE.Color(hor), d = new THREE.Color(ground), c = new THREE.Color();
   for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; c.copy(b); if (y > 0) c.lerp(a, Math.sqrt(y)); else c.lerp(d, Math.min(1, -y * 8)); col.set([c.r, c.g, c.b], i * 3); }

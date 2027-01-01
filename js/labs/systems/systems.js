@@ -4,6 +4,7 @@
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { viewSize as VS } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { createRenderer } from '../../render/renderer.js';
 
 (() => {
 "use strict";
@@ -12,7 +13,7 @@ const SK = window.SystemKit;
 
 // ---------- renderer, camera ----------
 const view = $("viewCanvas");
-const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true });
+const renderer = createRenderer({ canvas: view, antialias: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;

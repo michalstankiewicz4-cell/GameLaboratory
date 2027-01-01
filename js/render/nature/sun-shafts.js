@@ -3,10 +3,11 @@
 //   createSunShafts(renderer, sun) → { pass — przejście dla LookPipeline.setMid(pass, true), strength, dir, dispose() }
 import * as THREE from '../../../vendor/three/three.module.js';
 import { sunMap, SUN_UV, SUN_LIT } from './sun-map.js';
+import { DEPTH_GLSL } from '../depth.js';
 
 const VERT = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
-const HEAD = /* glsl */`precision highp float; varying vec2 vUv; uniform sampler2D tC,tD,tV; uniform mat4 uPI; uniform vec2 uPx;
-vec3 vpos(vec2 s){ vec4 v=uPI*vec4(vec3(s,textureLod(tD,s,0.).r)*2.-1.,1.); return v.xyz/v.w; }`;
+const HEAD = DEPTH_GLSL + /* glsl */`precision highp float; varying vec2 vUv; uniform sampler2D tC,tD,tV; uniform mat4 uPI; uniform vec2 uPx;
+vec3 vpos(vec2 s){ vec4 v=uPI*vec4(s*2.-1.,DEPTH_NDC(textureLod(tD,s,0.).r),1.); return v.xyz/v.w; }`;
 const MARCH = HEAD + SUN_UV + SUN_LIT + /* glsl */`
 uniform mat4 uCW; uniform vec3 uSun,uCol;
 float lit(vec3 p){ return sunLit(sunUV(p),.0008); }

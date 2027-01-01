@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.257.0 — 2027-01-01 (WebGPU: silnik, edytor, gra i laboratoria)
+
+- **Silnik umie rysować przez WebGPU**: niebo i pogoda, woda, ląd z biomami, słońce i cienie, obraz kamery, materiały, efekty, kosmos. Włącza to
+  dopisek `?renderer=webgpu` w adresie laboratorium, edytora albo gry; **bez niego wszystko rysuje przez WebGL jak dotąd**. Obraz porównany strona
+  po stronie — różnice prawie wszędzie poniżej 1 na 255. Lista stron, które zostały przy WebGL: `docs/tools/webgpu.md`.
+- **Tłumacz GLSL** (`js/render/gpu/glsl/`): nasze shadery i łatki materiałów zamieniają się same przy wczytywaniu, więc wygląd ma jedno źródło
+  dla obu rendererów. Próby TG-01–TG-03.
+- Renderer tworzy jedno miejsce: `js/render/renderer.js` (`createRenderer`). Położenie z głębi i macierze własnych map cieni: `js/render/depth.js`.
+- Okna laboratoriów nie przełączają zakładek same przy starcie strony.
+- Laboratorium „Materiał z klocków” (próba) usunięte — właściciel; rozwijamy Laboratorium materiałów. Ostatni commit z nim: f096540.
+- Edytor sceny 0.90.7, gra 0.5.10, minerały 0.1.10, chemia 0.5.13 (tryb gry 0.11.10), życie 1.6.5, człowiek 1.5.2, strona porównania 0.2.0.
+
 ## Program 0.256.0 — 2027-01-01 (Ostatni termin: basen)
 
 - Pokaz „Ostatni termin” 0.20.0. Szczegóły: `pokazy/CHANGELOG.md`.

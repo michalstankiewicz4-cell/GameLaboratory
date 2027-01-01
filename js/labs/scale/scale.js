@@ -8,6 +8,7 @@ import { SHIP_MODEL_LENGTH, DRONE_MODEL_LENGTH, STATION_MODEL_LENGTH, STATION_PI
 import { COMET } from "../../envs/space/comet.js";
 import { SPACE } from "../../core/units.js";   // engine units: the scene's scale of space (js/core/units.js)
 import { onGestureEnd } from '../../core/gesture.js';
+import { createRenderer } from '../../render/renderer.js';
 
 // the hint names both scales: the game Space's world units (this row) and the scene's metres (the editor, games)
 { const h = document.getElementById("hint"); if (h) h.textContent += " · in the scene editor and games: 1 unit = 1 m, a celestial body " + SPACE.bodyRadius + " m in radius, a star system " + SPACE.systemScale + " m per SystemKit unit, a planet's ground " + SPACE.planetMetres + " m per BodyKit size"; }
@@ -84,7 +85,7 @@ function buildItems(){
 function fmt(v){ return (Math.round(v * 100) / 100).toString(); }
 
 // ---------- scene ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = createRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;           // the game's pipeline (scene/setup.js)

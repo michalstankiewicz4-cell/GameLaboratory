@@ -34,6 +34,7 @@ export const SHADOW_DEFAULT = { level: 'high', soft: true };
 
 // półcień: szerokość = odległość od przeszkody × SPREAD (tarcza słońca 0,53° → 0,0093; × 1,5 — rozpraszanie w powietrzu)
 const SPREAD = 0.014, SEARCH = 1.2, MAX_TEXELS = 24;
+const LAMP_MAX = 0.16, LAMP_SEARCH = 16, LAMP_TAPS = 24;   // lampy: największy kąt filtru [rad], próbki szukania i filtru
 
 /* ---------------- shader: wspólne dla słońca i lamp ---------------- */
 const COMMON = /* glsl */`
@@ -45,8 +46,9 @@ const COMMON = /* glsl */`
 `;
 
 /* ---------------- shader: getSunShadow podmieniony w ShaderChunk (raz, przy imporcie) ---------------- */
-const SUN_SHADOW = /* glsl */`
-	#if NUM_SUN_LIGHT_SHADOWS > 0
+const fill = (s) => s.replace(/GL_SEARCH/g, SEARCH.toFixed(3)).replace(/GL_SPREAD/g, SPREAD.toFixed(4)).replace(/GL_MAX_TEXELS/g, MAX_TEXELS.toFixed(1)).replace(/GL_LAMP_MAX/g, LAMP_MAX.toFixed(3)).replace(/GL_LAMP_SEARCH/g, String(LAMP_SEARCH)).replace(/GL_LAMP_TAPS/g, String(LAMP_TAPS));
+// miękki cień słońca: skala kaskady i PCSS — ten sam tekst w WebGL i na WebGPU (js/render/gpu/sun.js)
+const SUN_PCSS = /* glsl */`
 		// GameLaboratory (js/render/shadows.js): skala kaskady z jej macierzy — uv na metr (x, y) i głębia na metr (z)
 		vec3 gameLabCascadeScale( mat4 m ) {
 			return vec3( length( vec3( m[ 0 ][ 0 ], m[ 1 ][ 0 ], m[ 2 ][ 0 ] ) ), length( vec3( m[ 0 ][ 1 ], m[ 1 ][ 1 ], m[ 2 ][ 1 ] ) ), length( vec3( m[ 0 ][ 2 ], m[ 1 ][ 2 ], m[ 2 ][ 2 ] ) ) );
@@ -88,6 +90,10 @@ const SUN_SHADOW = /* glsl */`
 			return mix( 1.0, lit / 16.0, shadowIntensity );
 		}
 		#endif
+`;
+const SUN_SHADOW = fill(/* glsl */`
+	#if NUM_SUN_LIGHT_SHADOWS > 0
+${SUN_PCSS}
 		float getSunShadow(
 			#if defined( SHADOWMAP_TYPE_PCF )
 				sampler2DShadow shadowMap,
@@ -118,7 +124,7 @@ const SUN_SHADOW = /* glsl */`
 			return shadow;
 		}
 	#endif
-`.replace(/GL_SEARCH/g, SEARCH.toFixed(3)).replace(/GL_SPREAD/g, SPREAD.toFixed(4)).replace(/GL_MAX_TEXELS/g, MAX_TEXELS.toFixed(1));
+`);
 
 // cień ostry (BasicShadowMap) dla świateł innych niż słońce przy miękkich cieniach: 5 próbek zamiast jednej (bez schodków)
 const BASIC_SHADOW = /* glsl */`
@@ -152,8 +158,7 @@ const BASIC_SHADOW = /* glsl */`
 /* ---------------- shader: miękki cień lamp (reflektor, światło punktowe) ---------------- */
 // N — normalna ścianki (świat), size — promień świecącej powierzchni (m). Szukanie przeszkód w stożku od lampy do punktu,
 // półcień = size × (odległość punktu − przeszkody) / przeszkody — jak z tarczy tej wielkości. LAMP_MAX — największy kąt filtru (rad).
-const LAMP_MAX = 0.16, LAMP_SEARCH = 16, LAMP_TAPS = 24;
-const LAMP_SHADOW = /* glsl */`
+const LAMP_SHADOW = fill(/* glsl */`
 	#if defined( SHADOWMAP_TYPE_BASIC ) && NUM_SPOT_LIGHT_SHADOWS > 0
 		uniform mat4 spotLightMatrix[ NUM_SPOT_LIGHT_COORDS ];
 		float gameLabSpotShadow( sampler2D shadowMap, mat4 m, vec2 mapSize, float intensity, float size, vec4 coord, vec3 N ) {
@@ -229,7 +234,9 @@ const LAMP_SHADOW = /* glsl */`
 			return mix( 1.0, lit / float( GL_LAMP_TAPS ), intensity );
 		}
 	#endif
-`.replace(/GL_LAMP_MAX/g, LAMP_MAX.toFixed(3)).replace(/GL_LAMP_SEARCH/g, String(LAMP_SEARCH)).replace(/GL_LAMP_TAPS/g, String(LAMP_TAPS));
+`);
+// dla WebGPU (js/render/gpu/sun.js, lamps.js): te same funkcje cieni, tłumaczone z GLSL
+export const SHADOW_GLSL = { sun: fill(COMMON + SUN_PCSS), lamps: COMMON + LAMP_SHADOW, pcfRadius: 1.5 };
 
 // wywołania w pętli świateł: lampa z rozmiarem (ujemny shadowRadius) idzie do miękkiego cienia, reszta — jak dotąd
 const POINT_CALL = 'getPointShadow( pointShadowMap[ i ], pointLightShadow.shadowMapSize, pointLightShadow.shadowIntensity, pointLightShadow.shadowBias, pointLightShadow.shadowRadius, vPointShadowCoord[ i ], pointLightShadow.shadowCameraNear, pointLightShadow.shadowCameraFar )';

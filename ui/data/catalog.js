@@ -562,16 +562,6 @@ window.GameLabCatalog =
       "saved": ["gameLab.materials."]
     },
     {
-      "file": "labs/material-stack.html",
-      "cat": "matter",
-      "name": "Material from Blocks (test)",
-      "namePl": "Materiał z klocków (test)",
-      "doc": "docs/labs/material-stack.md",
-      "kind": "lab",
-      "kit": "StackKit",
-      "saved": ["gameLab.materialStack."]
-    },
-    {
       "file": "labs/atoms.html",
       "cat": "matter",
       "name": "Atom Lab",

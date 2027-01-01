@@ -13,6 +13,7 @@ import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/
 import { onGestureEnd } from '../../core/gesture.js';
 import { disposeObject } from '../../render/dispose.js';
 import { loadState, pick, rangeChoices, ownKey, wholeOf } from '../shared/saved.js';
+import { createRenderer } from '../../render/renderer.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -30,7 +31,7 @@ const status = (t) => { $('status').textContent = t || ''; };
 const spec = () => Object.fromEntries(ROCK_KEYS.map((k) => [k, S[k]]));
 
 /* ---------------- renderer, sky, light ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);

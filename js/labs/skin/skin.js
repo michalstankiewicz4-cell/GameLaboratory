@@ -12,6 +12,7 @@ import { pick } from '../shared/saved.js';
 import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
 import { savePNG } from '../shared/png.js';
+import { createRenderer } from '../../render/renderer.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -29,7 +30,7 @@ const presetDef = (id) => { const { label, ...d } = PRESETS[id]; return normaliz
 let def; try { def = normalize(L.def && typeof L.def === 'object' ? L.def : PRESETS[L.src || 'skin-fair']); } catch { def = presetDef('skin-fair'); L.src = 'skin-fair'; }
 
 /* ---------------- scena ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);

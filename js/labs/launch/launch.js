@@ -19,6 +19,7 @@ import { loadState } from '../shared/saved.js';
 import { num as argNum, oneOf, bool as argBool, fields as setFields } from '../shared/args.js';
 import { T, num, translateDom } from '../building-materials/lang.js';
 import { drawMap, plot } from './charts.js';
+import { createRenderer } from '../../render/renderer.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 translateDom();
@@ -31,7 +32,7 @@ const CH = { ...C, tab: Object.keys(TABS), view: Object.keys(VIEWS), cam: Object
 const S = loadState(KEY, STATE, CH), save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } }, design = () => normalize(KIND, S);
 
 /* ---------------- scena: początek układu zawsze w rakiecie (albo w oku widza) ---------------- */
-const host = $('view'), renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1e7); host.append(renderer.domElement); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.55; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
+const host = $('view'), renderer = createRenderer({ antialias: true, powerPreference: 'high-performance' }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1e7); host.append(renderer.domElement); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.55; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
 const fit = () => { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; new ResizeObserver(fit).observe(host); fit();
 const sky = createEarthSky(renderer, new URL('../../../assets/earth/', import.meta.url).href), SU = sky.U; scene.add(sky.mesh); sky.onload = (a, b) => { earthImg = a; dataImg = b; envKey = ''; drawMaps(true); requestAnimationFrame(shown); }; let earthImg = null, dataImg = null, coastImg = null;
 const sun = new THREE.DirectionalLight(0xffffff, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.02; scene.add(sun, sun.target); const moon = new THREE.HemisphereLight(0x9fb4d8, 0x20242c, 0); scene.add(moon); const flood = [1, -1].map((k) => { const l = new THREE.SpotLight(0xfff1dc, 0, 0, 0.5, 0.6, 1.6); l.userData.k = k; scene.add(l, l.target); return l; });   // słaba poświata, żeby nocą było widać bryłę

@@ -75,6 +75,7 @@ import { BLUE, GOLD, additiveSprite, allTextures, glowTextures, makeCoreMaterial
 import { createDamageFx, fxHost, fxTextures, makeScanEmitter, makeShotEmitter, textTexture } from './shipkit/effects.js';
 import { roundedBoxGeometry, roundedCylinderGeometry, sealJoints, withRounding } from './shipkit/shaping.js';
 import { detailHelpers, labelKey, makeEngineSet, makeExhaust, makeNavLights, makeOnlineFader, makeShotQueue, makeSolarCells, partsOf, strut } from './shipkit/blocks.js';
+import { pmremFor } from '../../render/pmrem.js';
 
 // =====================================================================
 // SHIP DEFINITIONS
@@ -383,7 +384,7 @@ const GAME_DETAIL = { swarmer: 0.5, haven: 0.7, scribe: 1 };
 
 function makeEnvironment(renderer) {
   const sky = makeSpaceSky(1024, 512);
-  const pmrem = new THREE.PMREMGenerator(renderer);
+  const pmrem = pmremFor(renderer);
   const env = pmrem.fromEquirectangular(sky).texture;
   sky.dispose(); pmrem.dispose();
   return env;

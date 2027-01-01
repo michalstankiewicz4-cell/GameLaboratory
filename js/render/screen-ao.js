@@ -10,16 +10,17 @@
 //   potok przyciemnia nim cały obraz, także światło lamp — stąd siła poniżej 1.
 import * as THREE from '../../vendor/three/three.module.js';
 import { keepTarget } from './target.js';
+import { DEPTH_GLSL } from './depth.js';
 
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const HEAD = /* glsl */`
+const HEAD = DEPTH_GLSL + /* glsl */`
 precision highp float;
 uniform sampler2D tDepth, tAO; uniform mat4 proj, projInv; uniform vec2 texel, full; uniform float radius;
 varying vec2 vUv;
 // zawsze środek piksela głębi: próbka między pikselami dałaby głębię sąsiada — pasy na podłodze oglądanej pod kątem
 vec2 snap(vec2 s){ return (floor(s / full + 0.01) + 0.5) * full; }
-float viewZ(vec2 s){ float d = textureLod(tDepth, snap(s), 0.0).r * 2.0 - 1.0; return (projInv[2][2] * d + projInv[3][2]) / (projInv[2][3] * d + projInv[3][3]); }
-vec3 viewPos(vec2 s){ s = snap(s); float d = textureLod(tDepth, s, 0.0).r; vec4 v = projInv * vec4(s * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+float viewZ(vec2 s){ float d = DEPTH_NDC(textureLod(tDepth, snap(s), 0.0).r); return (projInv[2][2] * d + projInv[3][2]) / (projInv[2][3] * d + projInv[3][3]); }
+vec3 viewPos(vec2 s){ s = snap(s); float d = textureLod(tDepth, s, 0.0).r; vec4 v = projInv * vec4(s * 2.0 - 1.0, DEPTH_NDC(d), 1.0); return v.xyz / v.w; }
 `;
 const AO = HEAD + /* glsl */`
 const float PI = 3.14159265, HALF_PI = 1.57079633;

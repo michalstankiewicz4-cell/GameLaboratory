@@ -18,6 +18,7 @@ import { createOrbit } from '../shared/orbit.js';
 import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { disposeObject } from '../../render/dispose.js';
 import { onGestureEnd } from '../../core/gesture.js';
+import { createRenderer } from '../../render/renderer.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -42,7 +43,7 @@ const EN = { guma: 'rubber', stal: 'steel', 'stal nierdzewna': 'stainless steel'
 const en = (s) => EN[s] || s;
 
 /* ---------------- renderer, sky, light ---------------- */
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 setAnisotropy(renderer.capabilities.getMaxAnisotropy());

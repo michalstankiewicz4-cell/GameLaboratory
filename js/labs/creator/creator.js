@@ -1,6 +1,7 @@
 import { themeBackdrop, drawStudioFloor } from "../shared/backdrop.js";
 import { createCharacterStage, CHARACTERS, GESTURES } from './character.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { createRenderer } from '../../render/renderer.js';
 // The creature editor's own script (labs/creator.html): a design (LifeKit
 // design.js) built into a creature, handles to shape it, and its walk.
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -10,7 +11,7 @@ const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() 
 const $ = (id) => document.getElementById(id);
 const LK = window.LifeKit, DK = LK.design;
 const view = $("viewCanvas");
-const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true });
+const renderer = createRenderer({ canvas: view, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;

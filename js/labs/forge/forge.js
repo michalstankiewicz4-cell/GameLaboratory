@@ -30,6 +30,8 @@ import { forgeStrike } from './strike.js';
 import { forgeParticles } from './particles.js';
 import { forgeControls } from './controls.js';
 import { forgePanel } from './panel.js';
+import { pmremFor } from '../../render/pmrem.js';
+import { createRenderer } from '../../render/renderer.js';
 
 // stan wspólny z częściami (forge/)
 const shop = {
@@ -62,7 +64,7 @@ translateDom();
 /* ---------------- renderer, warsztat ---------------- */
 const LUX = 0.01;   // jednostka sceny na 1 lx (światła) i na 1 cd/m² (żar, wnętrze pieca)
 const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() : { w: innerWidth, h: innerHeight });
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = createRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.02, 30);
@@ -90,7 +92,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.sha
 scene.add(sun, sun.target);
 const bulb = new THREE.PointLight(0xffd9a8, 60 * LUX * 10, 0, 2); bulb.position.set(0.1, 2.4, 0.1); scene.add(bulb);   // żarówka ok. 60 W: ok. 70 cd
 { // mapa otoczenia: ceglany pokój z oknem (odbicia na stali)
-  const pm = new THREE.PMREMGenerator(renderer), room = new THREE.Scene();
+  const pm = pmremFor(renderer), room = new THREE.Scene();
   room.add(new THREE.Mesh(new THREE.BoxGeometry(6, 3, 6), new THREE.MeshBasicMaterial({ color: 0x3a2a24, side: THREE.BackSide })));
   const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdfe6f0).multiplyScalar(2.5) })); w.position.set(-2.9, 1.2, 0.5); w.rotation.y = Math.PI / 2; room.add(w);
   scene.environment = pm.fromScene(room, 0.02).texture;
