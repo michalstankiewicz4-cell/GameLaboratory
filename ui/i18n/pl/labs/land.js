@@ -30,3 +30,23 @@ window.LabPL.add({
 window.LabPL.add({ "River mouth": "Ujście rzeki", "land": "lądu", "bounded map": "mapa ograniczona", "wrap-around map": "mapa zawijana", "Mixed": "Mieszany", "Islands": "Wyspy", "Archipelago": "Archipelag", "Coast": "Wybrzeże", "Fjords": "Fiordy", "Highlands": "Wyżyny", "Mountains carved by rivers": "Góry rzeźbione przez rzeki", "Rolling hills carved by rivers": "Pagórki rzeźbione przez rzeki", "seed": "ziarno", "Planet": "Planeta", "Open ocean": "Otwarty ocean", "River": "Rzeka", "Lake": "Jezioro", "Fjord": "Fiord", "Harbour": "Port", "Ice": "Lód" }, { frag: true });
 window.LabPL.add({ "Generating the world": "Tworzenie świata" });
 window.LabPL.add({ "Not loaded:": "Nie wczytano:", "Loaded": "Wczytano" }, { frag: true });
+// bieg potoków (js/labs/land/streams-view.js)
+window.LabPL.add({
+  "Streams": "Potoki", "Together": "Razem", "Longest": "Najdłuższy", "Largest at its mouth": "Największy przy ujściu", "Its catchment": "Jego zlewnia",
+  "Show the courses on the land": "Pokaż bieg na terenie",
+  "Where rain runs down this land: the springs, the course, the average flow and the size of the stream. Numbers only for now — the water itself comes after the move to WebGPU.":
+    "Którędy spływa deszcz z tego lądu: źródła, bieg, średni przepływ i wielkość potoku. Na razie same liczby — woda pojawi się po przejściu na WebGPU."
+});
+// opisy układu wód i krawędzi mapy
+window.LabPL.add({
+  "The whole map is one water body: the terrain comes from the generator above.": "Cała mapa to jeden akwen, a teren pochodzi z generatora wyżej.",
+  "A river winds down to the coast, widens into an estuary and pushes a brown, brackish plume out to sea. The current is strongest upstream and fans out at the mouth.": "Rzeka wije się do wybrzeża, rozszerza w ujście i wypycha w morze brunatną, słonawą smugę. Prąd jest najsilniejszy w górze rzeki, a przy ujściu się rozchodzi.",
+  "An inland lake, dark and peaty, reaches the sea down a dredged canal (7.5 m); the canal water turns from lake to sea along its length.": "Śródlądowe jezioro, ciemne i torfowe, łączy się z morzem pogłębionym kanałem (7,5 m); woda w kanale przechodzi z jeziornej w morską.",
+  "Open sea, skerries, then a sill at the fjord mouth (about 38 m) and the deep, still basin between high walls.": "Otwarte morze, szkiery, potem próg w wejściu do fiordu (około 38 m) i głęboki, spokojny basen między wysokimi ścianami.",
+  "A bay sheltered by a low sandy spit, dredged to 11 m, calm and murky with oil; the entrance is the gap at the west end of the spit.": "Zatoka osłonięta niską piaszczystą mierzeją, pogłębiona do 11 m, spokojna i mętna od oleju; wejście jest przerwą na zachodnim końcu mierzei.",
+  "Open sea to the south; loose floes thicken into pack ice to the north, with open leads (polynyas).": "Na południu otwarte morze; luźna kra gęstnieje ku północy w pak lodowy z otwartymi szczelinami (połyniami).",
+  "The generator\u2019s terrain classified: open sea, enclosed lakes, narrow inlets between high ground become fjords; rivers are carved from the hills to the sea; an ice edge from the north.": "Teren z generatora podzielony na wody: otwarte morze, zamknięte jeziora, a wąskie zatoki między wzniesieniami to fiordy; rzeki wycięte od wzgórz do morza; od północy krawędź lodu.",
+  "Wrap-around: sail out of one edge and you come in at the opposite one \u2014 land, sea and waves continue without a seam.": "Zawijana: wypływasz za jedną krawędź i wpływasz z przeciwnej, a ląd, morze i fale ciągną się bez szwu.",
+  "Bounded by a line of buoys 60 m inside the edge; the ship stops at it.": "Ograniczona linią boi 60 m od krawędzi; okręt się na niej zatrzymuje.",
+  "Bounded by a mountain range along the edge.": "Ograniczona pasmem gór wzdłuż krawędzi.", "Bounded by an invisible wall 60 m inside the edge.": "Ograniczona niewidzialną ścianą 60 m od krawędzi."
+});

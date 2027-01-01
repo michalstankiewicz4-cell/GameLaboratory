@@ -25,6 +25,7 @@ import p529 from './p529.mjs';
 import p610 from './p610.mjs';
 import review202701 from './review-2027-01.mjs';
 import conditions from './conditions.mjs';
+import streams from './streams.mjs';
 
 const args = process.argv.slice(2), json = args.includes('--json'), only = (args.find((a) => a.startsWith('--only=')) || '').slice(7);
 const root = resolve(args.find((a) => !a.startsWith('--')) || join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
@@ -32,7 +33,7 @@ const log = console.log, out = [];
 console.log = console.warn = () => {};   // moduły silnika; wynik wypisuje ten plik
 const env = await createEnv(root);
 let now = null; process.on('unhandledRejection', (e) => { if (now) now.push({ good: false, info: `nieobsłużony błąd: ${String((e && e.message) || e)}` }); });
-for (const [file, make] of [['destruct.mjs', destruct], ['state.mjs', state], ['scene.mjs', scene], ['world.mjs', world], ['film.mjs', film], ['render.mjs', render], ['terrain.mjs', terrain], ['conditions.mjs', conditions], ['audio.mjs', audio], ['vehicles.mjs', vehicles], ['tools.mjs', tools], ['gameui.mjs', gameui], ['numbered.mjs', numbered], ['p401.mjs', p401], ['p529.mjs', p529], ['p610.mjs', p610], ['review-2027-01.mjs', review202701]]) for (const T of await make(env)) {
+for (const [file, make] of [['destruct.mjs', destruct], ['state.mjs', state], ['scene.mjs', scene], ['world.mjs', world], ['film.mjs', film], ['render.mjs', render], ['terrain.mjs', terrain], ['conditions.mjs', conditions], ['streams.mjs', streams], ['audio.mjs', audio], ['vehicles.mjs', vehicles], ['tools.mjs', tools], ['gameui.mjs', gameui], ['numbered.mjs', numbered], ['p401.mjs', p401], ['p529.mjs', p529], ['p610.mjs', p610], ['review-2027-01.mjs', review202701]]) for (const T of await make(env)) {
   if (only && T.id !== only) continue;
   const lines = now = [], t = { ok: (good, info) => lines.push({ good: !!good, info }) };
   try { await T.run(t); } catch (e) { lines.push({ good: false, info: `wyjątek: ${String(e.stack || e).split('\n').slice(0, 2).join(' ')}` }); }

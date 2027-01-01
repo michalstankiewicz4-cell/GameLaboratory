@@ -41,8 +41,34 @@ commit `75565ae`), rewritten here for a map from a seed that can wrap around; Vo
   the eight directions of the grid.
 - The same settings mean something else here: **Erosion** is how long the rivers worked (0 — the raised land untouched), **Roughness** the steepest
   slope allowed. From every point water can reach the sea (test RZ-02), which the streams to come will use.
-- Assumptions: uplift, rock hardness and time steps are chosen for relief, not dated; the peak height is the one you set. No water in the valleys yet.
+- Assumptions: uplift, rock hardness and time steps are chosen for relief, not dated; the peak height is the one you set. No water in the valleys yet, only its course (next section).
 - The older shapes give exactly the same heights as before (test RZ-01), so ready scenes and saved lands don't change.
+
+### Streams (`js/envs/land/streams.js`, 2027-01-01)
+
+Where rain runs off the land: springs, courses, joins, mouths, and how much water there is. **Numbers only** — the water
+in the streams and waterfalls comes after the move to WebGPU (`TODO.md`). Works on every land of the generator, changes nothing in it,
+and is counted only when asked for (about 0.2 s at 512²).
+
+- **In the lab**: blue courses on the chart, **Show the courses on the land** draws them on the terrain, and section Streams gives the numbers.
+- **In a scene**: `stage.streams` (behaviours: `world.streams`) and the nearest one `streamAt(x, z, max)` → distance, direction,
+  water level, flow, width, depth, speed. Every stream is a list of points from the spring to the mouth; the format is at the top of the file.
+- How: every point drains to its steepest neighbour, hollows fill up and overflow at the lowest rim (the same routing as the carving),
+  the catchment and the runoff are summed downstream. On smooth slopes with nothing to lead the water a gentle waviness from the seed picks the way.
+
+| Number | Value | Source |
+|---|---|---|
+| a spring starts at | 0.25 km² of catchment | field mapping: 0.1–0.5 km² (Colorado, flow heads) |
+| average runoff | 5.5 l/s from a km² in the lowlands, rising to 25 at 800 m | Poland's average 5.5 (Fal 1997), the San and Solinka in the Bieszczady 23–27 |
+| channel full to the banks | width 2.70·A^0.352, depth 0.30·A^0.213 (m, km²) | Bieger et al. 2015, curve for the whole USA |
+| speed | Manning, n = 0.32·S^0.38·R^−0.16 | Jarrett 1984, steep streams |
+| water on an average day | the channel's width × r^0.26, depth × r^0.40, speed × r^0.34 (r — flow against the full channel) | Leopold and Maddock 1953 |
+
+Assumptions: the runoff grows evenly with height; no streams in a desert; none on the land of planets (the numbers are Earth's);
+Jarrett's roughness was measured at slopes of 0.2–4 % and is used on steeper ones too. The flow is a yearly average:
+it does not follow the weather yet. On a map with an edge the streams leave over it; on a land without sea they end in its lowest hollows.
+A stream is narrower than one texel of the map (15.6 m), so the valley floor is as wide as the map's detail allows.
+Tests: `tools/quality/tests/streams.mjs`.
 
 ## Water bodies by region (`js/envs/land/regionkit.js`)
 

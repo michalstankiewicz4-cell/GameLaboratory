@@ -20,6 +20,7 @@ import { createOrbit } from '../shared/orbit.js';
 import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { wholeOf } from '../shared/saved.js';
+import { createStreamsView } from './streams-view.js';
 import { landSave, landMap, landWater, readSave } from '../shared/lab-saves.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
@@ -83,6 +84,9 @@ function clearAt(x, z, hd, minDepth = DRAUGHT + 0.5) {
   return true;
 }
 
+/* ---------------- stream courses (stage.streams): numbers, the chart, lines on the land ---------------- */
+const streamsView = createStreamsView({ scene, stage, box: $('streamStats'), toggle: $('streamLines') });
+
 /* ---------------- map (re)generation ---------------- */
 // the world in three stages, so the loading card can show each (generateShown); generate() runs them at once
 let genT0 = 0, genNo = 0;
@@ -129,6 +133,7 @@ function genRest() {
   $('biomeBlend').disabled = S.water.biome !== 'zones' && S.water.biome !== 'climate';
   $('biomeShare').replaceChildren(...BIOME_ORDER.filter((b) => T.biomes.share[b] > 0.005).flatMap((b) => [el('span', { textContent: BIOMES[b].label.replace(/ \(.*/, '') }), el('b', { textContent: `${(T.biomes.share[b] * 100).toFixed(0)} %` })]));
   const sh = T.regions.share;
+  streamsView.set();
   $('riverNote').hidden = !(SHAPES[S.map.shape] || {}).fluvial || !['single', 'mixed'].includes(S.water.layout) || !!S.map.planet;
   for (const k of ['shape', 'land', 'wrap']) $(k).disabled = !['single', 'mixed'].includes(S.water.layout);
   $('body').disabled = S.water.layout !== 'single'; $('rivers').disabled = $('ice').disabled = S.water.layout !== 'mixed';
@@ -183,7 +188,7 @@ function drawChartBase() {
 }
 function drawChart() {
   if (!chartBase) return;
-  const W = mini.width; mg.putImageData(chartBase, 0, 0);
+  const W = mini.width; mg.putImageData(chartBase, 0, 0); streamsView.chart(mg, W);
   const px = (x) => (T.wrap ? wrapC(x) / T.size : Math.max(0, Math.min(1, x / T.size))) * W;   // mapa bez zawijania: za brzegiem — na brzegu
   const cx = px(camera.position.x), cz = px(camera.position.z);
   const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
@@ -402,6 +407,7 @@ function frame(now) {
   stage.tick(dt);
   sailStep(dt); placeCamera(dt);
   if (spaceSky && spaceSky.group.visible) spaceSky.update(simT, dt, { center: camera.position, renderer });
+  streamsView.follow(camera);
   stage.follow(camera);   // sky and sea with the camera, the terrain grids, the haze thinning with height, the sky environment
   // the shadow box follows what the camera looks at
   const tgt = ship.on && S.sail && camMode !== 'Free flight' ? tmpV.set(ship.x, 0, ship.z) : tmpV.copy(camera.position).setY(0);

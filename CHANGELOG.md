@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.250.0 — 2027-01-01 (Bieg potoków)
+
+- **Silnik wie, którędy po lądzie płyną potoki** (`js/envs/land/streams.js`): źródła, bieg, dopływy i ujścia, średni przepływ, szerokość, głębokość i prędkość. Na każdym lądzie z generatora; liczby ze źródeł, założenia w `docs/labs/land.md`, „Streams”.
+- Laboratorium lądu 1.15.0: potoki na mapie morskiej, na życzenie także na terenie, i sekcja „Potoki” z liczbami.
+- W scenie `stage.streams` i `stage.streamAt(x, z)`, w zachowaniach `world.streams` i `world.streamAt`. Lądy i gotowe sceny wyglądają jak dotąd.
+- To sam bieg: wody w potokach jeszcze nie widać, przyjdzie po przejściu na WebGPU. Próby PO-01–PO-04.
+- Opisy układu wód i krawędzi mapy w laboratorium lądu są po polsku.
+
 ## Program 0.249.0 — 2027-01-01 (Wspólny stan środowiska)
 
 - **Temperatura, wilgotność gruntu, śnieg, wiatr i pora roku w jednym miejscu** (`js/envs/conditions.js`, opis i źródła `docs/scene/conditions.md`): pogoda je zmienia, a rośliny i pojazdy odczytują. Na kilku wysokościach osobno, więc w górach pada śnieg, gdy w dolinie deszcz, i leży dłużej.

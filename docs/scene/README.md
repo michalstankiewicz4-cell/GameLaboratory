@@ -367,6 +367,8 @@ i ciemniejsze, bujniejsze i suchsze łany) — powtarzania kafelka nie widać z 
   (`world.windAt`, [`../behaviors/README.md`](../behaviors/README.md)); wiatr pogody przy gruncie `stage.weatherWind(out)`
   (siła z pola `wind`, kierunek jak dryf chmur i roślinność; przy cyklonie zero — ten jest w `windAt`) — w zachowaniach
   `world.weatherWind(out)` (Strandbeest).
+- **Bieg potoków** ([`../labs/land.md`](../labs/land.md), „Streams”): `stage.streams` i `stage.streamAt(x, z, max)`, w zachowaniach
+  `world.streams` i `world.streamAt` — same dane, liczone przy pierwszym pytaniu; bez terenu `null`.
 - **Stan środowiska** ([`conditions.md`](conditions.md)): `stage.setConditions(stan | null)`, `stage.conditions`,
   przyczepność kół w miejscu `stage.gripAt(x, z)`; w zachowaniach `world.conditions` i `world.gripAt`. Włącza go pole
   `conditions` zasobu „weather”.

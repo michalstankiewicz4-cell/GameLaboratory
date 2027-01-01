@@ -16,7 +16,8 @@ const hash = (i, k, s) => { let h = (Math.imul(i, 374761393) + Math.imul(k, 6682
 const smooth = (x) => { const t = x < 0 ? 0 : x > 1 ? 1 : x; return t * t * (3 - 2 * t); };
 
 // Siatka jednego poziomu: sąsiedzi (−1 — poza mapą), odbiorca wody, kolejność od ujścia w górę, zlewnia
-function network(n, wrap) {
+// (route: seed null — zwykły najstromszy spadek, bez losu; bierze ją też bieg potoków, streams.js)
+export function network(n, wrap) {
   const M = n * n, nb = new Int32Array(M * 8), ord = new Int32Array(M), rcv = new Int32Array(M), fill = new Float64Array(M), area = new Float64Array(M), seen = new Uint8Array(M), dir = new Uint8Array(M);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let k = 0; k < 8; k++) { let a = x + DX[k], b = y + DY[k]; if (wrap) { a = (a + n) % n; b = (b + n) % n; } nb[(y * n + x) * 8 + k] = a < 0 || b < 0 || a >= n || b >= n ? -1 : b * n + a; }
   // kopiec czwórkowy: wysokość i punkt
@@ -31,11 +32,11 @@ function network(n, wrap) {
       for (let k = 0; k < 8; k++) { const j = nb[i * 8 + k]; if (j < 0 || seen[j]) continue; seen[j] = 1; fill[j] = Math.max(z[j], h + 1e-3); rcv[j] = i; dir[j] = k; push(fill[j], j); }
     }
     // najstromszy spadek z odrobiną losu — bez niego doliny układają się w osiem kierunków siatki
-    for (let i = 0; i < M; i++) { if (rcv[i] === i) continue; let best = 0; for (let k = 0; k < 8; k++) { const j = nb[i * 8 + k]; if (j < 0) continue; let s = (fill[i] - fill[j]) * INV[k]; if (s <= 0) continue; s *= 0.55 + 0.9 * hash(i, k, seed); if (s > best) { best = s; rcv[i] = j; dir[i] = k; } } }
+    for (let i = 0; i < M; i++) { if (rcv[i] === i) continue; let best = 0; for (let k = 0; k < 8; k++) { const j = nb[i * 8 + k]; if (j < 0) continue; let s = (fill[i] - fill[j]) * INV[k]; if (s <= 0) continue; if (seed !== null) s *= 0.55 + 0.9 * hash(i, k, seed); if (s > best) { best = s; rcv[i] = j; dir[i] = k; } } }
     area.fill(cell * cell); for (let q = on - 1; q >= 0; q--) { const i = ord[q]; if (rcv[i] !== i) area[rcv[i]] += area[i]; }
     return on;
   }
-  return { nb, ord, rcv, dir, area, route };
+  return { nb, ord, rcv, dir, area, fill, route };
 }
 // średnia z kwadratów k × k
 function coarse(a, N, k) { if (k === 1) return Float64Array.from(a); const n = N / k, r = new Float64Array(n * n); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) r[((y / k) | 0) * n + ((x / k) | 0)] += a[y * N + x] / (k * k); return r; }

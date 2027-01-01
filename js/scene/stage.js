@@ -4,6 +4,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { WEATHER, skyUniforms, GLSL_SKY, skyDome, applySky, skyEnvironment, sunAt } from '../envs/sky/skykit.js';
 import { heightTexture, terrainMeshes, sampleHeight, barrierBuoys, landUniforms, setLand as setLandTex, GLSL_LAND } from '../envs/land/landkit.js';
 import { worldFor } from '../envs/land/planet.js';
+import { findStreams, streamAt } from '../envs/land/streams.js';
 import { biomeTexture, regionTextures, regionUniforms, setRegions, calmAt, GLSL_REGIONS } from '../envs/land/regionkit.js';
 import { waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, hullTexture, LOOKS, SEAS } from '../envs/water/waterkit.js';
 import { createVegetation } from '../models/plants/vegetation.js';
@@ -117,6 +118,7 @@ export function createStage(renderer, scene, opts = {}) {
   let tornadoDriven = false;   // trąbą steruje laboratorium (stage.tornadoControl): pogoda jej nie stawia, tick jej nie liczy
   let cyc = null, cycA = null, cycG = 0, cycSky = null, windDir = null;   // cyklon z pogody (pole cyclone; js/envs/sky/cyclone.js): pasma i ściana oka na niebie, wiatr
   const CW = [0, 0, 0];
+  const courses = new WeakMap();   // bieg potoków lądu — liczony przy pierwszym pytaniu, raz na ląd (js/envs/land/streams.js)
   let cond = null;   // stan środowiska (setConditions, js/envs/conditions.js): temperatura, wilgotność, śnieg, pora roku — same dane
   // drzewa i trawa (PlantKit) z wiatrem pogody: siła z w.wind, kierunek — wiatr cyklonu (windDir) albo dryf chmur (chmury
   // idą w stronę −clouds, bo przesunięcie wzoru rośnie o clouds — patrz tick)
@@ -277,6 +279,9 @@ export function createStage(renderer, scene, opts = {}) {
     get conditions() { return cond; },
     // mnożnik przyczepności kół w miejscu: 1 — suchy grunt albo scena bez stanu środowiska
     gripAt(x, z) { return cond && surfaceKind === 'land' ? cond.grip(stage.terrainAt(x, z) ?? 0) : 1; },
+    // bieg potoków na terenie lądu (same dane, js/envs/land/streams.js) albo null bez terenu; najbliższy potok: streamAt(x, z, max m)
+    get streams() { if (!land || surfaceKind !== 'land') return null; let s = courses.get(land.T); if (!s) courses.set(land.T, s = findStreams(land.T)); return s; },
+    streamAt: (x, z, max) => streamAt(stage.streams, x, z, max),
     get vegetationWind() { return vegWindOwn ? { speed: vegWindOwn[0], dir: vegWindOwn[1] } : null; },
     // skały na terenie (zasób „rocks” z laboratorium skał) albo null
     setRocks(def) { rocksDef = def || null; applyRocks(); },
