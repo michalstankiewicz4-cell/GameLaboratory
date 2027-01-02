@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.277.0 — 2027-01-02 (Człowiek III w scenie i w grze)
+
+- **Edytor sceny 0.96.0: Człowiek III stoi na scenie** obok innych modeli (Ludzie → Human III), także w ▶ Graj i na stronie gry. Jego pliki wczytują się dopiero, gdy scena go ma.
+- **Lżejsza wersja z daleka**: od kilkunastu metrów jedna bryła z 9 tys. trójkątów zamiast kilkuset tysięcy. Włosy rzedną z odległością: z 8 m rysuje się 400 zamiast 760 tys. trójkątów.
+- **Laboratorium człowieka 1.9.0**: poprawiona tekstura na ramionach i dłoniach. Kawałek skóry rąk należał przez pomyłkę do siatki głowy i miał uciętą teksturę.
+- **Doktor modeli 1.26.0**: bada Człowieka III (stoi, ręce w bok, wersja daleka) i umie modele, których dane są w plikach. To on znalazł błąd z rękami.
+
 ## Program 0.276.0 — 2027-01-01 (Ostatni termin: prąd: bezpieczniki i kable)
 
 - Pokaz „Ostatni termin” 0.30.0. Szczegóły: `pokazy/CHANGELOG.md`.

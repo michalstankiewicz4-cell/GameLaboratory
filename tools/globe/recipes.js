@@ -8,7 +8,7 @@ const frames = (n = 2) => new Promise((ok) => { const f = () => (n-- > 0 ? reque
 /** jeden prefabrykat; fit — największy wymiar w metrach zamiast skali */
 async function one(id, o = {}) {
   const p = prefab(id); if (!p) throw new Error(`nie ma prefabrykatu ${id}`);
-  if (p.needs === 'space') { const { loadSpace } = await import('../../js/scene/space.js'); await loadSpace(); }
+  if (p.needs) { const { loadNeed } = await import('../../js/scene/needs.js'); await loadNeed(p.needs); }
   const b = await p.build({ detail: 1, ...o }); if (b.ready) await b.ready; if (b.tick) b.tick(o.time ?? 1, 1 / 60, {}); b.root.updateMatrixWorld(true); return b.root;
 }
 function put(group, root, x = 0, z = 0, turn = 0, scale = 1, y = 0) {

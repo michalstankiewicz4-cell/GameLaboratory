@@ -19,23 +19,23 @@ import { cottonKnit } from '../../render/materials/cotton-knit.js';
 
 const LK = window.LifeKit, BASE = new URL('../../../assets/human/', import.meta.url);
 const ARR = { i16: Int16Array, u16: Uint16Array, u8: Uint8Array, i8: Int8Array };
-const MAPS = ['head-color', 'head-normal', 'head-orm', 'body-color', 'body-normal', 'body-orm'];
+const MAPS = ['head-color', 'head-normal', 'head-orm', 'body-color', 'body-normal', 'body-orm', 'far-color'];
 let data = null, loading = null;
 
 export function loadReal(step = null) {
   if (data) return Promise.resolve(data);
   return (loading ||= (async () => {
     const get = async (f) => { const r = await fetch(new URL(f, BASE)); if (!r.ok) throw new Error(`human: ${f} — ${r.status}`); return r; };
-    const done = { n: 0 }, tick = async (p) => { const v = await p; done.n++; if (step) step('Human III', done.n / (MAPS.length + 6)); return v; };
+    const done = { n: 0 }, tick = async (p) => { const v = await p; done.n++; if (step) step('Human III', done.n / (MAPS.length + 8)); return v; };
     const loader = new THREE.TextureLoader();
+    const pack = (i, b) => ({ info: i, arr: (n) => { const [at, len, type] = i.arrays[n]; return new ARR[type](b, at, len); } });
     const json = (f) => tick(get(f).then((r) => r.json())), buf = (f) => tick(get(f).then((r) => r.arrayBuffer()));
-    const [info, bin, hair, hairBin, face, faceBin, ...tex] = await Promise.all([json('body.json'), buf('body.bin'), json('hair.json'), buf('hair.bin'), json('face.json'), buf('face.bin'),
+    const [info, bin, hair, hairBin, face, faceBin, far, farBin, ...tex] = await Promise.all([json('body.json'), buf('body.bin'), json('hair.json'), buf('hair.bin'), json('face.json'), buf('face.bin'), json('far.json'), buf('far.bin'),
       ...MAPS.map((n) => tick(loader.loadAsync(new URL(n + '.webp', BASE).href)))]);
     const maps = {};
     tex.forEach((t, i) => { t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; if (MAPS[i].endsWith('color')) t.colorSpace = THREE.SRGBColorSpace; maps[MAPS[i]] = t; });
-    const arr = (n) => { const [at, len, type] = info.arrays[n]; return new ARR[type](bin, at, len); };
     const faceArr = ([at, len], Type) => new Type(faceBin, at, len);
-    return (data = { info, arr, maps, hair, face, faceArr, morphs: faceMorphs(face, faceArr), strands: ([at, len], Type) => new Type(hairBin, at, len) });
+    return (data = { ...pack(info, bin), far: pack(far, farBin), maps, hair, face, faceArr, morphs: faceMorphs(face, faceArr), strands: ([at, len], Type) => new Type(hairBin, at, len) });
   })().catch((e) => { loading = null; throw e; }));   // nieudane wczytanie można powtórzyć
 }
 
@@ -47,8 +47,8 @@ function normalOf(N) {
 }
 const colorOf = (C) => new THREE.BufferAttribute(Float32Array.from({ length: C.length / 4 * 3 }, (_, i) => (C[(i / 3 | 0) * 4 + i % 3] / 255) ** 2), 3);
 // bryła na kościach: położenia z zapisu w metrach razy skala wzrostu
-function geometryOf(name, k) {
-  const { info, arr } = data, P = arr(name + 'P'), pos = new Float32Array(P.length), u = info.unit * k, g = new THREE.BufferGeometry();
+function geometryOf(name, k, { info, arr } = data) {
+  const P = arr(name + 'P'), pos = new Float32Array(P.length), u = info.unit * k, g = new THREE.BufferGeometry();
   for (let i = 0; i < P.length; i++) pos[i] = P[i] * u;
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', normalOf(arr(name + 'N')));
@@ -71,12 +71,12 @@ function skinMaterial(part) {
 	material.specularColor *= cavity; material.specularColorBlended *= cavity; material.specularF90 *= cavity; material.sheenColor *= cavity;`);
   };
   m.customProgramCacheKey = () => 'gameLabRealSkin';
-  return skinLight(translucent(m, { amount: 0.16, tint: [1.1, 0.5, 0.38] }), { width: [0.20, 0.11, 0.08] });
+  return skinLight(translucent(m, { amount: part === 'head' ? 0.16 : 0.04, tint: [1.1, 0.5, 0.38] }), { width: [0.20, 0.11, 0.08] });
 }
 
-function build(P) {
-  if (!data) throw new Error('humanReal: loadReal() first — its data is a file (assets/human/)');
-  const { info } = data, D = info.dims, k = P.height / D.height;
+// szkielet w pozie zerowej i to, czego potrzebuje chód (walk.js): kości po nazwach, wymiary nóg
+function skeletonOf(height) {
+  const { info } = data, D = info.dims, k = height / D.height;
   const group = new THREE.Group(); group.name = 'human-real';
   const bones = [], by = {}, inverse = [];
   for (const [name, parent, at, inv] of info.bones) {
@@ -88,7 +88,38 @@ function build(P) {
     inverse.push(new THREE.Matrix4().set(inv[0], inv[1], inv[2], inv[3] * k, inv[4], inv[5], inv[6], inv[7] * k, inv[8], inv[9], inv[10], inv[11] * k, 0, 0, 0, 1));
   }
   group.add(bones[0]);
-  const skeleton = new THREE.Skeleton(bones, inverse), mats = { head: skinMaterial('head'), body: skinMaterial('body'), briefs: cottonKnit({ unit: info.unit }), eye: null };
+  const two = (n) => [by[n + 'L'], by[n + 'R']];
+  const rig = { pelvis: by.pelvis, spine: by.spine, chest: by.chest, neck: by.neck, head: by.head, upperArm: two('upperArm'), forearm: two('forearm'), hand: two('hand'), thigh: two('thigh'), shin: two('shin'), foot: two('foot') };
+  const dims = { s: height / 1.75, H: height, armA: D.armA };
+  for (const n of ['thigh', 'shin', 'ankle', 'heel', 'ball', 'pelvisY', 'hipY']) dims[n] = D[n] * k;
+  const half = info.half.map(([h, c]) => [by[h], by[c]]), toes = two('toes');
+  // po pozie chodu: kości połówkowe i palce stóp, które zostają na ziemi, gdy pięta się unosi
+  const settle = () => {
+    for (const [h, c] of half) h.quaternion.identity().slerp(c.quaternion, 0.5);
+    toes.forEach((t, i) => { const pitch = -(rig.foot[i].rotation.x + rig.shin[i].rotation.x + rig.thigh[i].rotation.x + rig.pelvis.rotation.x); t.rotation.x = Math.max(-0.9, Math.min(0, pitch)); });
+  };
+  return { info, k, group, by, inverse, rig, dims, settle, skeleton: new THREE.Skeleton(bones, inverse) };
+}
+// wskazywanie i zderzenia: kapsuła zamiast skóry (liczenie skóry na procesorze przy każdym ruchu myszy byłoby za wolne)
+function pickShape(height) {
+  const r = 0.23, m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.1, height - 2 * r), 4, 12), new THREE.MeshBasicMaterial({ visible: false })); m.position.y = height / 2; m.name = 'pick'; return m;
+}
+const boxOf = (height) => new THREE.Box3(new THREE.Vector3(-0.19 * height, 0, -0.09 * height), new THREE.Vector3(0.19 * height, height, 0.11 * height));
+
+// wersja daleka (detail < 0,75): jedna siatka ok. 9 tys. trójkątów na tych samych kościach; fryzura, zarost, oczy i slipy są w bryle i teksturze
+function buildFar(P) {
+  const S = skeletonOf(P.height), mat = new THREE.MeshStandardMaterial({ name: 'human-far', map: data.maps['far-color'], color: new THREE.Color(0.86, 0.85, 0.85), roughness: 0.62, metalness: 0 });
+  const mesh = new THREE.SkinnedMesh(geometryOf('far', S.k, data.far), mat), pick = pickShape(P.height);
+  mesh.name = 'far'; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.boundingBox = boxOf(P.height); mesh.bind(S.skeleton, new THREE.Matrix4());
+  S.group.add(mesh, pick);
+  return { group: S.group, rig: S.rig, dims: S.dims, skeleton: S.skeleton, meshes: [mesh], bones: S.by, settle: S.settle, mats: { mat, dispose() { mat.dispose(); pick.material.dispose(); } } };
+}
+
+function build(P, { detail = 1 } = {}) {
+  if (!data) throw new Error('humanReal: loadReal() first — its data is a file (assets/human/)');
+  if (detail < 0.75) return buildFar(P);
+  const { info, k, group, by, inverse, rig, dims, settle, skeleton } = skeletonOf(P.height);
+  const mats = { head: skinMaterial('head'), body: skinMaterial('body'), briefs: cottonKnit({ unit: info.unit }), eye: null };
   mats.inner = new THREE.MeshPhysicalMaterial({ name: 'mucosa', vertexColors: true, roughness: 0.8, metalness: 0, specularIntensity: 0.1, envMapIntensity: 0.15, side: THREE.DoubleSide });
   mats.teeth = new THREE.MeshPhysicalMaterial({ name: 'teeth', vertexColors: true, roughness: 0.3, metalness: 0, specularIntensity: 0.5, envMapIntensity: 0.25 });
   for (const m of [mats.inner, mats.teeth]) dimInside(m);
@@ -122,30 +153,25 @@ function build(P) {
   const boneTex = boneTexture(skeleton, group), sway = { value: new THREE.Vector3() }, { sets } = data.hair, hair = {};
   const eyeAt = info.eyes.map(([x, y, z]) => new THREE.Vector3(x * k, y * k, z * k).applyMatrix4(toHead.clone().invert()));   // środki oczu w pozie spoczynkowej
   for (const n in sets) hair[n] = makeStrands({ set: sets[n], arr: data.strands, unit: data.hair.unit, scale: k, bones: boneTex.texture, morph: data.face.near[n] && { near: data.faceArr(data.face.near[n], Uint16Array), deltas: data.morphs.deltas('head', meshes[0].geometry.attributes.position.count), pivots: n === 'lashes' ? eyeAt : null } });
-  const dark = [0.021, 0.0115, 0.0070], strands = {
-    head: hair.head.mesh({ color: dark, solid: true, width: 1.15, sway }), headSoft: hair.head.mesh({ color: dark, soft: true, width: 1.15, count: 0.7, far: 15, sway }),
+  const dark = [0.028, 0.0155, 0.0095], strands = {
+    head: hair.head.mesh({ color: dark, solid: true, width: 1.15, sway }), headSoft: hair.head.mesh({ color: dark, soft: true, width: 1.15, count: 0.7, far: 10, sway }),
     brows: hair.brows.mesh({ color: [0.020, 0.0115, 0.0075], soft: true, width: 0.95, far: 20 }), lashes: hair.lashes.mesh({ color: [0.008, 0.006, 0.005], soft: true, width: 0.75, far: 4 }),
     beard: hair.beard.mesh({ color: [0.026, 0.0135, 0.0080], width: 1.35, far: 12 }), body: hair.body.mesh({ color: [0.028, 0.0165, 0.0105], soft: true, width: 1.7, far: 6 }) };
   for (const n in strands) { strands[n].name = 'hair-' + n; strands[n].receiveShadow = n === 'beard' || n === 'body'; group.add(strands[n]); }
   // cień fryzury: niewidoczna powłoka głowy odsunięta o grubość włosów (same pasma cienia nie rzucają — zasłaniałyby siebie)
   const cast = new THREE.SkinnedMesh(hairShell(meshes[0].geometry, k), (mats.cast = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })));
-  cast.name = 'hair-shadow'; cast.castShadow = true; cast.frustumCulled = false; cast.bind(skeleton, new THREE.Matrix4()); group.add(cast);
+  cast.name = 'hair-shadow'; cast.castShadow = true; cast.frustumCulled = false; cast.raycast = () => {}; cast.boundingBox = boxOf(P.height); cast.bind(skeleton, new THREE.Matrix4()); group.add(cast);
   const swing = hairSwing(by.head, group, k);
   const focus = new THREE.Object3D(); focus.position.set(0, info.eyes[0][1] * k - 0.03 * k, info.eyes[0][2] * k); by.head.add(focus);
   const face = makeFace({ morphs: data.morphs, meshes: [meshes[0], meshes[3]], eyes, eyeMaterial: mats.eye, jaw, jawAngle: data.face.jaw.angle, teeth: mats.teeth, strands: [hair.brows, hair.lashes, hair.beard], focus });
-  const two = (n) => [by[n + 'L'], by[n + 'R']];
-  const rig = { pelvis: by.pelvis, spine: by.spine, chest: by.chest, neck: by.neck, head: by.head, upperArm: two('upperArm'), forearm: two('forearm'), hand: two('hand'), thigh: two('thigh'), shin: two('shin'), foot: two('foot') };
-  const dims = { s: P.height / 1.75, H: P.height, armA: D.armA };
-  for (const n of ['thigh', 'shin', 'ankle', 'heel', 'ball', 'pelvisY', 'hipY']) dims[n] = D[n] * k;
-  const half = info.half.map(([h, c]) => [by[h], by[c]]), toes = two('toes');
+  const pick = pickShape(P.height); group.add(pick);
+  for (const m of meshes) { m.raycast = () => {}; m.boundingBox = boxOf(P.height); }
   return { group, rig, dims, skeleton, meshes, face, eyes, strands, focus, bones: by,
-    // po pozie chodu: kości połówkowe i palce stóp, które zostają na ziemi, gdy pięta się unosi
     settle(t, dt) {
-      for (const [h, c] of half) h.quaternion.identity().slerp(c.quaternion, 0.5);
-      toes.forEach((t, i) => { const pitch = -(rig.foot[i].rotation.x + rig.shin[i].rotation.x + rig.thigh[i].rotation.x + rig.pelvis.rotation.x); t.rotation.x = Math.max(-0.9, Math.min(0, pitch)); });
+      settle();
       boneTex.update(); swing(dt, sway.value);
     },
-    mats: { ...mats, dispose() { for (const m of [mats.head, mats.body, mats.briefs, mats.eye, mats.cast, mats.inner, mats.teeth]) m.dispose(); for (const n in hair) hair[n].dispose(); boneTex.dispose(); } } };
+    mats: { ...mats, dispose() { for (const m of [mats.head, mats.body, mats.briefs, mats.eye, mats.cast, mats.inner, mats.teeth, pick.material]) m.dispose(); for (const n in hair) hair[n].dispose(); boneTex.dispose(); } } };
 }
 function hairShell(head, k) {
   const lift = data.strands(data.hair.lift, Uint8Array), g = new THREE.BufferGeometry(), P = head.attributes.position, N = head.attributes.normal, pos = new Float32Array(P.array), ix = head.index.array, out = [];

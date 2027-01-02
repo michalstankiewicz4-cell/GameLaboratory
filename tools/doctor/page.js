@@ -30,6 +30,7 @@ import { models as engineModels } from './sources/engine.js';
 import { models as tabletopModels } from './sources/tabletop.js';
 import { models as studioModels } from './sources/studio.js';
 import { models as workshopModels } from './sources/workshop.js';
+import { models as humanModels } from './sources/humans.js';
 import { models as watchModels } from './sources/watch.js';
 import { models as testModels } from './sources/test-bench.js';
 import { onGestureEnd } from '../../js/core/gesture.js';
@@ -41,7 +42,7 @@ const params = new URLSearchParams(location.search);
 const ONLY = params.get('only') || '';
 
 /* ---------------- the models ---------------- */
-const MODELS = [...spaceModels(), ...seaModels, ...trainModels, ...roadModels, ...tramModels, ...airModels, ...weaponModels, ...junkModels, ...cityModels, ...plantModels, ...rockModels, ...houseModels, ...streetModels, ...mechModels, ...chemModels, ...buildingModels, ...workshopModels, ...studioModels, ...characterModels, ...animalModels, ...rocketModels, ...forgeModels, ...terrariumModels, ...engineModels, ...tabletopModels, ...interiorModels, ...watchModels, ...testModels];
+const MODELS = [...spaceModels(), ...seaModels, ...trainModels, ...roadModels, ...tramModels, ...airModels, ...weaponModels, ...junkModels, ...cityModels, ...plantModels, ...rockModels, ...houseModels, ...streetModels, ...mechModels, ...chemModels, ...buildingModels, ...workshopModels, ...humanModels, ...studioModels, ...characterModels, ...animalModels, ...rocketModels, ...forgeModels, ...terrariumModels, ...engineModels, ...tabletopModels, ...interiorModels, ...watchModels, ...testModels];
 
 /* ---------------- examining ---------------- */
 const report = { done: false, models: {} };
@@ -224,8 +225,9 @@ function listFindings() {
 
 // One model at a time: the page examines the model it opens with (?model=… or the first) and every other one when
 // it is picked; "Examine all" (or ?all=1 — tools/doctor.mjs) goes through the whole list.
-function examineSafe(m) {
-  try { return examineModel(m); } catch (e) { console.error(e); delete built[m.id]; report.models[m.id] = { label: m.label, family: m.family, error: String(e && e.stack || e), counts: {}, findings: [] }; return null; }
+// a model whose data is a file has load(): the page waits for it before building
+async function examineSafe(m) {
+  try { if (m.load) await m.load(); return examineModel(m); } catch (e) { console.error(e); delete built[m.id]; report.models[m.id] = { label: m.label, family: m.family, error: String(e && e.stack || e), counts: {}, findings: [] }; return null; }
 }
 function summary() {
   const tried = Object.keys(report.models).filter((id) => !id.startsWith('test/')), tot = { error: 0, warning: 0, info: 0 };
@@ -241,7 +243,7 @@ async function open(id, again) {
   if (!built[m.id]) {
     $('status').textContent = `examining ${m.label}…`;
     await new Promise((r) => setTimeout(r, 30));
-    examineSafe(m);
+    await examineSafe(m);
   }
   summary(); listModels();
   if (built[m.id]) show(m.id); else $('status').textContent = `${m.label}: could not be built (see the console)`;
@@ -252,7 +254,7 @@ async function runAll(keep) {
     if (ONLY && !m.id.startsWith(ONLY)) continue;   // ?only=prefix: just those models (tools/doctor.mjs streets/)
     $('status').textContent = `examining ${m.label}…`; listModels();
     await new Promise((r) => setTimeout(r, 30));
-    examineSafe(m);
+    await examineSafe(m);
   }
   summary();
   report.done = true;

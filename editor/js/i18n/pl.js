@@ -140,6 +140,7 @@
   'env.skySaved': "Zapisane (ciała niebieskie)",
   'status.noSky': "Nieba „{name}” nie ma w tej przeglądarce: widać Deep field.",
   'load.space': "Ładowanie kitów kosmosu",
+  'load.human': "Ładowanie Człowieka III",
   'env.lightReady': "Gotowe",
   'env.lightSaved': "Zapisane (laboratorium wyglądu)",
   'status.noLight': "Pogody „{name}” nie ma w tej przeglądarce: widać światło popołudnia.",

@@ -112,7 +112,8 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
 - Ciała niebieskie: `bodies/<ciało>` (BodyKit, wszystkie grupy poza niebem: planety, olbrzymy, pierścienie, pulsar,
   słońce, kometa, planetoida, czarna dziura) — promień 50 m (model, nie prawdziwa skala); `tick(t, dt, { sunDir, center })`
   — oświetlenie od słońca sceny, obrót, błyski pulsara (edytor podaje kierunek słońca i kamerę).
-- Ludzie i stwory: `humans/humanBust`, `humans/humanHead`, `creatures/strider` (LifeKit) — parametry domyślne,
+- Ludzie i stwory: `humans/humanBust`, `humans/humanHead`, `humans/humanReal` (Człowiek III, [`../labs/human.md`](../labs/human.md)),
+  `creatures/strider` (LifeKit) — parametry domyślne,
   `tick` — chód „idle”; chodzenie jako zachowanie — później.
 - Budynki miasta: `city/<rodzaj>` (CityKit, `house`, `tenement`, `block`, `tower`, `office`, `market`) — opis rodzaju
   albo zasób `building` (pole `asset`); wersja daleka — wypalona fasada z paralaksą; [`../labs/city.md`](../labs/city.md).
@@ -335,7 +336,8 @@ scena trzyma tylko nazwę. Inna karta widzi zmianę od razu (`onAssetsChange`).
 Kity ze Space (ShipKit, BodyKit z niebem, SystemKit z gotowymi tłami) są pisane pod globalne THREE, więc ładują się
 dopiero, gdy scena ich potrzebuje: `loadSpace()` importuje `js/core/three-global.js`, potem kity po kolei;
 `spaceReady()` mówi, czy są. Prefabrykat z `needs: 'space'` czeka na nie (edytor: karta ładowania), powierzchnia
-`space` tak samo. Gotowe tła: `skyPresets()` (z `SystemKit.SKIES`); w `env.sky` z przedrostkiem `preset:`.
+`space` tak samo. Wszystkie wartości `needs` (`space`, `human` — dane Człowieka III) i ich wczytywanie są w `js/scene/needs.js`:
+`needReady(id)`, `loadNeed(id)`, `missingNeeds(obiekty)`. Gotowe tła: `skyPresets()` (z `SystemKit.SKIES`); w `env.sky` z przedrostkiem `preset:`.
 MarineKit (roboty morskie, rodzina `marine`), VehicleKit (łaziki, rodzina `rovers`) i BaseKit (moduły bazy, rodzina `base`) ładują się razem z kitami ze Space. Statki ShipKit: jednostka = 1 m, dziób obrócony na +Z (`makeGameHolder` w skali 1); `tick(t, dt)` — światła
 i silniki na postoju. Liczby ruchu (`SPACE_NUMBERS` w `behaviors.js`) są założone.
 

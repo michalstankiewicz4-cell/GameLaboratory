@@ -14,6 +14,7 @@ import { getAsset, listAssets } from '../scene/assets.js';
 import { applyMaterials, materialsKey, materialSlots } from '../scene/materials.js';
 import { planetAirless } from '../envs/land/planet.js';
 import { spaceReady, loadSpace, SKY_PRESET, SKY_DAY } from '../scene/space.js';
+import { needReady, loadNeed } from '../scene/needs.js';
 import { createEffectLibrary, STEP as FX_STEP } from '../render/effects/effects.js';
 import { DamageFx, shipDamage } from '../render/effects/damage.js';
 import { buildCave } from '../models/caves/cavekit.js';
@@ -47,8 +48,8 @@ export function createWorld(container, store, onWarn) {
   const merge = createMerging(scene);                        // nieruchome części modeli sklejone według materiału (js/engine/merging.js)
 
   // kity ze Space ładują się dopiero, gdy są potrzebne: model czeka, a po załadowaniu świat dobudowuje brakujące
-  const later = () => loadSpace().then(() => { if (!alive) return; syncObjects(); syncEnv(); if (world.afterAsync) world.afterAsync(); })   // świat zwolniony w trakcie — nic
-    .catch((e) => { if (window.LabLog) window.LabLog.add('error', 'Space kits: ' + e.message); });
+  const later = (need = 'space') => loadNeed(need).then(() => { if (!alive) return; syncObjects(); syncEnv(); if (world.afterAsync) world.afterAsync(); })   // świat zwolniony w trakcie — nic
+    .catch((e) => { if (window.LabLog) window.LabLog.add('error', `Scene (${need}): ` + e.message); });
   // części bryły modelu z jego zderzaczy (colliders() — modele złomowiska): prostopadłościany zderzaczy przeniesione do
   // układu obiektu (model w prefabrykacie bywa przesunięty: spód na gruncie) i ujęte w obrysy osiowe; bez opisu — null.
   // Ogrodzenie wokół placu albo platforma z masztami mają obrys całości obejmujący wszystko obok — części nie.
@@ -68,15 +69,17 @@ export function createWorld(container, store, onWarn) {
       return { min: bx.min.toArray(), max: bx.max.toArray() };
     });
   }
+  // modele w świecie rzucają i przyjmują cień; części z userData.ownShadow mają to ustawione same (pasma włosów)
+  const castShadows = (g) => g.traverse((m) => { if (m.isMesh && !m.userData.ownShadow && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
   function build(o) {
     const p = prefab(o.prefab);
     if (!p) { onWarn && onWarn(o.prefab); return; }
-    if (p.needs === 'space' && !spaceReady()) { later(); return; }
+    if (!needReady(p.needs)) { later(p.needs); return; }
     const b = p.build({ asset: assetData(o), ...(p.dna ? { dna: o.dna || '' } : {}) }), g = new THREE.Group(), slots = materialSlots(b.kit, b.root); applyMaterials(b.root, b.kit, o.materials); g.userData.sceneId = o.id; g.add(b.root);
     const lb = new THREE.Box3().setFromObject(g);   // obrys w układzie obiektu (g jeszcze bez położenia) — lekarz sceny
     const parts = solidParts(b.kit, g);              // części bryły z zderzaczy modelu (ogrodzenie, platforma…) — lekarz sceny
     const cargo = b.kit && Array.isArray(b.kit.cargo) ? b.kit.cargo.map((c) => ({ min: c.at.map((v, k) => v - c.half[k]), max: c.at.map((v, k) => v + c.half[k]) })) : null;   // przestrzeń ładunkowa (skrzynia) — lekarz sceny
-    g.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
+    castShadows(g);
     built.set(o.id, { prefab: o.prefab, asset: o.asset || '', key: keyOf(o), slots, root: g, kit: b.kit || null, tick: b.tick || null, driven: false, dispose: b.dispose, size: new THREE.Box3().setFromObject(b.root).getSize(new THREE.Vector3()).length(),
       near: b.root, far: null, farB: null, lod: !!p.lod, lodMin: p.lodMin || 40, inst: !!p.instanced, showFar: false, follows: typeof p.far === 'function',
       local: lb.isEmpty() ? null : { min: lb.min.toArray(), max: lb.max.toArray() }, parts, cargo, cost: costOf(g) });
@@ -90,7 +93,7 @@ export function createWorld(container, store, onWarn) {
     let tris = 0, draws = 0;
     g.traverse((m) => {
       if (!(m.isMesh || m.isLine || m.isPoints) || !m.geometry) return;
-      const geo = m.geometry, n = geo.index ? geo.index.count : (geo.attributes.position ? geo.attributes.position.count : 0), inst = m.isInstancedMesh ? m.count : 1;
+      const geo = m.geometry, n = geo.index ? geo.index.count : (geo.attributes.position ? geo.attributes.position.count : 0), inst = m.isInstancedMesh ? m.count : geo.isInstancedBufferGeometry ? geo.instanceCount : 1;
       if (m.isMesh) tris += (n / 3) * inst;
       draws += Array.isArray(m.material) ? Math.max(1, geo.groups.length) : 1;
     });
@@ -130,7 +133,7 @@ export function createWorld(container, store, onWarn) {
           }
           else { r.farB = p.build({ asset: assetData(o), detail: 0.5 }); applyMaterials(r.farB.root, r.farB.kit, o.materials); }
         } catch { r.lod = false; return; }
-        r.far = r.farB.root; r.far.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
+        r.far = r.farB.root; castShadows(r.far);
         r.root.add(r.far);
         if (r.inst) inst.add(r.far); else merge.add(r.far);
       }

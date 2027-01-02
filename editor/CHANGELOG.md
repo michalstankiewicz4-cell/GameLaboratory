@@ -3,6 +3,11 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.96.0 — 2027-01-02
+
+- Nowy model: **Człowiek III** (Ludzie → Human III, `docs/labs/human.md`), z bliska z włosami i mimiką, z daleka w lżejszej wersji.
+- Model może wskazać, co trzeba wczytać przed budową (`needs`, `js/scene/needs.js`); karta ładowania pokazuje to jako osobny etap.
+
 ## 0.95.0 — 2027-01-02
 
 - Ląd zapisany w laboratorium lądu z **drobną rzeźbą** (także 51 i 102 km) ma ją w scenie i w ▶ Graj: w obrazie i pod kołami (`docs/labs/land.md`, „Fine relief”).

@@ -83,7 +83,7 @@ export const FAMILIES = {
 };
 
 const P = [];
-// extra: needs ('space' — kity ze Space), shoots (strzela: efekt strzału w polu „shot” obiektu), assetKind (rodzaj zasobu, który obiekt może wskazać polem „asset”; build({ asset })),
+// extra: needs (co wczytać przed budową, js/scene/needs.js: 'space' — kity ze Space, 'human' — dane Człowieka III), shoots (strzela: efekt strzału w polu „shot” obiektu), assetKind (rodzaj zasobu, który obiekt może wskazać polem „asset”; build({ asset })),
 //   lod (model ma wersję daleką: build({ detail: 0,5 }) — mniej odcinków, LOD 1 kitu; świat przełącza z odległości),
 //   lodMin (najmniejsza odległość przełączania [m], domyślnie 40), instanced (obiekty to kopie jednego modelu ze wspólną
 //   geometrią — świat rysuje je instancjami, js/engine/instancing.js),
@@ -218,6 +218,8 @@ function buildLife(id, d = 1) {
   return { root: c.group, kit: c, dispose: () => c.dispose(), tick: (t, dt) => c.animate(t, dt, { gait: 'idle', speed: 0, lively: true, layers: {} }) };
 }
 [['humanBust', 'Human I'], ['humanHead', 'Human II']].forEach(([id, name]) => add('humans/' + id, name, 'humans', 'land', 'labs/human.html', (o) => buildLife(id, det(o)), { needs: 'space', ...LOD }));
+// Człowiek III: dane z plików (needs: 'human'); z 12 m zamiast włosów z pasm i trzech brył — jedna lekka siatka na tych samych kościach
+add('humans/humanReal', 'Human III', 'humans', 'land', 'labs/human.html', (o) => buildLife('humanReal', det(o)), { needs: 'human', lod: true, lodMin: 12 });
 [['strider', 'Plains strider']].forEach(([id, name]) => add('creatures/' + id, name, 'creatures', 'land', 'labs/life.html', (o) => buildLife(id, det(o)), { needs: 'space', ...LOD }));
 
 // bryły z bloków (BlockKit, z Hive Hunger): kształt z warstwami domyślnymi laboratorium bloków; w kosmosie.

@@ -241,7 +241,14 @@ parametr to wzrost.
   - Brwi, rzęsy i zarost: każde pasmo zna najbliższy wierzchołek skóry i w shaderze dostaje jego przesunięcie i obrót; rzęsy obracają się wokół środka oka.
 - **Życie twarzy** (mruganie, spojrzenia, nastrój, mówienie) jest wspólne dla wszystkich ludzi: `js/models/human/face-life.js`. Twarz Człowieka III jest też częścią `face`
   modelu, więc działa na niej skrypt ruchu ust.
-- **Na razie** nie ma wersji do gry i sceny. Kolejny etap: `TODO.md`, „Człowiek III”.
+- **W scenie i w grze** (1.9.0): prefabrykat `humans/humanReal`. Ma `needs: 'human'`, więc edytor, gra i świat najpierw wczytują jego pliki
+  (`js/scene/needs.js`). Stoi i oddycha, mruga i patrzy; chodzenia ludzi jako zachowania sceny jeszcze nie ma.
+  - **Wersja daleka** (`far.json`, `far.bin`, `far-color.webp`, 0,3 MB; `build(…, { detail })` poniżej 0,75): jedna bryła na tych samych kościach, 9 tys.
+    trójkątów, z włosami, twarzą i slipami w teksturze, bez mimiki. Świat przełącza na nią od 12 m razy szczegółowość modeli gracza.
+  - **Koszt z bliska** (okno wysokie na 640 px): 860 tys. trójkątów z metra, 670 tys. z 4 m, 400 tys. z 8 m. Większość to pasma włosów: pełne dobiera klatka do wielkości
+    piksela, miękkie końcówki rzedną od 2 m i znikają na 10 m. Przy niższej szczegółowości modeli włosy są rzadsze.
+  - Wskazywanie i obrys bierze niewidoczna kapsuła `pick`, a nie pasma. Cień pasma ustawiają sobie same (`userData.ownShadow`).
+- **Doktor modeli**: `human/real`, `human/real-tpose`, `human/real-far` — poza zamrożona w zwykłe siatki, bez pasm włosów (`tools/doctor/sources/humans.js`).
 
 ## Oczy (1.5.0)
 

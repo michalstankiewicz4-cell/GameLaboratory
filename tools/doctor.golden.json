@@ -4138,6 +4138,45 @@
    "hidden": "5aab8fa5"
   }
  },
+ "human/real": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 16,
+   "materials": 14,
+   "size": [
+    0.71,
+    1.85,
+    0.31
+   ],
+   "triangles": 151509
+  }
+ },
+ "human/real-far": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.71,
+    1.86,
+    0.31
+   ],
+   "triangles": 9350
+  }
+ },
+ "human/real-tpose": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 16,
+   "materials": 14,
+   "size": [
+    1.85,
+    1.85,
+    0.31
+   ],
+   "triangles": 151509
+  }
+ },
  "interiors/accelerator-lab": {
   "counts": {
    "hidden": 4,

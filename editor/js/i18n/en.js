@@ -141,6 +141,7 @@
   'env.skySaved': "Saved (celestial bodies lab)",
   'status.noSky': "Sky \"{name}\" is not saved in this browser: Deep field is shown.",
   'load.space': "Loading the space kits",
+  'load.human': "Loading Human III",
   'env.lightReady': "Ready",
   'env.lightSaved': "Saved (look lab)",
   'status.noLight': "Weather \"{name}\" is not saved in this browser: the afternoon light is shown.",

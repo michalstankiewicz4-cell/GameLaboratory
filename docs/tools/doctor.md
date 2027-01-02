@@ -37,6 +37,7 @@ wersji z Battle (historia obu — w git). Logika to wersja z Battle — ma wszys
 | `tools/doctor/sources/houses.js` | budynki z części HouseKit (każda część osobną siatką, jak przed zniszczeniem; `ground: 0`) |
 | `tools/doctor/sources/watch.js` | zegarek WatchKit (`js/models/watch/`, laboratorium zegarmistrza): każda część mechanizmu ETA/Unitas 6497-1 osobno, mechanizm bez koperty, stanowisko zegarmistrza; oś mechanizmu — pion |
 | `tools/doctor/sources/animals.js` | zwierzęta LifeKit z laboratoriów ptaków, gryzoni, gadów i żab oraz zwierzęta z DNA (GeneKit), w kilku pozach |
+| `tools/doctor/sources/humans.js` | Człowiek III (`js/models/human/real.js`): stoi, ręce w bok, wersja daleka — poza zamrożona w zwykłe siatki, bez pasm włosów |
 | `tools/doctor/sources/characters.js` | postacie prowadzących (`js/models/characters/`): stoi, siedzi, rozłożona na części |
 | `tools/doctor/sources/interiors.js`, `studio.js` | wnętrza (badane od środka) i modele studia filmowego StudioKit |
 | `tools/doctor/sources/rockets.js` | rakieta modelarska w całości i po rozpadzie, człony dużych rakiet, fajerwerki |
@@ -55,7 +56,7 @@ przecięcie przy krawędzi (zewnętrzna ćwierć: zachodzące na siebie blachy w
 jest błędem. Wyjątki: `opts.pierceOk(a, b)`. Strona rysuje oba zderzacze krawędziami.
 
 Nowe źródło modeli: plik w `sources/`, który eksportuje listę `{ id, label, sub, family, water?, build() }`;
-`build()` zwraca `{ root, measured, opts, gameBudget? }`. Model budowany **bez scalania**, żeby każdy wynik
+`build()` zwraca `{ root, measured, opts, gameBudget? }`. Model, którego dane są w plikach, ma jeszcze `load()` (Promise) — strona czeka na nie przed budową. Model budowany **bez scalania**, żeby każdy wynik
 wskazywał jedną część.
 
 ## Testy
@@ -177,6 +178,8 @@ nieprzezroczyste trójkąty (`isSolid`). Przegląd 2026-11-26: żaden model z li
 
 ## Zmiany
 
+- **2027-01-02 (v1.26.0)** — Człowiek III (`human/real…`, 3 modele) i modele z danymi w plikach (`load()`). Doktor znalazł w nim prawdziwy błąd: 493 ścianki ramion
+  i dłoni były w siatce głowy, bo ich UV leżą w tym samym prostokącie, a tekstura była tam ucięta (`uvstretch`). Poprawiony podział w danych, teraz czysto.
 - **2026-12-24 (v1.21.0)** — przegląd wszystkich modeli (właściciel: „sprawdzić doktorem wszystko i czy błędy są prawdziwe”).
   Zgłoszenia `zfight` i `seethrough` porównane z obrazem: kolor każdego trójkąta przy minimalnie zmienionej głębi (czy
   piksele zmieniają trójkąt) i tył ścian na czerwono z 48 kierunków. Skutki, wszystkie ogólne:

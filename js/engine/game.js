@@ -21,6 +21,7 @@ import { OrbitControls } from '../../vendor/three/addons/controls/OrbitControls.
 import { normalize, emptyScene } from '../scene/scene-data.js';
 import { prefab } from '../scene/prefabs.js';
 import { loadSpace, spaceReady } from '../scene/space.js';
+import { missingNeeds, loadNeed } from '../scene/needs.js';
 import { createEvents } from '../core/events.js';
 import { createWorld } from './world.js';
 import { createPlay } from './play.js';
@@ -51,7 +52,7 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     orbit.target.copy(c); world.camera.position.copy(c).addScaledVector(dir, rad / Math.tan(halfFov()) * 0.9);
     world.camera.position.y = Math.max(world.camera.position.y, c.y + 2);
   }
-  // wczytanie sceny: kity ze Space (statki, ciała niebieskie) ładowane najpierw, gdy scena ich potrzebuje. Wczytania
+  // wczytanie sceny: kity ze Space i dane modeli z plików (js/scene/needs.js) ładowane najpierw, gdy scena ich potrzebuje. Wczytania
   // mają numery: gdy w trakcie czekania na kity przyjdzie następne (upuszczony plik) albo gra zostanie zwolniona
   // (dispose), starsze kończy się błędem „superseded” / „disposed” i nie dotyka świata — świat i tytuł są zawsze
   // z najnowszej sceny
@@ -62,7 +63,8 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     const s = normalize(typeof data === 'string' ? JSON.parse(data) : data);   // rzuca błąd, gdy to nie scena
     const no = ++loadNo;
     play.stop(); startAfter = false;
-    if (!spaceReady() && (s.objects.some((o) => (prefab(o.prefab) || {}).needs === 'space') || world.needsSpace(s.env))) { opening = no; try { await loadSpace(); } finally { if (opening === no) opening = 0; } }
+    const needs = missingNeeds(s.objects); if (!spaceReady() && !needs.includes('space') && world.needsSpace(s.env)) needs.push('space');
+    if (needs.length) { opening = no; try { await Promise.all(needs.map(loadNeed)); } finally { if (opening === no) opening = 0; } }
     alive();
     if (no !== loadNo) throw Object.assign(new Error('superseded by a newer load()'), { superseded: true });
     const was = { scene: store.scene, selectedId: store.selectedId };

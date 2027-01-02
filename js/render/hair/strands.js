@@ -12,6 +12,7 @@
 //   boneTexture(skeleton, root) → { texture, update() } — macierze kości względem postaci (root), raz na klatkę po pozie
 import * as THREE from '../../../vendor/three/three.module.js';
 import { perLight } from '../per-light.js';
+import { QUALITY } from '../quality.js';
 
 const WIDE = 1024;   // szerokość tekstury z punktami pasm
 
@@ -96,7 +97,7 @@ export function makeStrands({ set, arr, unit, scale = 1, bones, morph = null }) 
     mesh({ color = [0.04, 0.022, 0.013], solid = false, soft = false, width = 1, count = 1, far = Infinity, sway = null } = {}) {
       const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', position); g.setAttribute('normal', normal);   // normalną liczy shader; WebGPU chce, żeby atrybut był
       g.setIndex(index); for (const k in attrs) g.setAttribute(k, attrs[k]);
-      const most = Math.max(1, Math.round(n * count)); g.instanceCount = most;
+      const most = Math.max(1, Math.round(n * count)); g.instanceCount = solid ? Math.max(1, Math.round(most * 0.2)) : most;   // pełne pasma: liczbę ustala klatka; 1/5 to widok z metra (lekarz sceny liczy koszt z budowy)
       const U = { tStrand: { value: strand }, tBone: { value: bones }, uWide: { value: set.radius * scale * width }, uViewH: { value: 900 }, uSolid: { value: solid ? 1 : 0 }, uSway: sway || { value: new THREE.Vector3() } };
       if (face) Object.assign(U, { tFace: { value: face.tFace }, tMorph: { value: face.tMorph } });
       const m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(...color), roughness: 1, metalness: 0, specularIntensity: 0, transparent: !solid, depthWrite: solid, defines: face ? { POINTS: K, MORPHS: face.E } : { POINTS: K } });
@@ -109,14 +110,16 @@ export function makeStrands({ set, arr, unit, scale = 1, bones, morph = null }) 
       };
       m.customProgramCacheKey = () => `gameLabStrands${K}${face ? 'm' + face.E : ''}${solid ? 's' : ''}${soft ? 'e' : ''}`;
       perLight(m, { name: 'Hair', body: LIGHT });
-      const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = solid ? 0 : 1;
+      const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = solid ? 0 : 1; mesh.userData.ownShadow = true;
+      g.boundingBox = new THREE.Box3().setFromBufferAttribute(attrs.aRoot); g.boundingBox.min.set(0, g.boundingBox.min.y, 0); g.boundingBox.max.set(0, g.boundingBox.min.y, 0); mesh.raycast = () => {};   // bryła paska to nie miejsce włosów: obrys i wskazywanie daje ciało
       const wp = new THREE.Vector3(), cp = new THREE.Vector3();
       mesh.onBeforeRender = (renderer, scene, camera) => {
         const t = renderer.getRenderTarget && renderer.getRenderTarget(); U.uViewH.value = t ? t.height : renderer.getDrawingBufferSize(size).y;
-        const d = mesh.getWorldPosition(wp).distanceTo(camera.getWorldPosition(cp)); if (!solid) { g.instanceCount = d > far ? 1 : most; return; }
+        // gracz z niższą szczegółowością modeli (QUALITY.lodBias < 1) ma rzadsze włosy i bliższe progi
+        const bias = Math.min(1, QUALITY.lodBias), d = mesh.getWorldPosition(wp).distanceTo(camera.getWorldPosition(cp)); if (!solid) { g.instanceCount = d > far * bias ? 1 : Math.max(1, Math.round(most * bias * (soft ? Math.min(1, Math.max(0, (far - d) / (far - 2))) : 1))); return; }   // miękkie końcówki rzedną od 2 m, przy progu znikają
         // z daleka piksel i tak jest grubszy od włosa: wystarczy tyle pasm, żeby zakryć głowę
         const px = Math.max(1e-5, d * 1.3 / (camera.projectionMatrix.elements[5] * U.uViewH.value));
-        g.instanceCount = Math.max(1, Math.round(most * Math.min(1, Math.max(0.12, U.uWide.value * 1.4 / px))));
+        g.instanceCount = Math.max(1, Math.round(most * bias * Math.min(1, Math.max(0.12, U.uWide.value * 1.4 / px))));
       };
       made.push(g, m); return mesh;
     },

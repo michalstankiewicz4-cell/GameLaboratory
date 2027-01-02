@@ -22,6 +22,7 @@ import { onAssetsChange, listAssets, getAsset, ASSET_KINDS } from '../../js/scen
 import { materialChoices } from '../../js/scene/materials.js';
 import { prefab, PREFABS } from '../../js/scene/prefabs.js';
 import { loadSpace, spaceReady, skyPresets } from '../../js/scene/space.js';
+import { missingNeeds, loadNeed } from '../../js/scene/needs.js';
 import { harbour } from '../../js/scene/ready/harbour.js';
 import { SCENES } from '../../js/scene/ready/scenes.js';
 import { LIBRARY as SCRIPT_LIBRARY } from '../../js/scripts/registry.js';
@@ -47,11 +48,11 @@ function build(fn) {
   fn();
   const need = world.pending();
   if (!need.length) return Promise.resolve();
-  const space = need.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady();
+  const needs = missingNeeds(need);
   // w tytule najwyżej trzy nazwy, reszta liczbą (scena z setkami obiektów nie zalewa ekranu)
   const names = need.length <= 3 ? need.map((o) => o.name).join(', ') : need.slice(0, 2).map((o) => o.name).join(', ') + ' ' + t('load.more', { n: need.length - 2 });
   return window.LabLoad.run(t('load.building', { names }), async (st) => {
-    if (space) { await st(t('load.space'), 0.1); await loadSpace(); }
+    for (const n of needs) { await st(t('load.' + n), 0.1); await loadNeed(n); }
     await st(t('load.models'), 0.2); world.syncObjects(); world.syncEnv(); controls.attach(); panels.renderProps(); scriptsOf = undefined; showScripts(); await st(t('load.done'), 1);
   });
 }
