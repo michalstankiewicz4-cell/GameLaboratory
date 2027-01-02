@@ -502,6 +502,7 @@ function build(id, params, opts) {
     // numbers that are not numbers would stay in the gait's memory for good: they count as not given (the move's default)
     const state = Object.assign({}, state0); for (const k of ['speed', 'curv']) if (k in state && !Number.isFinite(state[k])) delete state[k];
     const r = move ? move.animate(c, t, dt, state) : null;
+    if (c.settle) c.settle(t, dt, state);   // the bones the gait doesn't know: fingers, toes, half-way joints
     if (c.face) c.face.update(t, dt, state);   // a face: blinks, glances, expressions
     return r;
   };

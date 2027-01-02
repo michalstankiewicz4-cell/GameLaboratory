@@ -7,6 +7,8 @@ Silnik, edytor i laboratoria umieją rysować przez WebGPU; **domyślnie dalej r
 
 - **`?renderer=webgpu`** na końcu adresu dowolnego laboratorium, edytora (`editor/index.html`) albo gry (`play.html?scene=…&renderer=webgpu`);
   `&backend=webgl2` — ten sam nowy kod na WebGL2, czyli to, co zobaczy przeglądarka bez WebGPU.
+- Płótno strony musi mieć id `view` albo `viewCanvas` — innego `renderer.js` nie znajdzie i strona po cichu zostanie na WebGL (tak było do 2027-01-02
+  w sześciu laboratoriach; sprawdzać przez `canvas.getContext('webgpu')`, nie po samym obrazie).
 - Renderer tworzy jedno miejsce: `createRenderer(opcje)` z `js/render/renderer.js` zamiast `new THREE.WebGLRenderer(…)` — nowe laboratorium też przez nie.
 
 **Obraz obu rendererów** porównany strona po stronie (zrzuty 900 × 560, średnia różnica na piksel w skali 0–255): prawie wszędzie poniżej 1;

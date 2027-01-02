@@ -1,6 +1,9 @@
 /* Polish for labs/human.html (ui/shell/i18n.js; shared words: ui/i18n/pl/common.js) */
 window.LabPL.add({
-  "HUMAN I": "CZŁOWIEK I", "HUMAN II": "CZŁOWIEK II", "Humans": "Ludzie", "Humanoids": "Człekokształtni",
+  "HUMAN I": "CZŁOWIEK I", "HUMAN II": "CZŁOWIEK II", "HUMAN III": "CZŁOWIEK III", "Human III": "Człowiek III",
+  "A realistic adult man in briefs, an invented person. The body is the MakeHuman base mesh (CC0), on the same bones and gaits as the others.":
+    "Realistyczny dorosły mężczyzna w slipach, osoba wymyślona. Ciało to siatka MakeHuman (CC0), na tych samych kościach i z tym samym chodem co pozostali.",
+  "Humans": "Ludzie", "Humanoids": "Człekokształtni",
   "A low-poly head and neck after a bust — our eyes, mouth and expressions in it. Head and neck shaped after “Lowpoly face model” by void (sketchfab.com/void22), CC BY 4.0 — changed.":
     "Głowa i szyja low-poly według popiersia — z naszymi oczami, ustami i minami. Głowa i szyja według „Lowpoly face model” autorstwa void (sketchfab.com/void22), CC BY 4.0 — zmienione.",
   "Sneak": "Skradanie", "Sad": "Smutek", "Angry": "Złość", "Nod": "Kiwanie głową", "Shake the head": "Kręcenie głową", "Wave": "Machanie", "zombie": "zombie", "attack": "atak", "aim": "celowanie",

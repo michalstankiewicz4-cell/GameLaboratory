@@ -71,8 +71,17 @@ const state = { id: LK.CREATURES[0].id, params: {}, gait: "idle", speed: 1.4, pa
 let cre = null, helper = null;
 const stage = new THREE.Group(); scene.add(stage);
 const travel = { a: 0, R: 4 };
+const loaded = new Set();
 function load() {
   clearTimeout(rebuildTimer);   // a rebuild planned by a slider is done now (not once more 60 ms later)
+  // a creature kept in files (def.load) is fetched at the first choice; until then the previous one stays
+  const want = LK.CREATURES.find((d) => d.id === state.id);
+  if (want.load && !loaded.has(want.id)) {
+    const from = cre && cre.def.id;
+    window.LabLoad.run(want.name, (step) => want.load(step)).then(() => { loaded.add(want.id); if (state.id === want.id) load(); })
+      .catch((e) => { if (window.LabLog) window.LabLog.add('error', String(e.message || e)); if (state.id === want.id && from) { state.id = from; state.params = {}; buildParams(); load(); } });
+    return;
+  }
   if (cre) cre.dispose();
   if (helper) { scene.remove(helper); helper.dispose(); helper = null; }   // geometria i materiał pomocnika kości
   const def = LK.CREATURES.find((d) => d.id === state.id);
@@ -123,8 +132,9 @@ Object.keys(FACE_PRESETS).forEach((name) => {
 $("btnLively").addEventListener("click", () => { state.lively = !state.lively; $("btnLively").classList.toggle("on", state.lively); });
 $("btnTalk").addEventListener("click", () => { state.talk = !state.talk; $("btnTalk").classList.toggle("on", state.talk); });
 $("btnClose").addEventListener("click", () => {
-  if (!cre.face) return;
-  const p = new THREE.Vector3(); cre.face.group.getWorldPosition(p);
+  const at = cre.face ? cre.face.group : cre.focus;   // focus: a creature without a moving face still has a place to look at
+  if (!at) return;
+  const p = new THREE.Vector3(); at.getWorldPosition(p);
   controls.target.copy(p); camera.position.set(p.x + 0.14, p.y + 0.02, p.z + 0.42);
 });
 function showStats() {

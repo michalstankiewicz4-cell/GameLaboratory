@@ -3,6 +3,17 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.267.0 — 2027-01-02 (Człowiek III: realistyczny, na WebGL i WebGPU)
+
+- **Laboratorium człowieka 1.6.0: Człowiek III** — realistyczny dorosły mężczyzna w slipach, osoba wymyślona. Skóra z porami, zmarszczkami i żyłami,
+  oczy, zarost; stoi, chodzi, biega i przyjmuje wszystkie warstwy ruchu tym samym chodem co pozostali. Wczytuje się (ok. 4 MB) dopiero po wybraniu.
+  Włosy, mimika i wersja do sceny — w następnych etapach (`TODO.md`, „Człowiek III”). Opis: `docs/labs/human.md`.
+- Barki, łokcie, biodra i kolana mają kości połówkowe, więc przy zgięciu nie zapadają się do środka.
+- Nowe wspólne części: miękka, cieplejsza granica cienia na skórze (`js/render/skin/skin-light.js`), dzianina bawełniana (`js/render/materials/cotton-knit.js`);
+  oko (`js/render/skin/eye.js`) ma wielkość tęczówki i cień powiek.
+- Naprawione: laboratoria człowieka, życia, budynków, układów, pojazdów kosmicznych i edytor stworów z `?renderer=webgpu` rysowały dalej przez WebGL,
+  bo renderer nie znajdował ich płótna.
+
 ## Program 0.266.0 — 2027-01-02 (zegar dnia i roku)
 
 - **Zegar chodzi**: godzina i dzień roku płyną same, a za nimi słońce, niebo, temperatura, śnieg i kolor liści. Zimą dzień jest krótki, a słońce

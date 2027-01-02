@@ -59,6 +59,15 @@ Kolejność (propozycja Claude'a, nic nie zaczęte):
   ale wolno — zostaje dołożyć to do `tools/quality.mjs`.
 - Zysk: obliczenia na karcie (cząstki, roślinność, ciecze), więcej obiektów bez obciążania procesora.
 
+## Człowiek III (właściciel, 2027-01-02)
+
+Realistyczny człowiek w laboratorium człowieka, `js/models/human/real.js`, opis `docs/labs/human.md`.
+
+- [x] 1. Ciało, skóra, oczy i slipy ze szkieletem; stanie, chód, bieg i warstwy (0.267.0).
+- [ ] 2. Włosy, brwi, rzęsy, zarost i owłosienie z osobnych pasm, idące za ciałem.
+- [ ] 3. Mimika, mruganie, wodzenie wzrokiem i mówienie (te same nazwy min co w `face.js`).
+- [ ] 4. Lżejsza wersja do gry, wpis do edytora sceny i doktor modeli (doktor nie bada brył na kościach — najpierw „upieczenie” pozy jak w `tools/doctor/sources/workshop.js`).
+
 ## Do obgadania — tematy od właściciela (2026-11-21…26)
 Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje. ✔ — jest, ◐ — częściowo, ○ — brak.
 - **Cienie i światło**: ✔ mapy cieni, ✔ kaskady cieni (CSM) i miękki półcień (PCSS, `js/render/shadows.js`), ✔ cienie kontaktowe, ✔ okluzja otoczenia

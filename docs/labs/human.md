@@ -11,10 +11,11 @@ The humans are built on LifeKit (`js/models/life/lifekit.js`, described in `docs
 | `js/models/human/walk.js` | Moving on land: a biped's gaits (stand, walk, run, T-pose). Swimming, flying and space come as `move/<medium>.js`. |
 | `js/models/human/face.js` | A humanoid head with a face that moves (`LifeKit.face`): openings for the eyes and the mouth, teeth, a tongue, 14 expressions as morph targets. Used by the human; meant for androids and other humanoids too. |
 | `js/models/human/human.js` | The humans: "Human I" (a bust's head and neck) and "Human II" (a made low-poly head); our own round sculpt isn't listed. One file per creature. |
+| `js/models/human/real.js` | "Human III": the realistic man (below). Its data is files (`assets/human/`), fetched when he is chosen. |
 | `js/models/human/data/bust-head.js` | Human I's head and neck: "Lowpoly face model" by void (sketchfab.com/void22), CC BY 4.0, changed — 187 points, 360 triangles. |
 | `js/models/human/data/human-head.js` | Human II's head: "Low-poly Human Head" by Chermiful (sketchfab.com/Chermiful), CC BY 4.0, changed — 8.6k points, 17.1k triangles, quantised. The credit is in the file and in the lab's blurb. |
 
-Load order on the page: THREE → `lifekit.js` → `js/models/human/walk.js` → `face.js` → `data/` → `human.js`.
+Load order on the page: THREE → `lifekit.js` → `js/models/human/walk.js` → `face.js` → `data/` → `human.js` → `real.js`.
 
 The sections below come from the life lab's notes (their "labs x.y.z" versions are the life lab's, before the split).
 
@@ -201,6 +202,28 @@ our lids and lips can move in its skin, each keeping its parent's normal.
 Its eyes and mouth are ours, cut into its surface (it has none open);
 the smile's and the jaw's pull is wider on it (`SOFT`), fading in under
 the mouth line so its few long lip triangles don't crease.
+
+## Człowiek III (1.6.0)
+
+Realistyczny dorosły mężczyzna w slipach, osoba wymyślona (właściciel, 2027-01-02). `js/models/human/real.js`, w LifeKit pod `humanReal`; jedyny
+parametr to wzrost.
+
+- **Skąd**: siatka bazowa, kształty, kości i wagi MakeHuman (CC0), ułożone suwakami na wymyśloną twarz i budowę, zagęszczone raz (powierzchnia
+  graniczna). Skóra (barwa, relief, szorstkość) liczona z położenia punktu na ciele: pory, zmarszczki, piegi, żyły, mieszki zarostu. Ten sam człowiek powstał
+  najpierw w Blenderze; skrypty, które robią te pliki, są poza repozytorium.
+- **Dane** (`assets/human/`, ok. 4 MB): `body.json` — kości, odwrotności wiązania, wymiary nóg, oczy, spis tablic; `body.bin` — położenia (16 bitów),
+  normalne (8 bitów), UV, kości i wagi; tekstury 2048 px (`-color`, `-normal`) i 1024 px (`-orm`: R — cień w fałdach, G — szorstkość).
+- **Wczytywanie**: definicja w LifeKit może mieć `load(step)`; studio woła ją przy pierwszym wyborze, a do końca wczytywania stoi poprzednia postać.
+  W kodzie: `await loadReal()`, potem `LifeKit.build('humanReal', { height })`.
+- **Pozy**: skóra zapisana jest w pozie spoczynkowej MakeHuman (ręce skosem), a kości mają zero w staniu z rękami wzdłuż ciała, jak u innych ludzi, więc
+  `walk.js` rusza nim bez zmian. Różnica póz siedzi w odwrotnościach wiązania. Skóra odkształca się raz, ze swojej najlepszej pozy.
+- **Kości** (59): te same 19 co u innych, obojczyki, po trzy na palec dłoni, palce stóp i osiem **połówkowych** (`halfUpperArmL`…): w barku, łokciu, biodrze
+  i kolanie obrót w połowie drogi między rodzicem a dzieckiem. Wagi między rodzicem a dzieckiem przechodzą przez nie, więc zgięcie nie traci objętości.
+  Ustawia je `settle()` po każdej pozie, razem z palcami stóp, które leżą na ziemi, gdy pięta się unosi.
+- **Skóra**: MeshPhysicalMaterial z `translucent()` (uszy pod światło) i `skinLight()` (`js/render/skin/skin-light.js`: czerwień sięga za linię cienia dalej niż
+  błękit). W szparze ust i nozdrzach nie ma połysku.
+- **Slipy**: osobna bryła z wagami z ciała pod nią; wzór dzianiny, guma, lamówki i ścieg liczone z miejsca na materiale (`js/render/materials/cotton-knit.js`).
+- **Na razie**: brwi i zarost są w teksturze, głowa jest ogolona, twarz się nie rusza. Kolejne etapy: `TODO.md`, „Człowiek III”.
 
 ## Oczy (1.5.0)
 
