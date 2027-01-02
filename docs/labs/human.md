@@ -211,7 +211,7 @@ parametr to wzrost.
 - **Skąd**: siatka bazowa, kształty, kości i wagi MakeHuman (CC0), ułożone suwakami na wymyśloną twarz i budowę, zagęszczone raz (powierzchnia
   graniczna). Skóra (barwa, relief, szorstkość) liczona z położenia punktu na ciele: pory, zmarszczki, piegi, żyły, mieszki zarostu. Ten sam człowiek powstał
   najpierw w Blenderze; skrypty, które robią te pliki, są poza repozytorium.
-- **Dane** (`assets/human/`, ok. 4 MB): `body.json` — kości, odwrotności wiązania, wymiary nóg, oczy, spis tablic; `body.bin` — położenia (16 bitów),
+- **Dane** (`assets/human/`, ok. 6 MB): `body.json` — kości, odwrotności wiązania, wymiary nóg, oczy, spis tablic; `body.bin` — położenia (16 bitów),
   normalne (8 bitów), UV, kości i wagi; tekstury 2048 px (`-color`, `-normal`) i 1024 px (`-orm`: R — cień w fałdach, G — szorstkość).
 - **Wczytywanie**: definicja w LifeKit może mieć `load(step)`; studio woła ją przy pierwszym wyborze, a do końca wczytywania stoi poprzednia postać.
   W kodzie: `await loadReal()`, potem `LifeKit.build('humanReal', { height })`.
@@ -223,7 +223,16 @@ parametr to wzrost.
 - **Skóra**: MeshPhysicalMaterial z `translucent()` (uszy pod światło) i `skinLight()` (`js/render/skin/skin-light.js`: czerwień sięga za linię cienia dalej niż
   błękit). W szparze ust i nozdrzach nie ma połysku.
 - **Slipy**: osobna bryła z wagami z ciała pod nią; wzór dzianiny, guma, lamówki i ścieg liczone z miejsca na materiale (`js/render/materials/cotton-knit.js`).
-- **Na razie**: brwi i zarost są w teksturze, głowa jest ogolona, twarz się nie rusza. Kolejne etapy: `TODO.md`, „Człowiek III”.
+- **Włosy** (1.7.0; `hair.json`, `hair.bin`, 2,3 MB; `js/render/hair/strands.js`): głowa 46 tys. pasm po 8 punktów, zarost 17 tys., owłosienie ciała 17 tys.,
+  brwi 2,5 tys., rzęsy 530. Pasmo to łamana w pozie spoczynkowej: nasada (16 bitów), dwie kości z wagą i przyrosty punktów po jednym bajcie (krok zestawu
+  w `step`). W shaderze idzie za kośćmi swojej nasady (`boneTexture` — macierze kości jako tekstura, liczona w `settle()`), a wstążka zwraca się do kamery.
+  - Pasmo cieńsze niż piksel dostaje szerokość piksela i krycie takie, jakie naprawdę ma, więc nie migocze. Włosy na głowie rysują się dwa razy: kryjąco
+    (z daleka mniej pasm) i półprzezroczyście z miękkimi końcami; reszta tylko półprzezroczyście. Owłosienie ciała znika dalej niż 6 m, rzęsy — 4 m.
+  - Połysk: dwa odbicia Kajiya–Kay (białe od powierzchni, zabarwione z wnętrza włosa) liczone dla każdej lampy (`js/render/per-light.js`).
+  - Bujanie (`hairSwing`): masa na sprężynie ok. 6 Hz pchana przyspieszeniem czubka głowy, najwyżej 8 mm; rośnie z kwadratem odległości od nasady, więc
+    krótkie boki stoją. Sztywność przyjęta dla krótkiej fryzury, nie z pomiaru.
+  - Cień rzuca niewidoczna powłoka głowy odsunięta o grubość fryzury (`lift` w `hair.json`), nie same pasma.
+- **Na razie** twarz się nie rusza. Kolejne etapy: `TODO.md`, „Człowiek III”.
 
 ## Oczy (1.5.0)
 

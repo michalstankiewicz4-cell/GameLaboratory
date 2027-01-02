@@ -65,7 +65,7 @@ Kolejność (propozycja Claude'a, nic nie zaczęte):
 Realistyczny człowiek w laboratorium człowieka, `js/models/human/real.js`, opis `docs/labs/human.md`.
 
 - [x] 1. Ciało, skóra, oczy i slipy ze szkieletem; stanie, chód, bieg i warstwy (0.267.0).
-- [ ] 2. Włosy, brwi, rzęsy, zarost i owłosienie z osobnych pasm, idące za ciałem.
+- [x] 2. Włosy, brwi, rzęsy, zarost i owłosienie z osobnych pasm, idące za ciałem (0.272.0).
 - [ ] 3. Mimika, mruganie, wodzenie wzrokiem i mówienie (te same nazwy min co w `face.js`).
 - [ ] 4. Lżejsza wersja do gry, wpis do edytora sceny i doktor modeli (doktor nie bada brył na kościach — najpierw „upieczenie” pozy jak w `tools/doctor/sources/workshop.js`).
 

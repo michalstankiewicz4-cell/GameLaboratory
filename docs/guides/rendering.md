@@ -15,6 +15,8 @@ Silnik (`vendor/three/`) i pokazy (`pokazy/lib/three-0.188/`, także „Skraj la
 - **Łatki fragmentów Three.js** (`ShaderChunk`): cienie `js/render/shadows.js`, przeświecanie `js/render/translucency.js`, miasto
   `js/models/city/facade-material.js`, ciecz `js/render/chem/vessel-liquid.js`, relief skóry `js/render/skin/skinkit/maps.js`, dąb i gołąb
   `js/labs/shared/nature-core.js`. `String.replace` bez trafienia nic nie zgłasza: po aktualizacji sprawdza to próba R-05 (`tools/quality/tests/review-2027-01.mjs`).
+- **Dodatek do światła każdej lampy**: `perLight(material, { name, pars, body, uniforms })` z `js/render/per-light.js` — jeden tekst na WebGL i WebGPU, niesie cień lampy
+  i łączy się z innymi łatkami (światło w skórze, połysk włosów).
 - **Łatka na łatce**: gdy ktoś rozwinął `#include <…>`, następny już go nie znajdzie. W SkinKit służy do tego `afterChunk` (znacznik po fragmencie).
 - `PCFSoftShadowMap` nie istnieje (zwykły `PCFShadowMap` jest miękki), a grubość warstwy iryzacji to `iridescenceThicknessMinimum` i `…Maximum`.
 - Skok z r180 (pokazy): mapa cienia to teraz tekstura głębi, czytana przez `sampler2DShadow` z `shadow.map.depthTexture` (dawniej liczba upakowana w barwie

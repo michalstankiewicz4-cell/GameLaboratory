@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.272.0 — 2027-01-02 (Człowiek III: włosy i zarost)
+
+- **Laboratorium człowieka 1.7.0: Człowiek III ma włosy** — 83 tysiące osobnych pasm: krótka fryzura, brwi, rzęsy, kilkudniowy zarost i owłosienie ciała. Idą
+  za skórą w każdej pozie, a włosy na głowie lekko się bujają, gdy głowa przyspiesza (2–3 mm przy kiwaniu, ok. 6 mm w biegu). Fryzura rzuca cień.
+- Nowe wspólne części, na WebGL i WebGPU: pasma włosów na kościach (`js/render/hair/strands.js`) i własny dodatek do światła każdej lampy
+  (`js/render/per-light.js`), z którego korzysta też światło w skórze.
+
 ## Program 0.271.0 — 2027-01-02 (lawa i dym wulkanu)
 
 - **Wulkan wybucha**: lawa spływa zboczem tam, gdzie prowadzi grunt, żarzy się w szczelinach, stygnie w czarną skorupę i staje, a następna płynie po niej.
