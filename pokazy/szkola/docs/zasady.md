@@ -181,6 +181,7 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 
 ## Drzwi (`src/zamki.js`)
 
+- **Odkładanie** [R]: rzecz z ręki, także krzesło, doniczka albo odłamek, ląduje tam, gdzie patrzysz: na półce, ławce, parapecie, pianinie czy podłodze. Gdy przytrzymasz R, widać ją na miejscu, kółko ją obraca, a prawy przycisk zabiera z powrotem. Rzecz nie wchodzi w ściany. Gdy ktoś zabierze albo rozbije mebel pod nią, spada.
 - Zamek można zapchać gumą, a czyszczenie trwa minutę. Drzwi na klucz (kotłownia, strych) otwiera wytrych. Przy dłubaniu widać, jak pracuje w zamku. Zapałkę pociera się o bok pudełka i dopiero wtedy się pali.
 - Kto utknął w środku, podchodzi do drzwi. Najwyżej dwie osoby pukają i wołają o pomoc, reszta czeka.
 - Przychodzi ktoś wolny z tej samej kondygnacji: student z odległości do 19 m, pracownik do 26 m. Student odetka gumę, ale klucza nie ma.

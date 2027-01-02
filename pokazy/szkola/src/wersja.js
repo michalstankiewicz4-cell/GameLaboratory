@@ -1,6 +1,7 @@
 // Wersja gry i lista zmian widoczna na ekranie startowym. Ten sam numer stoi w ui/data/versions.js (pilnuje tego test).
-export const WERSJA = '0.27.1';
+export const WERSJA = '0.28.0';
 export const ZMIANY = [
+  ['0.28.0', '2027-01-01', ["Każdą rzecz z ręki odłożysz dokładnie tam, gdzie patrzysz: na półce między książkami, na parapecie, pianinie albo krześle. Przytrzymaj R, żeby zobaczyć ją na miejscu, i obróć ją kółkiem.", "You can put anything you hold exactly where you look: on a shelf among the books, a windowsill, the piano or a chair. Hold R to see it in place and turn it with the wheel."]],
   ['0.27.1', '2027-01-01', ["Łopata, proca, żelki i kreda po odłożeniu leżą płasko na podłodze.", "The shovel, slingshot, sweets and chalk now lie flat when you put them down."]],
   ['0.27.0', '2027-01-01', ["Telefon wygląda teraz jak prawdziwy smartfon: ma ekran główny, ikony, pasek stanu i osobne aplikacje. Wszystkie rzeczy trzymane w ręku mają nowe modele. Zapałkę pociera się o draskę, a wytrych porusza się w zamku.", "The phone now looks like a real smartphone, with a home screen, icons, a status bar and separate apps. Everything you can hold has a new model. Matches are struck on the side of the box, and the lockpick moves in the lock."]],
   ['0.26.0', '2027-01-01', ["Każdy ma teraz własny chód, a spóźnieni idą szybkim krokiem. Znajomi idą razem i zagadują do siebie. Nauczyciel ściera tablicę, pisze temat kredą i chodzi między ławkami. Kto upada przy ścianie, układa się wzdłuż niej.", "Everyone now has their own walk, and people who are late stride along briskly. Friends walk side by side and chat. The teacher wipes the board, chalks up the topic and walks between the desks. Anyone who falls next to a wall ends up lying along it."]],

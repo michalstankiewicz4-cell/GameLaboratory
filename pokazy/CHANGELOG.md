@@ -1,5 +1,11 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.28.0
+
+- **Odkładanie w dowolne miejsce** (właściciel): R odkłada, przytrzymane R pokazuje rzecz na miejscu, kółko obraca, prawy przycisk zabiera z powrotem.
+- Krzesła, doniczki, kosze, komputery i odłamki też stają równo tam, gdzie patrzysz, zamiast spadać.
+- Miejsce liczy się z kształtu tego, co widać. W 120 próbach przy ścianach nic nie weszło w mur ani w podłogę.
+
 ## 2027-01-01 — Ostatni termin 0.27.1
 
 - Po zmianie modeli łopata po odłożeniu stawała na sztorc. Kąty leżenia są dopasowane do nowych modeli.

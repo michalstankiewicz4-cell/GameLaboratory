@@ -33,10 +33,6 @@ Tagi przedmiotów, drobne wspomnienia, słabsza wina w tłumie, rewizja i lista 
 
 Nowe piętro nad ostatnim, w trakcie remontu.
 
-## Odkładanie rzeczy (właściciel, 2027-01-01)
-
-Każdą rzecz z ręki można odłożyć w dowolne miejsce.
-
 ## Spray (właściciel, 2027-01-01)
 
 Farba w sprayu i malowanie po ścianach, oknach i innych rzeczach.
