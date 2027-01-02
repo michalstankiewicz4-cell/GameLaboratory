@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.27.1
+
+- Po zmianie modeli łopata po odłożeniu stawała na sztorc. Kąty leżenia są dopasowane do nowych modeli.
+
 ## 2027-01-01 — Ostatni termin 0.27.0
 
 - **Telefon jak smartfon** (właściciel): ekran główny z godziną i najbliższymi zajęciami, siedem aplikacji, rozmowy w dymkach. Zegar idzie z czasem gry.

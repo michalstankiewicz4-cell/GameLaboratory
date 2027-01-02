@@ -55,7 +55,7 @@ function prop(f) { if (PK[f.k] && f.k !== 'kulka') return; const m = VM[f.k]; if
 const ZAPAS = 22.4, STRATA = 1;
 /** jaka część gaśnicy ubywa w czasie dt, gdy zgasło n ognia */
 export const zuzycie = (n, dt) => (n + dt * STRATA) / ZAPAS;
-const NARZ = ['mlotek', 'zapalki', 'gasnica', 'lopata', 'kreda', 'papier', 'noz', 'proca', 'wiatrowka', 'wytrych'], JEDZ = ['kanapka', 'butelka', 'jablko', 'drozdzowka', 'zelki'], LEZY = { mlotek: [PI / 2, 0], lopata: [1.058, 0], kreda: [PI / 2, 0], noz: [0, PI / 2], proca: [PI / 2, 0], wiatrowka: [0, PI / 2], wytrych: [PI / 2, 0] }, lz = {};
+const NARZ = ['mlotek', 'zapalki', 'gasnica', 'lopata', 'kreda', 'papier', 'noz', 'proca', 'wiatrowka', 'wytrych'], JEDZ = ['kanapka', 'butelka', 'jablko', 'drozdzowka', 'zelki'], LEZY = { mlotek: [PI / 2, 0], lopata: [-1.058, 0], kreda: [PI / 2 + .65, 0], zelki: [-PI / 2, 0], noz: [0, PI / 2], proca: [-PI / 2, 0], wiatrowka: [0, PI / 2], wytrych: [PI / 2, 0] }, lz = {};
 /** jak rzecz leży: obrót i wysokość środka nad podłożem, z jej własnych wierzchołków */
 export function lezy(k) { if (lz[k]) return lz[k]; const [rx, rz] = LEZY[k] || [0, 0], q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), g = PK[k] && k !== 'kulka' ? L.propGeo(k) : VM[k]?.geometry; let m = 0; if (g) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) m = Math.min(m, v.fromBufferAttribute(p, i).applyQuaternion(q0).y); } else m = -(RAD[k] || .05); return lz[k] = { q: q0, h: .003 - m }; }
 /** rzecz w scenie: ten sam kształt co w ręce */
