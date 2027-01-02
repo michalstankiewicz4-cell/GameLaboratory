@@ -38,7 +38,8 @@ Liczby są takie jak w kodzie; przy każdym rozdziale stoi plik, w którym się 
 
 - **Droga wiadomości**: kto widzi albo słyszy, pisze po kolei do najbliższych sobie osób (najwyżej do czterech), mówi o tym w rozmowie albo, jeśli prowadzi zajęcia, całej sali. Wiadomość idzie od 8 do 48 sekund.
 - **Wypadek**: najbliższa osoba dzwoni pod 112, a potem szuka pielęgniarki albo portiera. Pracownik może do nich zadzwonić, student musi do nich pobiec.
-- **Ty** też możesz zadzwonić pod 112 (telefon [P], zakładka z czatem). O odwołanych zajęciach i wypadkach dowiadujesz się tak jak inni: od znajomych, na zajęciach albo z kartki.
+- **Twój telefon** [P] wygląda jak smartfon. Ekran główny pokazuje godzinę, datę i najbliższe zajęcia, a pod nimi są aplikacje: plan, dziennik, zdjęcia, wąż, telefon, wiadomości i aparat. Dolna kreska wraca na ekran główny.
+- **Ty** też możesz zadzwonić pod 112 (telefon [P], aplikacja Telefon). O odwołanych zajęciach i wypadkach dowiadujesz się tak jak inni: od znajomych, na zajęciach albo z kartki.
 - Jedyny automat to czujnik dymu, który włącza alarm. Straż i tak musi ktoś wezwać.
 
 ## Waga zdarzeń (`src/wagi.js`)
@@ -180,7 +181,7 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 
 ## Drzwi (`src/zamki.js`)
 
-- Zamek można zapchać gumą, a czyszczenie trwa minutę. Drzwi na klucz (kotłownia, strych) otwiera wytrych.
+- Zamek można zapchać gumą, a czyszczenie trwa minutę. Drzwi na klucz (kotłownia, strych) otwiera wytrych. Przy dłubaniu widać, jak pracuje w zamku. Zapałkę pociera się o bok pudełka i dopiero wtedy się pali.
 - Kto utknął w środku, podchodzi do drzwi. Najwyżej dwie osoby pukają i wołają o pomoc, reszta czeka.
 - Przychodzi ktoś wolny z tej samej kondygnacji: student z odległości do 19 m, pracownik do 26 m. Student odetka gumę, ale klucza nie ma.
 - Gdy przez 7 minut gry nikt nie przyjdzie, osoba, która to umie, dłubie w zamku od środka. Uwolnieni bardziej lubią wybawcę, także ciebie.

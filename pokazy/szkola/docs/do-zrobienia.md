@@ -29,11 +29,6 @@ Tagi przedmiotów, drobne wspomnienia, słabsza wina w tłumie, rewizja i lista 
 - Elektryka: panel z bezpiecznikami, przecinanie kabli i światło na korytarzu wyłączane odcinkami.
 - Kamery i bramki działają na prąd, więc bezpiecznik albo przecięty kabel je wyłącza.
 
-## Modele i animacje (właściciel, 2027-01-01)
-
-- Dopracować modele i animacje: zapałki i wytrychy są zbyt proste, pewnie kilka innych też. Najpierw przegląd wszystkich rzeczy trzymanych w ręku, potem
-  poprawki od najprostszych.
-
 ## Kolejne piętro w remoncie (właściciel, 2027-01-01)
 
 Nowe piętro nad ostatnim, w trakcie remontu.
@@ -41,10 +36,6 @@ Nowe piętro nad ostatnim, w trakcie remontu.
 ## Odkładanie rzeczy (właściciel, 2027-01-01)
 
 Każdą rzecz z ręki można odłożyć w dowolne miejsce.
-
-## Telefon (właściciel, 2027-01-01)
-
-Telefon ma wyglądać jak prawdziwy smartfon.
 
 ## Spray (właściciel, 2027-01-01)
 

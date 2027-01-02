@@ -1,5 +1,12 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.27.0
+
+- **Telefon jak smartfon** (właściciel): ekran główny z godziną i najbliższymi zajęciami, siedem aplikacji, rozmowy w dymkach. Zegar idzie z czasem gry.
+- **Nowe modele rzeczy** (właściciel): zapałki, wytrychy, młotek, nóż, łopata, gaśnica, proca, wiatrówka, fiolki, jedzenie i przybory. Ludzie też trzymają nowe telefony, kubki, butelki, kanapki, długopisy i książki.
+- **Animacje** (właściciel): pocieranie i płomień zapałki, praca wytrychem w zamku.
+- Doktor modeli sprawdził wszystkie rzeczy. Zamknięte są brzegi łopaty, papieru i procy.
+
 ## 2027-01-01 — Ostatni termin 0.26.0
 
 - **Tempo chodzenia** (właściciel): szybki krok, własny styl każdej osoby, tłum i pary znajomych. Stopy prawie nie ślizgają się po podłodze.

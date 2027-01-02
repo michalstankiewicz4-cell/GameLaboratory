@@ -56,7 +56,9 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `dyscyplina.js`, `kary.js` | uwagi i dziekan; rachunki, donosy, hałas i wypytywanie |
 | `szatnia.js`, `alarm.js`, `zamki.js` | kurtki z numerkami; ewakuacja; zacięte drzwi i wołanie o pomoc |
 | `telefon.js`, `aparat.js`, `okna.js` | okna i menu; zdjęcia; napisy, notatnik i rozmowy |
+| `smartfon.js` | wygląd telefonu gracza: obudowa, ekran główny, ikony `APKI`, nagłówek aplikacji (`rama`); treść aplikacji w `TRESC` (`telefon.js`) |
 | **Zbrodnia i ręce** | |
+| `narzedzia.js` | modele rzeczy: `MODELE` (ręka gracza, metry, trzy materiały: matowy, metal, lśniący), `RZECZY` (trzymają je też ludzie), `zapalka`; nowa rzecz = wpis tutaj |
 | `sledztwo.js`, `karetka.js`, `straz.js` | reakcje świadków, trucizny, złoczyńca, ślady, przyjazd policji; karetki; straż pożarna |
 | `dowody.js` | zdjęcia jako dowód i podłożone ślady |
 | `przesluchanie.js` | wezwania, kolejka na korytarzu, pytania, alibi, protokół i wynik |
