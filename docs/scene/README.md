@@ -371,6 +371,8 @@ i ciemniejsze, bujniejsze i suchsze łany) — powtarzania kafelka nie widać z 
   `world.streams` i `world.streamAt` — same dane, liczone przy pierwszym pytaniu; bez terenu `null`.
 - **Woda w potokach, wodospady i rozlewiska**: pole `water.streams: true` lądu albo `stage.setStreamWater(true)`. Koryto jest wcięte w grunt także dla kół
   i stóp (`terrainAt`), a `waterAt`, `waterLevel` i `isWater` znają wodę w potokach; `stage.brookAt(x, z)` — jej lustro albo `null`.
+- **Wulkan** ([`../labs/land.md`](../labs/land.md), „Volcano”): pole `volcano` lądu albo `stage.setVolcano({ on, rate, hours, pace, gas, ash })`; lawa podnosi grunt
+  (`terrainAt`), `stage.lavaAt(x, z)` mówi, jak gruba i gorąca jest w miejscu. W ▶ Graj zaczyna od stanu z ustawień, zapis gry pamięta jej czas.
 - **Stan środowiska** ([`conditions.md`](conditions.md)): `stage.setConditions(stan | null)`, `stage.conditions`,
   przyczepność kół w miejscu `stage.gripAt(x, z)`; w zachowaniach `world.conditions` i `world.gripAt`. Włącza go pole
   `conditions` zasobu „weather”.

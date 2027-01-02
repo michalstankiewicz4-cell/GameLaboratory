@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.271.0 — 2027-01-02 (lawa i dym wulkanu)
+
+- **Wulkan wybucha**: lawa spływa zboczem tam, gdzie prowadzi grunt, żarzy się w szczelinach, stygnie w czarną skorupę i staje, a następna płynie po niej.
+  W kraterze stoi jezioro lawy, nad nim unosi się dym niesiony wiatrem, a tam, gdzie lawa wpada do morza, bucha para i przybywa lądu. Wszystko jest policzone
+  z lepkości, temperatury i spadku (`js/envs/land/lava-flow.js`; źródła, założenia i porównanie z Etną: `docs/labs/land.md`, „Volcano”). Działa na WebGL i WebGPU.
+- Lawa podnosi grunt dla kół i stóp, zalewa potoki i usuwa rośliny na swojej drodze.
+- Laboratorium lądu 1.19.0: okno **Wulkan** — ile lawy, od kiedy płynie, tempo, gaz i popiół. Działa na mapach z biomem wulkanów, zapisuje się z lądem.
+- Zapis gry pamięta czas erupcji. Próby LW-01–LW-04. Edytor sceny 0.94.0, gra 0.9.0.
+
 ## Program 0.270.0 — 2027-01-01 (Ostatni termin: odkładanie rzeczy w dowolne miejsce)
 
 - Pokaz „Ostatni termin” 0.28.0. Szczegóły: `pokazy/CHANGELOG.md`.

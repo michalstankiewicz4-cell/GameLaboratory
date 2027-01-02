@@ -2,7 +2,7 @@
 // docs/scene/save.md). Woła go gra (js/engine/play.js): collectSave(g) → zapis, applySave(zapis, g) → ostrzeżenia.
 // Odtwarzanie idzie na świeżo uruchomionej grze (start bez reguł „start”): zachowania mają stan ze sceny i dostają swój
 // z zapisu — fizyka zostaje prawdziwa (ustawiany jest stan symulacji, nie warunki).
-//   g: { scene, runs, me, rules, items, destruct, weather, ui, camera, orbit, time, phase, kit (JUNK_KIT), root (scena 3D
+//   g: { scene, runs, me, rules, items, destruct, weather, volcano (scena bazowa z erupcją: volcano, seekVolcano), ui, camera, orbit, time, phase, kit (JUNK_KIT), root (scena 3D
 //        na przedmioty powstałe w grze) }
 //   Kolejność odtwarzania: świat przedmiotów (indeksy dla trzymanych przedmiotów), świat zniszczeń, zachowania, reguły,
 //   pogoda, drzewka UI gry, kamera.
@@ -70,6 +70,7 @@ export function collectSave(g, { slot = '', label = '' } = {}) {
   }
   if (g.rules) S.rules = g.rules.save();
   if (g.weather && (g.weather.on || g.weather.conditions)) S.weather = g.weather.save();
+  if (g.volcano && g.volcano.volcano) S.volcano = { time: g.volcano.volcano.time };   // lawa: sam czas — z niego wychodzi ta sama
   if (g.ui) {
     const trees = {}, points = {};
     for (const b of g.ui.def.windows.flatMap((w) => w.body || [])) {
@@ -122,6 +123,7 @@ export function applySave(S, g) {
   }
   if (S.rules && g.rules) warn.push(...g.rules.load(S.rules, { sameScene }));
   if (S.weather && g.weather) g.weather.restore(S.weather);
+  if (S.volcano && g.volcano && g.volcano.volcano) g.volcano.seekVolcano(S.volcano.time);
   const plainObj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
   if (S.ui.trees && typeof S.ui.trees === 'object' && g.ui) {
     for (const [name, t] of Object.entries(S.ui.trees)) { const ts = g.ui.tree(name); if (!t || typeof t !== 'object' || Array.isArray(t)) warn.push(`game UI tree "${name}": damaged entry in the save — skipped`); else if (ts) ts.load(t); else warn.push(`game UI tree "${name}": not in the game UI`); }

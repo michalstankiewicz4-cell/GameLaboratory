@@ -171,7 +171,7 @@ const tileSeed = (seed, i, j) => ((Math.imul(seed | 0, 73856093) ^ Math.imul(i |
 export function createVegetation(renderer, scene) {
   const wind = windUniforms(), light = plantLight();
   const group = new THREE.Group(); group.name = 'vegetation'; scene.add(group);
-  let beds = null, land = null, def = null, forest = null, grass = null, tiles = new Map(), keyNow = '', sortT = 0, time = 0, forestTex = null, species = {};
+  let beds = null, lava = null, burnt = 0, land = null, def = null, forest = null, grass = null, tiles = new Map(), keyNow = '', sortT = 0, time = 0, forestTex = null, species = {};
   const counts = () => ({ plants: forest ? forest.list.length : 0, near: forest ? forest.counts.near : 0, far: forest ? forest.counts.far : 0, tiles: tiles.size, grass: grass ? grass.userData.tufts : 0, species: { ...species } });
   function clear() {
     if (forest) { forest.dispose(); forest = null; }
@@ -201,10 +201,13 @@ export function createVegetation(renderer, scene) {
       next.set(k, byStreams(scatterArea(land.T, i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE, { ...def, forestSeed: def.seed }, tileSeed(def.seed, i, j))));
     }
     tiles = next;
-    const all = [].concat(...tiles.values()); species = {};
+    plant(); return true;
+  }
+  // wszystkie rośliny z kafelków, bez tych, które zalała lawa
+  function plant() {
+    let all = [].concat(...tiles.values()); species = {}; if (lava) { burnt = lava.covered; all = all.filter((p) => !(lava.lift(p.x, p.z) > 0.1)); }
     for (const p of all) species[p.id] = (species[p.id] || 0) + 1;
     forest.set(all);
-    return true;
   }
   return {
     group, wind: (mps = 6, dirDeg = 225) => { wind.uWind.value = Math.min(1.5, Math.max(0, mps / 16)); const a = dirDeg * Math.PI / 180; wind.uWindDir.value.set(Math.sin(a), Math.cos(a)); },
@@ -214,6 +217,8 @@ export function createVegetation(renderer, scene) {
     get forestTex() { return forestTex; },
     // koryta potoków terenu albo null
     ground(b) { if (b === beds) return; beds = b; tiles.clear(); keyNow = ''; sortT = 0; },
+    // lawa terenu (js/envs/land/lava.js) albo null: rośliny na jej drodze znikają, gdy tam dojdzie
+    lava(l) { if (l === lava) return; lava = l; burnt = 0; keyNow = ''; sortT = 0; },
     // teren sceny i ustawienia; null — bez roślin
     set(l, d) {
       const nd = d ? { ...VEG_DEFAULTS, ...d } : null;
@@ -234,7 +239,7 @@ export function createVegetation(renderer, scene) {
     update(camera, dt = 0) {
       time += dt; wind.uTime.value = time;
       if (!forest) return;
-      if ((sortT -= dt) <= 0) { sortT = 0.25; refreshTiles(camera); forest.update(camera); }
+      if ((sortT -= dt) <= 0) { sortT = 0.25; if (!refreshTiles(camera) && lava && Math.abs(lava.covered - burnt) > 4) plant(); forest.update(camera); }
     },
     // światło roślin z tego samego słońca, nieba i mgły co scena (jak w laboratorium roślin: ÷ π jak światła three)
     light(sun, hemi, fog, env = 0.8) {

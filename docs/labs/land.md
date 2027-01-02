@@ -102,6 +102,45 @@ Limits: farther than about 100 m from the camera the channel is not cut (the wat
 foot of a fall, no sound, no ice. A tributary may stand up to 0.5 m above its ground for a few metres at the junction (about 1 point in 2,000).
 Cost: about 0.3 s once per land, then 13–20 ms whenever the window moves (every 16 m of the way). Tests: `tools/quality/tests/streambed.mjs`.
 
+### Volcano (2027-01-02)
+
+On a land with the biome **Volcanoes** the highest cone erupts: lava runs from a vent below the rim, a lava lake stands in the crater, and a plume of gas
+drifts with the wind. Works the same on WebGL and WebGPU.
+
+- **In the lab**: window Volcano — on by default, seen only where the map has a volcano. **In a scene**: the land's `volcano: { on, rate, hours, pace, gas, ash }`
+  (saved with the land), or `stage.setVolcano({…})`. Lands without the field have no eruption.
+- `stage.terrainAt` includes the lava (it raises the ground), `stage.lavaAt(x, z)` → `{ rise, depth, temp, skin, speed, flow }` or null, `stage.volcano` — the numbers,
+  `resetVolcano()`, `seekVolcano(s)`. The same settings and time always give the same lava, so a game save keeps only the time.
+- Lava floods streams and removes the plants it reaches; where it enters the sea it builds new land under steam.
+
+| File | What |
+|---|---|
+| `js/envs/land/lava-flow.js` | the lava counted on a grid of 10 m in steps of 5 s: thickness, temperature, speed, crust (no Three.js, runs in node) |
+| `js/envs/land/eruption.js`, `lava.js` | its map for the terrain and its look: crust, cracks, glow |
+| `js/render/effects/volcano/plume.js` | smoke and steam; `plumeAt` — where the plume is after t seconds |
+
+| Number | Value | Source |
+|---|---|---|
+| flow between cells | Bingham fluid: ρgS·h³/3η · (1 − 3/2·a + 1/2·a³), a = τ/(ρgS·h) | the MAGFLOW / GPUFLOW family of models (Etna) |
+| erupts at, freezes at, density | 1360 K, 1143 K, 2600 kg/m³ | the same, aa lavas |
+| viscosity | melt: Giordano and Dingwell 2003, 0.05 % water; crystals: Einstein–Roscoe | the same; Harris and Rowland 2001 (FLOWGO) |
+| yield strength | 6500·φ^2.85 + 0.01·(e^(0.08·ΔT) − 1) Pa | FLOWGO; the second term after Dragoni 1989 |
+| cooling | glowing cracks and crust radiate (ε = 0.95); the crust covers 0.9·e^(−0.16·v) | FLOWGO |
+| crust temperature | 303 − 60.8·ln(hours) °C | Hon et al. 1994, Kilauea |
+| glow | Planck's law | `js/render/forge/optics.js` |
+| plume rise | radius = 0.6 · rise; stops at 2.6·(F/(u·s))^(1/3) | Briggs |
+
+**Against measurements**: on an even slope of 8° the flow reaches 53–69 % of the length measured on Etna for the same supply
+(L = 10^3.11·E^0.47, Calvari and Pinkerton 1998: 1 m³/s — 680 m against 1290 m; 10 m³/s — 2.5 km against 3.8 km). Nothing was tuned to close the gap: cells of 10 m
+spread the lava wider than a real channel a few metres across. On our islands it usually meets the sea first.
+
+Assumptions: the vent lies on the slope two crater radii from the middle, below the lowest place of the rim; the lake stands at a quarter of the crater's depth and circles at up to
+0.3 m/s; 15 % of crystals at the vent; under water lava cools 50 times faster; the glow is shown 6 times brighter than it is, as in photographs taken by day;
+the atmosphere is slightly stable (1.2·10⁻⁴ s⁻²); 300 MW of heat in the gas.
+
+Limits: one volcano at a time, within 3.2 km of it; no lava fountains, ash fall or explosions; objects, buildings and the player do not burn yet; the lava lights the ground next to it
+only roughly, and no other objects. Cost: about 1–2 s for the first 6 hours of the eruption, then a few milliseconds a second. Tests: `tools/quality/tests/lava.mjs`.
+
 ## Water bodies by region (`js/envs/land/regionkit.js`)
 
 One world, several kinds of water. A **region map** (two RGBA8 textures over the map) holds, for every texel, the weight

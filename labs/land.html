@@ -100,6 +100,19 @@
 </aside>
 <aside class="panel" data-window="conditions" data-side="right" data-title="Ground and season" data-title-pl="Grunt i pora roku">
 </aside>
+<aside class="panel" data-window="volcano" data-side="right" data-title="Volcano" data-title-pl="Wulkan">
+  <label class="chk"><input type="checkbox" id="voOn"> The highest volcano erupts</label>
+  <p class="note" id="voNone" hidden>There is no volcano on this map. Pick the biome Volcanoes (or Climate zones and another seed) in the window Map.</p>
+  <div class="stats" id="voStats"></div>
+  <h3>Settings</h3>
+  <div class="row"><span>Lava</span><input type="range" id="vo_rate" min="0.5" max="100" step="0.5"><output id="vo_rateV"></output></div>
+  <div class="row"><span>Has been flowing for</span><input type="range" id="vo_hours" min="0" max="48" step="1"><output id="vo_hoursV"></output></div>
+  <div class="row"><span>Pace</span><select id="voPace"><option value="0">stopped</option><option value="1">real time</option><option value="10">10 times faster</option><option value="60">1 minute = 1 hour</option><option value="240">1 minute = 4 hours</option></select><output></output></div>
+  <div class="row"><span>Gas from the crater</span><input type="range" id="vo_gas" min="0" max="5000" step="50"><output id="vo_gasV"></output></div>
+  <div class="row"><span>Ash in it</span><input type="range" id="vo_ash" min="0" max="1" step="0.05"><output id="vo_ashV"></output></div>
+  <div class="btns"><button type="button" id="voAgain">Start over</button></div>
+  <p class="note">The lava is counted, not drawn by hand: it runs down where the ground leads, thickens as it cools and stops; the next one runs over it. The smoke rises with the heat of the gas and drifts with the wind of the weather. Saved with the land for the scene editor.</p>
+</aside>
 <aside class="panel" id="rightPanel" data-std="perf">
   <h3>Land</h3>
   <div class="stats" id="stats"></div>

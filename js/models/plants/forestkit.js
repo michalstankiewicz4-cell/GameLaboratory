@@ -15,6 +15,7 @@ import { SPECIES, growPlant, plantMaterials, leafTexture, barkTexture, windUnifo
 import { GLSL_LAND, biomeLayers } from '../../envs/land/landkit.js';
 import { GLSL_COVER } from '../../envs/land/cover.js';
 import { GLSL_CUT } from '../../envs/land/bedcut.js';
+import { GLSL_LAVA } from '../../envs/land/lava.js';
 import { HASH_GLSL } from '../../core/hash.js';
 
 export function plantLight() {
@@ -215,7 +216,7 @@ export function grassField(landU, biome, wind, light, { R = 45, spacing = 0.6, r
     tForest: { value: forest || biome }, uForestOn: { value: forest ? 1 : 0 } };
   const m = new THREE.ShaderMaterial({
     uniforms: u, side: THREE.DoubleSide,
-    vertexShader: GLSL_LAND + GLSL_COVER + GLSL_CUT + /* glsl */`
+    vertexShader: GLSL_LAND + GLSL_COVER + GLSL_CUT + GLSL_LAVA + /* glsl */`
       attribute vec4 aOff; attribute float aT;
       uniform sampler2D tBiome, tBiome2, tBiome3; uniform vec4 uGrass;   // biome weights (RegionKit); radius, density 0..1, relief, -
       uniform sampler2D tForest; uniform float uForestOn;     // forest cover: little grass on the litter under the trees
@@ -235,7 +236,7 @@ ${HASH_GLSL}
         if (uForestOn > 0.5) dens *= 1.0 - 0.85 * smoothstep(0.15, 0.6, texture2D(tForest, (base + uLandOff) / uLand.x).r);
         float rel = h / max(1.0, uGrass.z);
         float high = rel * (bw.r + bw.a + bw2.g * 1.15 + bw2.r) + rel * 0.3 * (bw.g + bw.b + bw2.b + bw2.a + bw3.r + bw3.g) + rel * bw3.b;   // no grass on the snowy heights
-        float keep = step(aOff.w, dens) * step(0.15, bed.y) * smoothstep(0.35, 0.9, h) * (1.0 - smoothstep(0.55, 0.8, slope)) * (1.0 - smoothstep(0.5, 0.65, high));
+        float keep = step(aOff.w, dens) * step(0.15, bed.y) * step(lavaAt(base + uLandOff).r, 0.05) * smoothstep(0.35, 0.9, h) * (1.0 - smoothstep(0.55, 0.8, slope)) * (1.0 - smoothstep(0.5, 0.65, high));
         float d = length(base - cameraPosition.xz);
         float sc = keep * smoothstep(uGrass.x, uGrass.x * 0.7, d);
         float H = (dot(bw, vec4(0.45, 0.6, 0.32, 0.35)) + dot(bw2, vec4(0.16, 0.25, 0.7, 0.95)) + dot(bw3.rgb, vec3(0.65, 0.7, 0.25))) * (0.6 + 0.8 * hash12(base));

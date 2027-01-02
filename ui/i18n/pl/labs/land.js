@@ -33,6 +33,12 @@ window.LabPL.add({ "Not loaded:": "Nie wczytano:", "Loaded": "Wczytano" }, { fra
 // bieg potoków (js/labs/land/streams-view.js)
 window.LabPL.add({
   "Streams": "Potoki", "Together": "Razem", "Longest": "Najdłuższy", "Largest at its mouth": "Największy przy ujściu", "Its catchment": "Jego zlewnia",
+  "The highest volcano erupts": "Najwyższy wulkan wybucha",
+  "There is no volcano on this map. Pick the biome Volcanoes (or Climate zones and another seed) in the window Map.": "Na tej mapie nie ma wulkanu. W oknie „Mapa” wybierz biom Wulkany (albo Strefy klimatu i inne ziarno).",
+  "Lava": "Lawa", "Has been flowing for": "Płynie już od", "stopped": "stoi", "10 times faster": "10 razy szybciej", "Gas from the crater": "Gaz z krateru", "Ash in it": "Popiół w gazie",
+  "Flowing for": "Płynie od", "Reached": "Doszła na", "Covered": "Zalała",
+  "The lava is counted, not drawn by hand: it runs down where the ground leads, thickens as it cools and stops; the next one runs over it. The smoke rises with the heat of the gas and drifts with the wind of the weather. Saved with the land for the scene editor.":
+    "Lawa jest policzona, nie narysowana: spływa tam, gdzie prowadzi grunt, stygnąc gęstnieje i staje, a następna płynie po niej. Dym wznosi się tym wyżej, im gorętszy gaz, i idzie z wiatrem pogody. Zapisuje się z lądem dla edytora sceny.",
   "Water in the streams": "Woda w potokach", "Ponds": "Rozlewiska",
   "Show the courses on the land": "Pokaż bieg na terenie",
   "Where rain runs down this land: the springs, the course, the average flow and the size of the stream. The water follows these numbers: it cuts its channel into the ground, steep streams fall in steps and waterfalls, hollows on the way fill into ponds.":

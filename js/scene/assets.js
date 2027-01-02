@@ -65,7 +65,7 @@ export const KEY = 'gameLab.assets.v1';
 
 export const ASSET_KINDS = {
   sea: { label: 'Sea', labelPl: 'Morze', lab: 'labs/water.html', keys: ['Hs', 'Lp', 'chop', 'spread', 'n', 'dir', 'deep', 'scatter', 'shine', 'ripples', 'crest', 'reflect'] },
-  land: { label: 'Land', labelPl: 'Ląd', lab: 'labs/land.html', keys: ['map', 'water'] },
+  land: { label: 'Land', labelPl: 'Ląd', lab: 'labs/land.html', keys: ['map', 'water', 'volcano'] },
   weather: { label: 'Weather and light', labelPl: 'Pogoda i światło', lab: 'labs/look.html', keys: ['weather', 'coverage', 'density', 'scale', 'haze', 'wind', 'rain', 'vis', 'lightning', 'time', 'sunEl', 'sunAz', 'moon', 'cycle', 'tornado', 'cyclone', 'conditions'] },
   look: { label: 'Camera look', labelPl: 'Wygląd kamery', lab: 'labs/filters.html', keys: ['exposure', 'autoExposure', 'autoTarget', 'tone', 'contrast', 'saturation', 'vibrance', 'temperature', 'tint', 'bloom', 'vignette', 'grain', 'ca', 'distortion', 'droplets', 'dirt', 'glare', 'sharpen'] },
   sky: { label: 'Space sky', labelPl: 'Niebo kosmosu', lab: 'labs/bodies.html', keys: null },   // null: każda liczba

@@ -126,7 +126,7 @@ export function createPlay(store, world, controls, actions, events) {
       },
       events: (n) => (events ? events.history(n) : []) } });
   // stan gry dla zapisu (js/engine/game-save.js)
-  const gameState = () => ({ scene: store.scene, runs, me, rules, items, destruct, weather, ui: playUI.ui, camera: world.camera, orbit: controls.orbit,
+  const gameState = () => ({ scene: store.scene, runs, me, rules, items, destruct, weather, volcano: world.stage, ui: playUI.ui, camera: world.camera, orbit: controls.orbit,
     time: gameT, phase, kit: JUNK_KIT, root: world.root });
   // sygnały zachowań: signals() co klatkę; zmiana — zdarzenie „signal” { object, name, signal, on } (reguły, dziennik, API)
   // silent — tylko zapamiętanie (po wczytaniu zapisu: sygnał, który trwał w chwili zapisu, to nie nowe zdarzenie)
@@ -364,6 +364,7 @@ export function createPlay(store, world, controls, actions, events) {
     music.start(store.scene.env);
     weather.start(store.scene.env);
     if (world.stage.resetTornado) world.stage.resetTornado();   // tornado z pogody sceny — od miejsca startu
+    if (world.stage.resetVolcano) world.stage.resetVolcano();   // lawa — od stanu z ustawień lądu
     if (window.LabLog) window.LabLog.add('info', 'Play: ' + runs.length + ' object(s), controlling ' + me.obj.name);
     // menu startowe UI gry (definicja: „start”) — gra czeka, aż gracz ją zacznie (np. „Nowa gra” → resume)
     savesToUI();

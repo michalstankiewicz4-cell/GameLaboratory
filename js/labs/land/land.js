@@ -22,6 +22,8 @@ import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { wholeOf } from '../shared/saved.js';
 import { conditionsWindow } from '../shared/conditions-window.js';
 import { createStreamsView } from './streams-view.js';
+import { volcanoWindow } from './volcano-window.js';
+import { cleanVolcano } from '../../envs/land/lava.js';
 import { landSave, landMap, landWater, readSave } from '../shared/lab-saves.js';
 import { createRenderer } from '../../render/renderer.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -87,6 +89,7 @@ function clearAt(x, z, hd, minDepth = DRAUGHT + 0.5) {
 }
 
 /* ---------------- stream courses (stage.streams): numbers, the chart, lines on the land ---------------- */
+const volcano = volcanoWindow({ stage, get: () => S.volcano, set: (o) => { S.volcano = o; save(); } });   // erupcja (js/envs/land/eruption.js)
 const streamsView = createStreamsView({ scene, stage, box: $('streamStats'), toggle: $('streamLines') });
 
 /* ---------------- map (re)generation ---------------- */
@@ -110,7 +113,7 @@ const generateShown = () => { const no = ++genNo, stale = () => no !== genNo; re
 const genFail = (e) => { $('status').textContent = e.message; if (window.LabLog) window.LabLog.add('error', `Land: ${e.message}`); };
 const generateSaved = () => { save(); return generateShown().catch(genFail); };
 function genTextures() {
-  stage.setWorld(T);   // height, region and biome textures; ice, oil, buoys
+  T.volcano = S.volcano; stage.setWorld(T);   // height, region and biome textures; ice, oil, buoys
 }
 // planeta bez atmosfery (Luna, Mercury): niebo kosmosu — ciało nieba BodyKit („Deep field”) i odbicia ShipKit, jak
 // w edytorze sceny; z atmosferą scena bazowa barwi niebo dzienne jej odcieniem (stage.js, tintAtmosphere)
@@ -135,7 +138,7 @@ function genRest() {
   $('biomeBlend').disabled = S.water.biome !== 'zones' && S.water.biome !== 'climate';
   $('biomeShare').replaceChildren(...BIOME_ORDER.filter((b) => T.biomes.share[b] > 0.005).flatMap((b) => [el('span', { textContent: BIOMES[b].label.replace(/ \(.*/, '') }), el('b', { textContent: `${(T.biomes.share[b] * 100).toFixed(0)} %` })]));
   const sh = T.regions.share;
-  streamsView.set();
+  streamsView.set(); volcano.show();
   $('riverNote').hidden = !(SHAPES[S.map.shape] || {}).fluvial || !['single', 'mixed'].includes(S.water.layout) || !!S.map.planet;
   for (const k of ['shape', 'land', 'wrap']) $(k).disabled = !['single', 'mixed'].includes(S.water.layout);
   $('body').disabled = S.water.layout !== 'single'; $('rivers').disabled = $('ice').disabled = S.water.layout !== 'mixed';
@@ -273,7 +276,7 @@ function fillLand(sel) {
 }
 $('landSave').onclick = () => {
   const n = $('landName').value.trim(); if (!n) { $('landNote').textContent = 'Give the land a name first.'; return; }
-  const ok = saveAsset('land', n, { map: { ...S.map }, water: { ...S.water } });
+  const ok = saveAsset('land', n, { map: { ...S.map }, water: { ...S.water }, volcano: { ...S.volcano } });
   $('landNote').textContent = ok ? `Saved "${n}". The scene editor offers it for the surface Land.` : 'The browser did not let me save.';
   fillLand(n);
 };
@@ -283,21 +286,21 @@ function showLand() {
   for (const [k, f] of Object.entries(wfmt)) { $(k).value = S.water[k]; $(k + 'V').textContent = f(S.water[k]); }
   for (const k of ['shape', 'size', 'res', 'barrier']) $(k).value = String(S.map[k]);
   $('wrap').value = S.map.wrap ? '1' : '0'; $('seed').value = S.map.seed; $('planet').value = S.map.planet || '';
-  $('layout').value = S.water.layout; $('body').value = S.water.body; $('biome').value = S.water.biome; $('streamWater').checked = S.water.streams; showNote();
+  $('layout').value = S.water.layout; $('body').value = S.water.body; $('biome').value = S.water.biome; $('streamWater').checked = S.water.streams; volcano.fill(); showNote();
 }
 $('landLoad').onclick = async () => {
   const n = $('landList').value, a = n && getAsset('land', n); if (!a || typeof a !== 'object') return;
-  const was = [S.map, S.water]; clearTimeout(genTimer);
-  S.map = landMap(a.map); S.water = landWater(a.water); showLand();   // złe pola — domyślne (blend 1e16 nie zawiesi generatora)
+  const was = [S.map, S.water, S.volcano]; clearTimeout(genTimer);
+  S.map = landMap(a.map); S.water = landWater(a.water); S.volcano = cleanVolcano(a.volcano); showLand();   // złe pola — domyślne (blend 1e16 nie zawiesi generatora)
   $('landNote').textContent = '';
   try { if (!await generateShown()) return; save(); $('landName').value = n; $('landNote').textContent = `Loaded "${n}".`; }   // potwierdzenie i zapis dopiero, gdy ląd stoi
-  catch (e) { [S.map, S.water] = was; showLand(); $('landNote').textContent = `Not loaded: ${e.message}`; }
+  catch (e) { [S.map, S.water, S.volcano] = was; showLand(); $('landNote').textContent = `Not loaded: ${e.message}`; }
 };
 $('landDel').onclick = () => { const n = $('landList').value; if (!n) return; if (!removeAsset('land', n)) { $('landNote').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillLand(); $('landNote').textContent = `Deleted "${n}".`; };
 $('streamWater').checked = S.water.streams; $('streamWater').onchange = () => { S.water.streams = T.streamWater = $('streamWater').checked; save(); stage.setStreamWater(S.water.streams); streamsView.set(); };
 fillLand(); onAssetsChange(() => fillLand($('landList').value));
 // cała mapa: teren i wody z rzekami, lodem i biomami
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ map: S.map, water: S.water }, null, 1)); $('copied').textContent = 'Copied. Paste it into the chat to keep this map.'; } catch { $('copied').textContent = 'Clipboard blocked by the browser.'; } };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ map: S.map, water: S.water, volcano: S.volcano }, null, 1)); $('copied').textContent = 'Copied. Paste it into the chat to keep this map.'; } catch { $('copied').textContent = 'Clipboard blocked by the browser.'; } };
 
 /* ---------------- cameras ---------------- */
 const orbit = createOrbit({ yaw: 2.6, pitch: 0.16, dist: 190 , pitchMin: -0.05, pitchMax: 1.45, distMin: 30, distMax: 9000, rot: 0.005, tilt: 0.004, zoom: 0.0011 });
@@ -425,7 +428,7 @@ function frame(now) {
     statT = now;
     $('stats').replaceChildren(...[['Terrain grid', stage.terrain.triangles.toLocaleString('en')], ['Camera', `${Math.round(camera.position.y)} m up`]]
       .flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: String(b) })]));
-    drawChart();
+    drawChart(); volcano.show();
   }
   requestAnimationFrame(frame);
 }

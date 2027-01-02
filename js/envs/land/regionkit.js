@@ -356,13 +356,18 @@ function boxBlur(a, N, C, r, wrap) {
 // (na mapie z jedną komórką — zawsze);
 // zbocze wklęsłe, krater na szczycie z niskim wałem; wysokość względem rzeźby terenu (R)
 const hash3 = (i, j, s) => { let h = Math.imul(i | 0, 374761393) ^ Math.imul(j | 0, 668265263) ^ Math.imul(s | 0, 2246822519 | 0); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function coneAt(ci, cj, n, S, R, seed) {   // stożek komórki (ci, cj) albo null
+  const wi = ((ci % n) + n) % n, wj = ((cj % n) + n) % n;
+  if (n > 1 && hash3(wi, wj, seed + 1) > 0.7) return null;                  // mała mapa (jedna komórka): zawsze jeden stożek
+  const rc = (0.32 + 0.16 * hash3(wi, wj, seed + 4)) * S / n;
+  return { ox: ci + 0.25 + 0.5 * hash3(wi, wj, seed + 2), oy: cj + 0.25 + 0.5 * hash3(wi, wj, seed + 3), rc, Hc: R * (0.8 + 0.7 * hash3(wi, wj, seed + 5)) };
+}
+const coneCells = (S) => Math.max(1, Math.round(S / 3500));
 function volcanoAt(u, v, S, R, seed) {
-  const n = Math.max(1, Math.round(S / 3500)), cx = u * n, cy = v * n; let top = 0;
+  const n = coneCells(S), cx = u * n, cy = v * n; let top = 0;
   for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-    const ci = Math.floor(cx) + di, cj = Math.floor(cy) + dj, wi = ((ci % n) + n) % n, wj = ((cj % n) + n) % n;
-    if (n > 1 && hash3(wi, wj, seed + 1) > 0.7) continue;                     // mała mapa (jedna komórka): zawsze jeden stożek
-    const ox = ci + 0.25 + 0.5 * hash3(wi, wj, seed + 2), oy = cj + 0.25 + 0.5 * hash3(wi, wj, seed + 3);
-    const d = Math.hypot(cx - ox, cy - oy) * S / n, rc = (0.32 + 0.16 * hash3(wi, wj, seed + 4)) * S / n, Hc = R * (0.8 + 0.7 * hash3(wi, wj, seed + 5));
+    const c = coneAt(Math.floor(cx) + di, Math.floor(cy) + dj, n, S, R, seed); if (!c) continue;
+    const { ox, oy, rc, Hc } = c, d = Math.hypot(cx - ox, cy - oy) * S / n;
     if (d >= rc) continue;
     const rCr = rc * 0.07;
     let hv = Hc * Math.pow(1 - d / rc, 1.7);
@@ -370,6 +375,15 @@ function volcanoAt(u, v, S, R, seed) {
     top = Math.max(top, hv);
   }
   return top;
+}
+// stożki terenu: środek, promień i promień krateru [m] — tam, gdzie biom wulkanów ma przewagę (lawa: js/envs/land/lava-flow.js)
+export function volcanoCones(T) {
+  const S = T.size, n = coneCells(S), R = Math.max(T.relief, 60), seed = (T.seed | 0) + 70, out = [];
+  for (let cj = 0; cj < n; cj++) for (let ci = 0; ci < n; ci++) {
+    const c = coneAt(ci, cj, n, S, R, seed); if (!c) continue;
+    const x = c.ox * S / n, z = c.oy * S / n; if (biomeAt(T, x, z).volcanic > 0.5) out.push({ x, z, r: c.rc, crater: c.rc * 0.07 });
+  }
+  return out;
 }
 function applyBiomes(T, o) {
   const N = T.res, h = T.h, K = BIOME_ORDER.length, bw = new Float32Array(N * N * K), seed = (T.seed | 0) + 70, S = T.size;

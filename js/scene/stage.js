@@ -8,6 +8,9 @@ import { findStreams, streamAt } from '../envs/land/streams.js';
 import { createBeds } from '../envs/land/streambed.js';   // koryta potoków: progi, lustro wody
 import { createCutWindow } from '../envs/land/bedcut.js';
 import { createStreamWater } from '../envs/water/streamwater.js';
+import { createEruption, volcanoOf } from '../envs/land/eruption.js';   // wulkan: lawa
+import { cleanVolcano } from '../envs/land/lava.js';
+import { createPlume } from '../render/effects/volcano/plume.js';   // i dym
 import { biomeTexture, regionTextures, regionUniforms, setRegions, calmAt, GLSL_REGIONS } from '../envs/land/regionkit.js';
 import { waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, hullTexture, LOOKS, SEAS } from '../envs/water/waterkit.js';
 import { createVegetation } from '../models/plants/vegetation.js';
@@ -104,12 +107,14 @@ ${HASH_GLSL}
   const cover = createCover(); coverMaterial(grass.material, cover.uniforms);   // mokra ziemia, kałuże, śnieg i zaspy ze stanu środowiska
   // woda w potokach (setStreamWater; pole streams wód terenu): koryta wcięte w teren, woda i rozlewiska
   const cut = createCutWindow(); let beds = null, brooks = null;
+  let lava = null, plume = null, crater = null;   // erupcja (setVolcano): lawa, dym i para
   // grunt terenu razem z korytem potoku i zaspą (przy wodzie zaspy nie ma — jak landY w LandKit)
   const surf = (x, z) => {
-    let y = sampleHeight(land.T, x, z); if (y <= 0) return y; const lift = cond ? cover.lift(land.T, x, z, y) : 0; if (!beds) return y + lift;
+    let y = sampleHeight(land.T, x, z); if (lava) { const r = lava.lift(x, z); if (r > 0.5) return y + r; y += r; }
+    if (y <= 0) return y; const lift = cond ? cover.lift(land.T, x, z, y) : 0; if (!beds) return y + lift;
     const b = beds.at(x, z); if (!b) return y + lift; const e = Math.min(1, Math.max(0, (b.edge - 0.5) / 3.5)); return y - b.cut + lift * e * e * (3 - 2 * e);
   };
-  const brookAt = (x, z) => { if (!beds || !land || surfaceKind !== 'land') return null; const y = beds.level(x, z); return y > 0.02 ? y : null; };   // lustro potoku albo rozlewiska; przy morzu — morze
+  const brookAt = (x, z) => { if (!beds || !land || surfaceKind !== 'land') return null; const y = beds.level(x, z); return y > 0.02 && !(lava && lava.lift(x, z) > 0.3) ? y : null; };   // lustro potoku albo rozlewiska; przy morzu — morze
   const ground = new THREE.Mesh(groundGeo, grass.material);
   ground.receiveShadow = true; ground.visible = false; scene.add(ground);
 
@@ -164,7 +169,7 @@ ${HASH_GLSL}
   // roślinność: na terenie lądu (nie na płaskim gruncie ani morzu); bez ustawień — usunięta
   function applyVeg() {
     if (!vegDef || !land) { if (veg) { veg.dispose(); veg = null; } if (land) land.tm.setForest(null); return; }
-    if (!veg) veg = createVegetation(renderer, scene); veg.ground(beds);
+    if (!veg) veg = createVegetation(renderer, scene); veg.ground(beds); veg.lava(lava);
     if (cond) leafSeen = cond.now.leaf;
     veg.set({ T: land.T, uniforms: land.tm.uniforms, btex: land.btex }, cond ? { ...vegDef, season: cond.now.leaf } : vegDef);   // liście z pory roku sceny
     veg.visible = surfaceKind === 'land';
@@ -188,6 +193,15 @@ ${HASH_GLSL}
   // to samo tłumienie fal co w shaderze wody: teren albo płycizny budowli (mapa = świat + uLandOff)
   const calm = (x, z) => { const o = WU.uLandOff.value; return calmAt(land ? land.T : shore.T, x + o.x, z + o.y); };
   const seaAt = (x, z) => heightAt(waves, x, z, t, shift, land || shore ? calm : null);
+  // dym z krateru i para znad lawy w morzu: z wiatrem pogody
+  function blowPlume(camera) {
+    const on = surfaceKind === 'land' && !space; plume.visible = on; if (!on) return;
+    const F = lava.flow, o = land.tm.uniforms.uLandOff.value, L = land.T.wrap ? land.T.size : 0, near = (v, c) => (L ? v - Math.round((v - c) / L) * L : v), at = (x, y, z) => [near(x - o.x, camera.position.x), y, near(z - o.y, camera.position.z)];
+    plume.set([{ at: at(F.lake.x, F.lake.y + F.lake.r * 0.5, F.lake.z), r: Math.max(12, F.lake.r * 0.45), heat: lava.opts.gas, ash: lava.opts.ash, glow: 1, life: 260, puffs: 360 },
+      ...lava.steam().map((s) => ({ at: at(s.x, 1, s.z), r: 14, heat: 2 * Math.min(40, s.cells), ash: 0, glow: 0.25, life: 120, puffs: 110 }))]);
+    plume.update(t, camera, stage.weatherWind(WIND3) && [WIND3[0], WIND3[2]]);
+  }
+  const WIND3 = [0, 0, 0];
   const stage = {
     skyU, WU, sun, hemi, water, ground, sky, setSea, setWaterDetail, get waterDetail() { return waterDetail; },
     // wiatr [m/s] dla dryfu chmur (null — stały, wolny dryf)
@@ -241,11 +255,11 @@ ${HASH_GLSL}
     // grunt. Teren z wodami (morze, fiordy, jeziora, rzeki) i biomami; morze sceny zna teren (płycizny, przybój, fale
     // gasnące przy brzegu, barwy i prądy wód RegionKit, lód, olej). Generowanie trwa (siatka 512² — około sekundy).
     // ląd z planety (def.map.planet = 'grupa/ciało', js/envs/land/planet.js) — potrzebuje BodyKit (loadSpace())
-    setLand(def) { stage.setWorld(def ? worldFor(renderer, def.map || {}, def.water || {}) : null); },
+    setLand(def) { const T = def ? worldFor(renderer, def.map || {}, def.water || {}) : null; if (T && def.volcano) T.volcano = def.volcano; stage.setWorld(T); },
     // świat już wygenerowany (generateWorld z RegionKit) albo null; ten sam świat ponownie — tylko odświeżenie tekstur
     setWorld(T) {
       if (T) clearShore();
-      if (!T || !land || land.T !== T) stage.setStreamWater(false);
+      if (!T || !land || land.T !== T) { stage.setStreamWater(false); stage.setVolcano(null); }
       if (!T) {
         if (land) {
           scene.remove(land.tm.group); land.tm.group.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } });
@@ -276,7 +290,7 @@ ${HASH_GLSL}
       const was = atmo; atmo = land && land.T.atmo && !land.T.atmo.airless ? land.T.atmo : null;
       stage.setSurface(surfaceKind);
       if (was !== atmo) stage.setLight(lightId);
-      if (T) stage.setStreamWater(!!T.streamWater);
+      if (T) { stage.setStreamWater(!!T.streamWater); stage.setVolcano(T.volcano || null); }
       if (veg || vegDef) applyVeg();
       if (rocks || rocksDef) applyRocks();
     },
@@ -290,6 +304,23 @@ ${HASH_GLSL}
       }
       if (veg) veg.ground(beds); if (rocks) rocks.ground(beds);   // rośliny i kamienie: na brzegach, nie w wodzie
     },
+    // erupcja wulkanu na terenie z biomem wulkanów: { on, rate, hours, pace, gas, ash } (js/envs/land/lava.js) albo null. Lawa podnosi grunt (terrainAt),
+    // zalewa potoki i rośliny; zwraca true, gdy na tym lądzie jest co wybuchać
+    setVolcano(def) {
+      const o = def ? cleanVolcano(def) : null, V = o && o.on && land ? volcanoOf(land.T) : null;
+      if (V && lava && crater.x === V.x && crater.z === V.z && lava.opts.rate === o.rate && lava.opts.hours === o.hours) {   // tempo, gaz i popiół — w miejscu, lawa płynie dalej
+        Object.assign(lava.opts, o); if (plume && !(o.gas > 0)) { plume.dispose(); plume = null; } else if (!plume && o.gas > 0) plume = createPlume(scene, { uniforms: WU }); return true;
+      }
+      if (lava) { lava.dispose(); lava = null; } if (plume) { plume.dispose(); plume = null; } crater = null;
+      if (V) { lava = createEruption(land.T, V, o); crater = V; if (o.gas > 0) plume = createPlume(scene, { uniforms: WU }); }
+      if (land) land.tm.setLava(lava); if (veg) veg.lava(lava);
+      return !!V;
+    },
+    get volcano() { return lava ? { ...lava.opts, x: crater.x, z: crater.z, vent: lava.flow.vent, lake: lava.flow.lake, reach: lava.flow.reach, volume: lava.flow.volume, covered: lava.covered * lava.flow.cell ** 2, time: lava.time, puffs: plume ? plume.count : 0 } : null; },
+    resetVolcano() { if (lava) lava.reset(); },          // ▶ Graj i Stop: od stanu z ustawień
+    seekVolcano(s) { if (lava) lava.seek(s); },         // zapis gry: czas erupcji [s]
+    // lawa w miejscu: { rise, depth [m], temp, skin [°C], speed [m/s], flow } albo null
+    lavaAt: (x, z) => (lava && surfaceKind === 'land' ? lava.at(x, z) : null),
     get streamWater() { return beds ? { ...brooks.counts } : null; },
     brookAt,   // lustro wody w potoku albo rozlewisku w tym miejscu [m] albo null
     // roślinność krajobrazu na terenie lądu: zasób „vegetation” z laboratorium roślin ({ density, grass, … }) albo null;
@@ -438,6 +469,7 @@ ${HASH_GLSL}
     tick(dt) {
       // zegar: między kolejnymi setLight (co pół sekundy — barwy i odbicia) słońce sunie płynnie
       if (cond && cond.clock && sunShines && !space) { const s = cond.sun(); sunVector(s.sunEl, s.sunAz, sunDir); sun.position.copy(sun.target.position).addScaledVector(sunDir, 220); WU.uSun.value.copy(sunDir); skyU.uSkySun.value.copy(sunDir); }
+      if (lava && surfaceKind === 'land') lava.tick(dt);
       t += dt; shift += shiftSpeed * dt; lastDt = dt; cycG += dt;
       WU.uTime.value = t; WU.uShift.value = shift;
       const k = stage.wind == null ? 1 : stage.wind * 0.3;
@@ -454,6 +486,7 @@ ${HASH_GLSL}
       if (cond || cover.uniforms.uCvOn.value) cover.set(space ? null : cond, land && surfaceKind === 'land' ? land.T : null, windDir || [-clouds[0], -clouds[1]]);
       if (land && land.tm.group.visible) land.tm.update(camera);
       if (brooks) brooks.update(camera);
+      if (plume) blowPlume(camera);
       if (veg && surfaceKind === 'land') veg.update(camera, lastDt);
       if (rocks && surfaceKind === 'land') rocks.update(camera, lastDt);
       if (opts.fogHeight && !space) { const f = fogBase / (1 + Math.max(0, camera.position.y - 40) / 300); scene.fog.density = f; WU.uFogDen.value = f; }

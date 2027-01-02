@@ -21,6 +21,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { carveRivers } from './fluvial.js';
 import { GLSL_COVER, coverUniforms } from './cover.js';
 import { GLSL_CUT, cutUniforms } from './bedcut.js';
+import { GLSL_LAVA, lavaUniforms } from './lava.js';
 
 /* ---------------- noise (periodic: every octave repeats across the map) ---------------- */
 function hash2(ix, iy, seed) {
@@ -292,7 +293,7 @@ export function setLand(u, T, tex) {
 // wokół niej; jej brzeg leży na prostych krawędziach tamtej siatki, więc nie ma szpar
 const GLSL_RISE = /* glsl */`
 uniform vec4 uSnap;
-float landY(vec2 xz, float h, vec2 cut) { return h - cut.r + cvLift(xz + uLandOff, h) * smoothstep(0.5, 4.0, cut.g); }
+float landY(vec2 xz, float h, vec2 cut) { float lava = lavaAt(xz + uLandOff).r, free = 1.0 - smoothstep(0.0, 0.5, lava); return h + lava + (cvLift(xz + uLandOff, h) * smoothstep(0.5, 4.0, cut.g) - cut.r) * free; }   // lawa zalewa koryto, śniegu na niej nie ma
 float landY(vec2 xz) { return landY(xz, landH(xz), cutAt(xz + uLandOff)); }
 float landRise(vec2 xz, float h, vec2 cut) {
   vec2 d = abs(xz - uSnap.xy);
@@ -308,6 +309,7 @@ const TERRAIN_VERT_HEAD = /* glsl */`
 ${GLSL_LAND}
 ${GLSL_COVER}
 ${GLSL_CUT}
+${GLSL_LAVA}
 uniform float uDrop;                               // the far grid sits a little lower, so the fine grid wins where they overlap
 ${GLSL_RISE}
 varying vec3 vLandP; varying vec3 vLandN; varying vec2 vLandQ;
@@ -319,12 +321,15 @@ const TERRAIN_VERT_NORMAL = /* glsl */`
   vec3 objectNormal = normalize(vec3(landH(lxz - vec2(e, 0.0)) - landH(lxz + vec2(e, 0.0)), 2.0 * e, landH(lxz - vec2(0.0, e)) - landH(lxz + vec2(0.0, e))));
   vLandQ = lxz + uLandOff; vec2 lcut = cutAt(vLandQ);
   if (lcut.r > 0.0) objectNormal = normalize(objectNormal / objectNormal.y + vec3(cutAt(vLandQ + vec2(0.5, 0.0)).r - cutAt(vLandQ - vec2(0.5, 0.0)).r, 0.0, cutAt(vLandQ + vec2(0.0, 0.5)).r - cutAt(vLandQ - vec2(0.0, 0.5)).r));
-  vLandN = objectNormal; vLandP = vec3(lxz.x, lh - lcut.r, lxz.y);
+  float lavaUp = lavaAt(vLandQ).r;
+  if (lavaUp > 0.0) objectNormal = normalize(objectNormal / objectNormal.y + vec3(lavaAt(vLandQ - vec2(5.0, 0.0)).r - lavaAt(vLandQ + vec2(5.0, 0.0)).r, 0.0, lavaAt(vLandQ - vec2(0.0, 5.0)).r - lavaAt(vLandQ + vec2(0.0, 5.0)).r) / 10.0);
+  vLandN = objectNormal; vLandP = vec3(lxz.x, lh - lcut.r + lavaUp, lxz.y);
 `;
 const TERRAIN_FRAG_HEAD = /* glsl */`
 ${GLSL_LAND}
 ${GLSL_COVER}
 ${GLSL_CUT}
+${GLSL_LAVA}
 uniform vec3 uHole; uniform float uRelief, uTime;
 uniform sampler2D tSky; uniform float uSkyOcc;     // sky visibility (skyTexture) and how strongly it darkens the sky's light
 uniform sampler2D tForest; uniform float uForestOn, uSeason;   // forest cover (r) and its conifer share (g) — litter under the trees
@@ -543,12 +548,14 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
     c = mix(c, cob, inBed); float wetB = 1.0 - smoothstep(0.0, 0.35, brook.y + (s1 - 0.5) * 0.4);
     c *= 1.0 - 0.45 * wetB; rough = mix(rough, mix(0.85, 0.25, wetB), inBed); rk = mix(rk, 0.8, inBed); cvS *= 1.0 - inBed;
   }
+  vec4 lavaE = lavaGround(c, rough, q, fd); cvS *= 1.0 - lavaE.a; rk = mix(rk, 1.0, lavaE.a); soft *= 1.0 - lavaE.a; sd *= 1.0 - lavaE.a;   // lawa: żar i skorupa (lava.js)
   diffuseColor.rgb = c;
   // the normal per pixel from the heightmap (the vertex grid is 4 texels wide far away) and, close up, a fine relief of
   // the ground — tufts and stones, stronger and sharper on rock — so the shape of the ground reads under any light
   float le = uLand.x / uLand.y;
   vec3 lnN = normalize(vec3(landH(vLandP.xz - vec2(le, 0.0)) - landH(vLandP.xz + vec2(le, 0.0)), 2.0 * le, landH(vLandP.xz - vec2(0.0, le)) - landH(vLandP.xz + vec2(0.0, le))));
   lnN = normalize(lnN + vec3(cutG.x, 0.0, cutG.y) * lnN.y);
+  if (lavaE.a > 0.0) lnN = normalize(lnN + vec3(lavaAt(q - vec2(4.0, 0.0)).r - lavaAt(q + vec2(4.0, 0.0)).r, 0.0, lavaAt(q - vec2(0.0, 4.0)).r - lavaAt(q + vec2(0.0, 4.0)).r) / 8.0 * lnN.y);
   vec3 lnB = lnN;
   if (cvS.x > 0.0) {   // the drifts' own slopes
     vec4 dh = vec4(cvLift(q - vec2(le, 0.0), hh), cvLift(q + vec2(le, 0.0), hh), cvLift(q - vec2(0.0, le), hh), cvLift(q + vec2(0.0, le), hh));
@@ -585,6 +592,8 @@ function terrainMaterial(lu, extra) {
     sh.fragmentShader = TERRAIN_FRAG_HEAD + sh.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + TERRAIN_FRAG_COLOR)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= 1.0 - 0.85 * lavaE.a; material.specularColorBlended *= 1.0 - 0.85 * lavaE.a; material.specularF90 *= 1.0 - 0.85 * lavaE.a;')   // gruz skorupy sam się zasłania: prawie bez odbicia nieba
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lavaE.rgb;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize((viewMatrix * vec4(lnN, 0.0)).xyz);')
       // the sky's light (and its reflection) by how much sky the ground sees; the sun a little too (cavities and the
       // floors of gullies are lit by less of it — they also hide in their own small shadows), so the relief reads at noon
@@ -603,7 +612,7 @@ function terrainDepthMaterial(lu, extra) {
   const u = { ...lu, ...extra };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
-    sh.vertexShader = GLSL_LAND + GLSL_COVER + GLSL_CUT + 'uniform float uDrop;\n' + GLSL_RISE + sh.vertexShader.replace('#include <begin_vertex>',
+    sh.vertexShader = GLSL_LAND + GLSL_COVER + GLSL_CUT + GLSL_LAVA + 'uniform float uDrop;\n' + GLSL_RISE + sh.vertexShader.replace('#include <begin_vertex>',
       'vec2 lxz = (modelMatrix * vec4(position, 1.0)).xz; float lh = landH(lxz); vec3 transformed = vec3(position.x, landRise(lxz, lh, cutAt(lxz + uLandOff)) - uDrop, position.z);');
   };
   m.customProgramCacheKey = () => 'landkit-depth';
@@ -624,6 +633,7 @@ export function terrainMeshes(T, tex, opt = {}) {
   if (opt.uniforms) setLand(lu, T, tex);
   Object.assign(lu, opt.cover || coverUniforms());      // pokrycie pogodą: od sceny bazowej albo wyłączone
   const cut = opt.cut || null; Object.assign(lu, cut ? cut.uniforms : cutUniforms());   // koryta potoków (bedcut.js): od sceny bazowej albo wyłączone
+  let hot = null; Object.assign(lu, lavaUniforms());   // lawa (setLava): jej uniformy przepisuje się do wspólnych
   const groundV = (T2) => (T2.ground ? new THREE.Vector4(...T2.ground) : new THREE.Vector4(0, 0, 0, 0));   // T.ground [r, g, b, ile] — grunt innej planety
   const common = { tSky: { value: skyTexture(T) }, uSkyOcc: { value: opt.skyOcc ?? 1 }, tForest: { value: NO_BIOME() }, uForestOn: { value: 0 }, uSeason: { value: 0 }, uRelief: { value: T.relief }, uTime: { value: 0 }, tBiome: { value: biomeLayers(opt.biome)[0] }, tBiome2: { value: biomeLayers(opt.biome)[1] }, tBiome3: { value: biomeLayers(opt.biome)[2] }, uBiomeOn: { value: opt.biome ? 1 : 0 }, uGround: { value: groundV(T) } };
   const mk = (cells, cell, drop, hole) => {
@@ -645,13 +655,13 @@ export function terrainMeshes(T, tex, opt = {}) {
   }
   // gęste siatki i okno koryt za kamerą; bez potoków w pobliżu, z wysoka i na rzadkiej siatce — schowane
   function updateClose(camera) {
-    const x = camera.position.x, z = camera.position.z, ox = lu.uLandOff.value.x, oz = lu.uLandOff.value.y, on = cut && cut.beds && camera.position.y - Math.max(0, sampleHeight(T, T.wrap ? wrapM(x + ox) : x + ox, T.wrap ? wrapM(z + oz) : z + oz)) < 160 && cut.beds.around(x + ox, z + oz, 150).length > 0;
+    const x = camera.position.x, z = camera.position.z, ox = lu.uLandOff.value.x, oz = lu.uLandOff.value.y, low = ((cut && cut.beds) || hot) && camera.position.y - Math.max(0, sampleHeight(T, T.wrap ? wrapM(x + ox) : x + ox, T.wrap ? wrapM(z + oz) : z + oz)) < 160, on = low && ((hot && hot.near(x + ox, z + oz, 150)) || (cut && cut.beds && cut.beds.around(x + ox, z + oz, 150).length > 0));
     if (on && !close) close = buildClose();
     const show = !!(on && close.length); if (close) for (const m of close) m.visible = show;
     if (!show) { if (cut) cut.off(); fine.userData.extra.uHole.value.z = 0; return; }
     for (const m of close) { const g = m.userData.snap; m.position.set(Math.round((x + ox) / g) * g - ox, 0, Math.round((z + oz) / g) * g - oz); m.userData.extra.uSnap.value.set(m.position.x, m.position.z, m.userData.half, m.userData.extra.uSnap.value.w); }
     const [a, b] = close; fine.userData.extra.uHole.value.set(a.position.x, a.position.z, a.userData.half - 5.0); a.userData.extra.uHole.value.set(b.position.x, b.position.z, b.userData.half - 3.0);   // zakładka: przy wygładzaniu krawędzi (MSAA) piksel patrzony pod małym kątem obejmuje kilka metrów gruntu, bez niej prześwitywało niebo
-    cut.place(a.position.x + ox, a.position.z + oz, a.userData.half);
+    if (cut && cut.beds) cut.place(a.position.x + ox, a.position.z + oz, a.userData.half);
   }
   const wrapM = (v) => ((v % T.size) + T.size) % T.size;
   function build(T2) {
@@ -680,6 +690,8 @@ export function terrainMeshes(T, tex, opt = {}) {
       far.userData.extra.uHole.value.set(fine.position.x, fine.position.z, far.userData.extra.uHole.value.z);
       updateClose(camera);
     },
+    // lawa terenu (js/envs/land/lava.js) albo null
+    setLava(l) { hot = l || null; const u = hot ? hot.uniforms : lavaUniforms(); lu.tLava.value = u.tLava.value; lu.uLava4.value.copy(u.uLava4.value); lu.uLavaT.value = u.uLavaT.value; },
     get triangles() { return (n * n + nf * nf) * 2 + (close && close.length && close[0].visible ? 4 * close[0].geometry.parameters.widthSegments ** 2 : 0); },
     // forest cover texture (vegetation.js forestTexture: r — cover, g — conifer share) for the litter under the trees, or
     // null — no litter; season 0 summer … 1 autumn (the leaf litter's colour)
