@@ -182,6 +182,9 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 ## Drzwi (`src/zamki.js`)
 
 - **Odkładanie** [R]: rzecz z ręki, także krzesło, doniczka albo odłamek, ląduje tam, gdzie patrzysz: na półce, ławce, parapecie, pianinie czy podłodze. Gdy przytrzymasz R, widać ją na miejscu, kółko ją obraca, a prawy przycisk zabiera z powrotem. Rzecz nie wchodzi w ściany. Gdy ktoś zabierze albo rozbije mebel pod nią, spada.
+- **Farby w sprayu** leżą na blacie w warsztacie. Lewy przycisk maluje to, na co patrzysz, do 1,7 m: ściany, drzwi, szyby, meble i podłogę. Z bliska smuga jest cienka i mocna, z daleka szeroka i blada. Prawy przycisk zmienia kolor (osiem). Farba rusza się razem z drzwiami, oknem i krzesłem, a odpada z tynkiem i z wybitą szybą.
+- Malowanie to niszczenie wydziału, więc świadkowie i kadra reagują jak przy innych szkodach. Farbę zmywa pani Danuta, gdy ją zobaczy albo ktoś jej powie.
+- Farba i rzeczy odłożone w dowolnym miejscu zostają w zapisie gry.
 - Zamek można zapchać gumą, a czyszczenie trwa minutę. Drzwi na klucz (kotłownia, strych) otwiera wytrych. Przy dłubaniu widać, jak pracuje w zamku. Zapałkę pociera się o bok pudełka i dopiero wtedy się pali.
 - Kto utknął w środku, podchodzi do drzwi. Najwyżej dwie osoby pukają i wołają o pomoc, reszta czeka.
 - Przychodzi ktoś wolny z tej samej kondygnacji: student z odległości do 19 m, pracownik do 26 m. Student odetka gumę, ale klucza nie ma.

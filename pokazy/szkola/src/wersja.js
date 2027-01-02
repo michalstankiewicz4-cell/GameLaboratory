@@ -1,6 +1,7 @@
 // Wersja gry i lista zmian widoczna na ekranie startowym. Ten sam numer stoi w ui/data/versions.js (pilnuje tego test).
-export const WERSJA = '0.28.0';
+export const WERSJA = '0.29.0';
 export const ZMIANY = [
+  ['0.29.0', '2027-01-01', ["W warsztacie czekają farby w sprayu w ośmiu kolorach. Pomalujesz ściany, drzwi, szyby, meble i podłogę, ale ktoś to może zobaczyć, a pani Danuta zmyje. Odłożone rzeczy zostają na swoich miejscach także po wczytaniu gry.", "There are cans of spray paint in eight colours in the workshop. You can paint walls, doors, windows, furniture and floors, but someone may see you, and Mrs Danuta will scrub it off. Things you put down now stay in place after loading a game."]],
   ['0.28.0', '2027-01-01', ["Każdą rzecz z ręki odłożysz dokładnie tam, gdzie patrzysz: na półce między książkami, na parapecie, pianinie albo krześle. Przytrzymaj R, żeby zobaczyć ją na miejscu, i obróć ją kółkiem.", "You can put anything you hold exactly where you look: on a shelf among the books, a windowsill, the piano or a chair. Hold R to see it in place and turn it with the wheel."]],
   ['0.27.1', '2027-01-01', ["Łopata, proca, żelki i kreda po odłożeniu leżą płasko na podłodze.", "The shovel, slingshot, sweets and chalk now lie flat when you put them down."]],
   ['0.27.0', '2027-01-01', ["Telefon wygląda teraz jak prawdziwy smartfon: ma ekran główny, ikony, pasek stanu i osobne aplikacje. Wszystkie rzeczy trzymane w ręku mają nowe modele. Zapałkę pociera się o draskę, a wytrych porusza się w zamku.", "The phone now looks like a real smartphone, with a home screen, icons, a status bar and separate apps. Everything you can hold has a new model. Matches are struck on the side of the box, and the lockpick moves in the lock."]],

@@ -17,9 +17,10 @@ import * as SK from './szkody.js';
 import * as DM from './dym.js';
 import * as DV from './dywany.js';
 import * as D from './dzwiek.js';
+import * as SP from './spray.js';
 const NAZWY = { desk: ['ławkę', 'a desk'], chair: ['krzesło', 'a chair'], table: ['stół', 'a table'], stool: ['stołek', 'a stool'], pc: ['komputer', 'a computer'], locker: ['szafkę', 'a locker'], shelf: ['regał', 'a bookcase'], cabinet: ['szafę', 'a cabinet'], tdesk: ['biurko', 'a desk'], bench: ['ławkę', 'a bench'], pot: ['kwiat w doniczce', 'a potted plant'], toilet: ['muszlę', 'a toilet'], sink: ['umywalkę', 'a washbasin'], hanger: ['wieszak', 'a coat rack'], kosz: ['kosz', 'a bin'], regal: ['regał', 'a bookcase'], sofa: ['kanapę', 'a sofa'], arm: ['fotel', 'an armchair'], stolik: ['stolik', 'a coffee table'], lampka: ['lampkę', 'a lamp'] };
 /* czas w sekundach gry */
-const CZAS = { podnosi: 40, nowy: 30, maly: 8, szyba: 90, drzwi: 120, mur: 60, szyld: 15, dywan: 60, gruz: 9, dolek: 40, okno: 4, poNowe: 14 };
+const CZAS = { podnosi: 40, nowy: 30, maly: 8, farba: 1.6, szyba: 90, drzwi: 120, mur: 60, szyld: 15, dywan: 60, gruz: 9, dolek: 40, okno: 4, poNowe: 14 };
 const pokojMebla = new Map(), pokoj = (o) => { let r = pokojMebla.get(o); if (!r) { const s = SK.poczatek(o) || o; r = roomAt(s.x, s.z, s.y + .3); pokojMebla.set(o, r); } return r; };
 const wietrzone = new Map(), znane = new Set(), powiedziane = new Map();
 const stoiKtos = (b, lv) => [P, ...A.filter((a) => !a.away).map((a) => a.p)].some((p) => levelOf(p.y) === lv && p.x > b[0] - .3 && p.x < b[3] + .3 && p.z > b[2] - .3 && p.z < b[5] + .3);
@@ -32,6 +33,9 @@ function lista() {
   /* gruz: kupkami po ok. 2 m */
   { const M = new Map(); for (const o of Z.odlamki()) { const r = roomAt(o.x, o.z, o.y); if (r.out && !r.roof) continue; const k = `${r.id}|${Math.floor(o.x / 2)}|${Math.floor(o.z / 2)}|${levelOf(o.y)}`; if (!M.has(k)) M.set(k, { r, L: [] }); M.get(k).L.push(o); }
     for (const { r, L: G } of M.values()) { const x = G.reduce((s, o) => s + o.x, 0) / G.length, z = G.reduce((s, o) => s + o.z, 0) / G.length, ile = Math.min(5, Math.ceil(G.length / 8)); dodaj(r, { h: 'D', w: 3, x, y: r.y, z, pose: 'mop', prop: 'mop', dur: CZAS.gruz * ile, ile, dz: ['papier', .4], f: (k) => Z.zamiec(G.slice(0, Math.ceil(G.length * k))), why: ['zamiata gruz i odłamki', 'is sweeping up debris'] }); } }
+  /* farba ze sprayu: po kawałku ściany, mebla albo podłogi szerokim na ok. 1,2 m */
+  { const M = new Map(); for (const p of SP.plamy) { const r = roomAt(p.x + p.n[0] * .3, p.z + p.n[2] * .3, p.y + .05), s = Math.abs(p.n[1]) > .7 ? 'y' : Math.abs(p.n[0]) > Math.abs(p.n[2]) ? 'x' + Math.sign(p.n[0]) : 'z' + Math.sign(p.n[2]), k = `${r?.id}|${s}|${Math.floor(p.x / 1.2)}|${Math.floor(p.z / 1.2)}|${levelOf(p.y)}`; if (!M.has(k)) M.set(k, { r, s, L: [] }); M.get(k).L.push(p); }
+    for (const { r, s, L: G } of M.values()) { const sr = (k) => G.reduce((a, p) => a + p[k], 0) / G.length, podl = s === 'y' && sr('y') < (r?.y || 0) + .2, ile = Math.min(4, Math.ceil(G.length / 12)); dodaj(r, { h: 'D', w: 4, x: sr('x'), y: r?.y, z: sr('z'), pose: podl ? 'mop' : 'tablica', ...(podl && { prop: 'mop' }), dur: Math.min(70, 6 + G.length * CZAS.farba), ile, dz: ['papier', .4], f: (k) => SP.zmyj(G.slice(0, Math.ceil(G.length * k))), why: ['zmywa farbę ze sprayu', 'is scrubbing off spray paint'] }); } }
   for (const p of PANES) if (p.hp <= 0) dodaj(p.r, { h: 'H', w: 4, x: p.x, y: p.r.y, z: p.z, pose: 'tablica', nowe: true, dur: CZAS.szyba, dz: ['szyba', .15], f: () => Z.wstawSzybe(p), why: ['wstawia szybę', 'is fitting a new window pane'] });
   for (const d of DOORS) if (d.broken) dodaj(wnetrze(d.b, d.a), { h: 'H', w: 4, x: d.x, y: d.y, z: d.z, nowe: true, dur: CZAS.drzwi, dz: ['deska', .6], box: [d.x - .5, d.y, d.z - .5, d.x + .5, d.y + 2, d.z + .5], lv: d.lv, f: () => Z.wstawDrzwi(d), why: ['wstawia nowe drzwi', 'is hanging a new door'] });
   for (const s of SIGNS) if (s.dead) dodaj(roomAt(s.x + Math.sin(s.ry) * .3, s.z + Math.cos(s.ry) * .3, s.y - 1), { h: 'H', w: 9, x: s.x, y: s.y - 1.5, z: s.z, pose: 'tablica', dur: CZAS.szyld, dz: ['papier', .5], f: () => Z.powies(s), why: ['wiesza nową tablicę', 'is putting up a new sign'] });

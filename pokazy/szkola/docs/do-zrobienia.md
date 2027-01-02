@@ -32,7 +32,3 @@ Tagi przedmiotów, drobne wspomnienia, słabsza wina w tłumie, rewizja i lista 
 ## Kolejne piętro w remoncie (właściciel, 2027-01-01)
 
 Nowe piętro nad ostatnim, w trakcie remontu.
-
-## Spray (właściciel, 2027-01-01)
-
-Farba w sprayu i malowanie po ścianach, oknach i innych rzeczach.

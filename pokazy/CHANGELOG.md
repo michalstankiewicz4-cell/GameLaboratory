@@ -1,5 +1,11 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.29.0
+
+- **Farba w sprayu** (właściciel): smuga zagina się na krawędziach, zależy od odległości i trzyma się drzwi, okien i krzeseł, gdy się ruszają. Odpada razem z tynkiem i szybą.
+- Świadkowie i kadra reagują na malowanie jak na inne niszczenie, a pani Danuta zmywa farbę.
+- **Zapis odłożonych rzeczy** (właściciel): młotek, jabłko czy gaśnica zostają tam, gdzie je zostawisz. Farba też się zapisuje.
+
 ## 2027-01-01 — Ostatni termin 0.28.0
 
 - **Odkładanie w dowolne miejsce** (właściciel): R odkłada, przytrzymane R pokazuje rzecz na miejscu, kółko obraca, prawy przycisk zabiera z powrotem.

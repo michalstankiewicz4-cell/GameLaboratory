@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.274.0 — 2027-01-01 (Ostatni termin: farba w sprayu i zapis odłożonych rzeczy)
+
+- Pokaz „Ostatni termin” 0.29.0. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.273.0 — 2027-01-02 (Człowiek III: mimika)
 
 - **Laboratorium człowieka 1.8.0: twarz Człowieka III się rusza** — 14 min z suwakami i gotowe miny jak u pozostałych, mruganie, spojrzenia, mówienie i nastrój z warstw
