@@ -39,6 +39,8 @@ window.LabPL.add({
   "Flowing for": "Płynie od", "Reached": "Doszła na", "Covered": "Zalała",
   "The lava is counted, not drawn by hand: it runs down where the ground leads, thickens as it cools and stops; the next one runs over it. The smoke rises with the heat of the gas and drifts with the wind of the weather. Saved with the land for the scene editor.":
     "Lawa jest policzona, nie narysowana: spływa tam, gdzie prowadzi grunt, stygnąc gęstnieje i staje, a następna płynie po niej. Dym wznosi się tym wyżej, im gorętszy gaz, i idzie z wiatrem pogody. Zapisuje się z lądem dla edytora sceny.",
+  "Fine relief": "Drobna rzeźba",
+  "Gullies, banks and bumps between the points of the map, down to half a metre near the camera: the same under the wheels. Worth it on large maps.": "Żleby, skarpy i nierówności między punktami mapy, przy kamerze co pół metra; te same pod kołami. Warto włączyć na dużych mapach.",
   "Water in the streams": "Woda w potokach", "Ponds": "Rozlewiska",
   "Show the courses on the land": "Pokaż bieg na terenie",
   "Where rain runs down this land: the springs, the course, the average flow and the size of the stream. The water follows these numbers: it cuts its channel into the ground, steep streams fall in steps and waterfalls, hollows on the way fill into ponds.":

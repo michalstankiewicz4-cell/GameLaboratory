@@ -26,7 +26,36 @@ the two (a cave entrance cut into the land) and the scene doctor's seam rules ar
    near the coast, then drops to the sea depth.
 6. **Bounded map with a mountain barrier**: a range raised along the edge.
 
-Map size 4–32 km, heightmap 256²–1024² (512² over 8 km: 15.6 m texels, about 0.9 s to generate; river-carved shapes about twice as long).
+Map size 4–102 km, heightmap 256²–1024² (512² over 8 km: 15.6 m texels, about 0.9 s to generate; river-carved shapes about twice as long). Grids of
+1024² are generated in a worker (`world-later.js`, `world-worker.js`), so the page keeps working; a scene or ▶ Play still builds its land on the page.
+
+### Fine relief (2027-01-02)
+
+The switch **Fine relief** in the Map window (`map.fine`, off by default) adds what is smaller than the map's texel, down to half a metre: gullies and
+ribs on the slopes, banks, bumps of the ground. It is meant for large maps: 51 or 102 km at 1:1, where a texel is 50–100 m. Volcano Land is not used or changed.
+
+| File | What it does |
+|---|---|
+| `js/envs/land/relief.js` | the relief of a place from the map, the place and the seed (no Three.js, runs in node and in a worker) |
+| `js/envs/land/fineground.js` | the levels of detail round the camera on the card, GLSL `gnd(xz)` — height and slope |
+| `js/envs/land/finepatch.js`, `fine-worker.js` | one rectangle of a level; the worker that counts them |
+
+- **No tiles to see.** Every place is counted from its own coordinates, so nothing repeats, there are no seams, and the order doesn't matter. The map says where
+  the mountains and rivers are; the relief only adds to it. The sea and the coastline stay as they were (the relief fades in from 0.3 to 14 m above the sea).
+- **Gullies**: stripes of noise laid along the slope, each shorter wave following the slopes made by the longer ones, so they branch (waves from
+  1.3 texel, at most 160 m, down to 7 m). Known from Shadertoy as erosion noise (Clay John, 2018); written anew here. Under them the map is read smoothly
+  (bicubic), so its grid doesn't show.
+- **By a stream** the relief is almost gone in the channel's texel and full from three texels away (`calmNear`), so the water lies in its valley.
+- **The same ground everywhere**: `sampleHeight` adds the relief, so wheels, feet, trees, rocks, lava and streams stand on what you see. Test DR-02 compares
+  the picture's numbers with the physics.
+- **Levels**: seven windows of 512 × 512 points, the first every 0.5 m (256 m wide), each next twice as coarse and twice as wide (the last 16 km); farther
+  out the map itself. A level turns into the next smoothly at its edge. When the camera moves only the new edge is counted (in a worker); right after
+  loading the picture sharpens for a few seconds. From high up the dense levels are not used.
+- River-carved shapes with this switch also get a last bend of the valleys (`twist` in `fluvial.js`): on texels of 100 m the straight runs of the grid
+  would be a kilometre long.
+- Assumptions: the depth of a gully (0.11 of its wave), the slope it needs (from 3° to 24°) and the bumps (`GULLY`, `ROUGH`) are chosen by eye, not measured.
+- Cost, measured here on a server without a graphics card: 1.4–3.5 µs a place, a 51 km land at 512² about 6 s, 102 km at 1024² about 23 s. Memory on the card: 29 MB.
+  Maps without the switch give exactly the same heights as before (test DR-04). Tests: `tools/quality/tests/relief.mjs`.
 
 ### Land carved by rivers (`js/envs/land/fluvial.js`, 2027-01-01)
 

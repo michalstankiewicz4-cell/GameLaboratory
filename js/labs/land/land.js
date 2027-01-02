@@ -14,6 +14,7 @@ import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '..
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { createStage } from '../../scene/stage.js';
 import { worldFor, PLANETS } from '../../envs/land/planet.js';
+import { worldLater } from '../../envs/land/world-later.js';
 import { loadSpace, spaceReady } from '../../scene/space.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
@@ -51,7 +52,7 @@ sun.shadow.camera.far = 800;   // zasięg cieni od kamery (kaskady, js/render/sh
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.4;
 
 /* ---------------- terrain ---------------- */
-let T = generateWorld(S.map, S.water);
+let T = await worldLater(S.map, S.water);
 stage.setWorld(T); stage.setSurface('land');   // terrain, water regions, biomes and the boundary buoys
 
 /* ---------------- sea (knows the terrain: shallows, surf, waves dying on the shore) ---------------- */
@@ -105,7 +106,7 @@ function generate() { for (const [, , f] of GEN_STAGES) f(); }
 const generateShown = () => { const no = ++genNo, stale = () => no !== genNo; return window.LabLoad.run('Generating the world…', async (step) => {
   if (S.map.planet && !spaceReady()) { await step('The planet kits (BodyKit)', 0.01); await loadSpace(); }   // grunt planety: najpierw BodyKit
   await step(...GEN_STAGES[0].slice(0, 2)); if (stale()) return false;
-  const t0 = performance.now(), next = worldFor(renderer, S.map, S.water);
+  const t0 = performance.now(), next = S.map.planet ? worldFor(renderer, S.map, S.water) : await worldLater({ ...S.map }, { ...S.water }); if (stale()) return false;
   await step(...GEN_STAGES[1].slice(0, 2)); if (stale()) return false;
   await step(...GEN_STAGES[2].slice(0, 2)); if (stale()) return false;
   genT0 = t0; T = next; genTextures(); genRest(); return true;
@@ -262,6 +263,7 @@ $('seed').value = S.map.seed; $('seed').addEventListener('change', () => { S.map
 $('random').onclick = () => { S.map.seed = Math.floor(Math.random() * 1e6); $('seed').value = S.map.seed; generateSaved(); };
 $('gen').onclick = generateSaved;
 for (const k of ['shape', 'size', 'res', 'barrier']) { $(k).value = String(S.map[k]); $(k).onchange = () => { S.map[k] = k === 'size' || k === 'res' ? +$(k).value : $(k).value; regen(); }; }
+$('fine').checked = S.map.fine; $('fine').onchange = () => { S.map.fine = $('fine').checked; regen(); };
 $('wrap').value = S.map.wrap ? '1' : '0'; $('wrap').onchange = () => { S.map.wrap = $('wrap').value === '1'; regen(); };
 $('sail').checked = S.sail; $('sail').onchange = () => { S.sail = $('sail').checked; ship.obj.visible = ship.on && S.sail; if (!S.sail && camMode !== 'Overview') setCam('Free flight'); else if (S.sail) setCam('Chase'); save(); };
 $('weather').value = S.sky.weather; $('weather').onchange = () => { wxNow = null; S.sky.weather = $('weather').value; updateSky(); save(); };
@@ -285,7 +287,7 @@ function showLand() {
   for (const [k, f] of Object.entries(fmts)) { $(k).value = S.map[k]; $(k + 'V').textContent = f(S.map[k]); }
   for (const [k, f] of Object.entries(wfmt)) { $(k).value = S.water[k]; $(k + 'V').textContent = f(S.water[k]); }
   for (const k of ['shape', 'size', 'res', 'barrier']) $(k).value = String(S.map[k]);
-  $('wrap').value = S.map.wrap ? '1' : '0'; $('seed').value = S.map.seed; $('planet').value = S.map.planet || '';
+  $('fine').checked = S.map.fine; $('wrap').value = S.map.wrap ? '1' : '0'; $('seed').value = S.map.seed; $('planet').value = S.map.planet || '';
   $('layout').value = S.water.layout; $('body').value = S.water.body; $('biome').value = S.water.biome; $('streamWater').checked = S.water.streams; volcano.fill(); showNote();
 }
 $('landLoad').onclick = async () => {

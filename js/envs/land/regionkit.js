@@ -15,6 +15,8 @@
 // of layers driving the terrain's palette, and another planet is a bundle of sky, water and biome palettes.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { TERRAIN_DEFAULTS, fbm, generateTerrain, mountainEdge, sampleHeight } from './landkit.js';
+import { findStreams } from './streams.js';
+import { calmNear, fineRelief } from './relief.js';
 import { WATER_BODIES, LOOKS } from '../water/waterkit.js';
 
 export const BODY_ORDER = ['ocean', 'fjord', 'lake', 'river', 'harbour', 'ice'];
@@ -553,7 +555,10 @@ export function generateWorld(map, water = {}) {
   const share = Object.fromEntries(BODY_ORDER.map((b) => [b, 0])); let nW = 0;
   for (let k = 0; k < T.res * T.res; k++) if (T.h[k] < 0) { nW++; BODY_ORDER.forEach((b, c) => { share[b] += R.w[k * NB + c]; }); }
   for (const b of BODY_ORDER) share[b] = nW ? share[b] / nW : 0;
-  return Object.assign(T, { streamWater: o.streams === true, landShare: nLand / T.h.length, maxH, minH, regions: { w: R.w, flow: R.flow, labels: R.labels, layout: o.layout, share, blend: o.blend }, ms: Math.round(performance.now() - t0) });
+  Object.assign(T, { streamWater: o.streams === true, landShare: nLand / T.h.length, maxH, minH, regions: { w: R.w, flow: R.flow, labels: R.labels, layout: o.layout, share, blend: o.blend }, ms: Math.round(performance.now() - t0) });
+  // drobna rzeźba (map.fine): szczegół między oczkami mapy (relief.js), przy potokach spokojniejsza; bieg potoków liczony z samej mapy
+  if (map.fine) { T.calm = calmNear(T, T.courses = findStreams(T)); T.grain = fineRelief(T); }
+  return T;
 }
 
 /* ---------------- GPU ---------------- */

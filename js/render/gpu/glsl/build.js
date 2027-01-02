@@ -258,6 +258,7 @@ export class Program {
     const wrap = (n) => val('vec4', T.vec4(n)), is2D = s.t === 'sampler2D' || s.t === 'isampler2D' || s.t === 'usampler2D';
     if (e.name === 'textureSize') return val(is2D ? 'ivec2' : 'ivec3', T[is2D ? 'ivec2' : 'ivec3'](T.textureSize(s.tex, a[1] ? node(a[1]) : T.int(0))));
     if (e.name === 'texelFetch') {
+      if (s.t === 'sampler2DArray') { const q = node(a[1]).toVar(); return wrap(s.tex.load(q.xy).depth(q.z).level(node(a[2]))); }   // warstwa tablicy tekstur
       let p = node(a[1]); if (is2D && s.flip) { p = p.toVar(); p = T.select(s.flip, T.ivec2(p.x, T.int(T.textureSize(s.tex, node(a[2])).y).sub(1).sub(p.y)), p); }
       return wrap(s.tex.load(p).level(node(a[2])));
     }

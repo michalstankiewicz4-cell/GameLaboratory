@@ -44,8 +44,10 @@
   <div class="row"><span>Shape</span><select id="shape"></select><output></output></div>
   <p class="note" id="riverNote" hidden>Rivers carve this land: the ground rises and streams cut valleys into it, down to the sea. Erosion is how long they have worked; roughness is how steep the slopes may be.</p>
   <div class="row"><span>Land</span><input type="range" id="land" min="0" max="1" step="0.01"><output id="landV"></output></div>
-  <div class="row"><span>Map size</span><select id="size"><option value="4000">4 km</option><option value="8000">8 km</option><option value="16000">16 km</option><option value="32000">32 km</option></select><output></output></div>
+  <div class="row"><span>Map size</span><select id="size"><option value="4000">4 km</option><option value="8000">8 km</option><option value="16000">16 km</option><option value="32000">32 km</option><option value="51200">51 km</option><option value="102400">102 km</option></select><output></output></div>
   <div class="row"><span>Detail</span><select id="res"><option value="256">256²</option><option value="512">512²</option><option value="1024">1024²</option></select><output></output></div>
+  <label class="row"><span>Fine relief</span><input type="checkbox" id="fine"><output></output></label>
+  <p class="note">Gullies, banks and bumps between the points of the map, down to half a metre near the camera: the same under the wheels. Worth it on large maps.</p>
   <div class="row"><span>Highest peaks</span><input type="range" id="relief" min="20" max="1500" step="10"><output id="reliefV"></output></div>
   <div class="row"><span>Sea depth</span><input type="range" id="depth" min="8" max="250" step="1"><output id="depthV"></output></div>
   <div class="row"><span>Roughness</span><input type="range" id="rough" min="0" max="1" step="0.01"><output id="roughV"></output></div>

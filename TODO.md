@@ -43,9 +43,9 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
 - [x] **5b. Woda w potokach, wodospady i rozlewiska** (0.265.0; `js/envs/land/streambed.js`, `js/envs/water/streamwater.js`, `docs/labs/land.md` „Water in the streams”).
 - [x] **5c. Zegar dnia i roku** (właściciel, 2027-01-01; 0.266.0; `js/envs/conditions.js` `clock`, `docs/scene/conditions.md` „Zegar”).
 - [x] **5d. Lawa i dym wulkanu** (0.271.0; `js/envs/land/lava-flow.js`, `eruption.js`, `js/render/effects/volcano/`, `docs/labs/land.md` „Volcano”).
-- [ ] **5. Na WebGPU**: kafle i duży teren; gejzery, lawiny, osuwiska.
-  Kafle — propozycja Claude'a do decyzji (2027-01-01): kafel liczony ze swojego miejsca i ziarna (bez powtórzeń), nad nim zgrubna mapa krainy z rzekami;
-  obszar jak w Krainie (ok. 50 × 100 km, 1:1), punkt co 0,5–1 m przy graczu, dalej rzadziej.
+- [x] **5e. Duży teren i drobna rzeźba** (0.275.0; właściciel, 2027-01-02): mapy 51 i 102 km w skali 1:1, szczegół co 0,5 m przy kamerze, bez powtórzeń i szwów
+  (`docs/labs/land.md`, „Fine relief”).
+- [ ] **5. Na WebGPU**: gejzery, lawiny, osuwiska.
 
 ## Przejście z WebGL na WebGPU (właściciel, 2026-12-30: do zrobienia, termin do ustalenia)
 Duży zwrot (x): Three.js ma `WebGPURenderer`, ale nasze shadery są w GLSL i wchodzą w materiały przez `onBeforeCompile`, czego on nie obsługuje.

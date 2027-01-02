@@ -22,11 +22,11 @@ const SEA = within({ body: ownKey(WATER_BODIES), sea: orCustom(SEAS), look: orCu
   Hs: [0, 9], Lp: [2, 260], chop: [0, 1], spread: [0, 90], n: [4, 16], dir: [-180, 180], shine: [100, 2400], ripples: [0, 1.5], crest: [0, 1], reflect: [0, 1.5], kn: [0, 39] });
 export const seaVariant = (saved, def) => mergeKnown(def, saved, SEA);
 
-const MAP = within({ seed: (v) => Number.isInteger(v) && v >= 0 && v <= 999999, res: (v) => [256, 512, 1024].includes(v), size: (v) => [4000, 8000, 16000, 32000].includes(v), shape: ownKey(SHAPES), land: [0, 1], relief: [20, 1500], depth: [8, 250],
+const MAP = within({ seed: (v) => Number.isInteger(v) && v >= 0 && v <= 999999, res: (v) => [256, 512, 1024].includes(v), size: (v) => [4000, 8000, 16000, 32000, 51200, 102400].includes(v), shape: ownKey(SHAPES), land: [0, 1], relief: [20, 1500], depth: [8, 250],
   rough: [0, 1], erosion: [0, 1], barrier: (v) => ['buoys', 'mountains', 'wall'].includes(v), planet: (v) => v === '' || PLANETS.some((p) => p.ref === v) });
 const WATER = within({ layout: ownKey(LAYOUTS), body: (v) => BODY_ORDER.includes(v), blend: [60, 1600], rivers: (v) => Number.isInteger(v) && v >= 0 && v <= 6, ice: [0, 1], biome: ownKey(BIOMES), biomeBlend: [200, 4000] });
 const SKY = within({ weather: ownKey(WEATHER), sunEl: [-10, 70], sunAz: [0, 360] });
-export const landMap = (m) => mergeKnown({ ...TERRAIN_DEFAULTS, planet: '' }, m, MAP);
+export const landMap = (m) => mergeKnown({ ...TERRAIN_DEFAULTS, fine: false, planet: '' }, m, MAP);
 export const landWater = (w) => mergeKnown(WORLD_DEFAULTS, w, WATER);
 export function landSave(o) {
   const s = o && typeof o === 'object' ? o : {};

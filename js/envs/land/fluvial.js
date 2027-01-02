@@ -4,6 +4,7 @@
 //   carveRivers({ N, size, up, z0, hard, relief, age, steep, hills, wrap, seed }) → Float32Array wysokości nad morzem [m]
 //     N — bok mapy, size — jej długość [m]; up — podnoszenie 0…1 w każdym punkcie (0 — morze: poziom 0, tam uchodzą rzeki);
 //     z0 — rzeźba na starcie 0…1; hard — twardość skały −1…1; relief — wysokość najwyższego szczytu [m];
+//     twist — na końcu wygiąć doliny (proste odcinki z siatki znikają) — dla map z drobną rzeźbą;
 //     age — 0…1: ile czasu pracowały rzeki (0 — sama rzeźba startowa); steep — najstromszy stok (tangens kąta)
 // Krok: 1) spływ — z każdego punktu do najniższego sąsiada; zagłębienia przelewają się najniższym progiem (priority flood), więc każda
 // kropla dochodzi do morza; 2) zlewnia A — suma pól powyżej; 3) wcinanie dz/dt = podnoszenie − K·A^m·spadek (stream power), liczone niejawnie
@@ -50,7 +51,21 @@ function finer(z, n, wrap, warp = 0) {
   return r;
 }
 
-export function carveRivers({ N, size, up, z0, hard, relief, age = 1, steep = 0.8, hills = false, wrap = true, seed = 0 }) {
+// wygięcie gotowej mapy: proste odcinki i kąty z ośmiu kierunków siatki stają się krzywe (mapy z drobną rzeźbą, relief.js — tam oczko ma 50–100 m i kanty
+// byłyby długie na kilometr); przy morzu bez wygięcia, na końcu znów bez dołków
+function twisted(z, U, n, wrap, seed) {
+  const at = wrap ? (i) => ((i % n) + n) % n : (i) => Math.max(0, Math.min(n - 1, i)), r = new Float64Array(n * n), P = 2 * Math.max(2, Math.round(n / 18)), q = P / n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = y * n + x; if (U[i] <= 0) continue; let low = z[i]; for (let b = -2; b <= 2; b += 2) for (let a = -2; a <= 2; a += 2) low = Math.min(low, z[at(y + b) * n + at(x + a)]);
+    const k = smooth(low / 25), a0 = x + k * (2.1 * bend(x * q, y * q, P, seed) + 1.1 * bend(x * q * 2.5, y * q * 2.5, P * 2.5, seed + 2)), b0 = y + k * (2.1 * bend(x * q, y * q, P, seed + 1) + 1.1 * bend(x * q * 2.5, y * q * 2.5, P * 2.5, seed + 3));
+    // średnia z sąsiedztwa oczka (trójkątna) — łagodzi schodki
+    const a = Math.round(a0), b = Math.round(b0), fx = a0 - a, fz = b0 - b, wx = [(0.5 - fx) ** 2 / 2, 0.75 - fx * fx, (0.5 + fx) ** 2 / 2], wz = [(0.5 - fz) ** 2 / 2, 0.75 - fz * fz, (0.5 + fz) ** 2 / 2];
+    let v = 0; for (let m = -1; m <= 1; m++) for (let l = -1; l <= 1; l++) v += z[at(b + m) * n + at(a + l)] * wx[l + 1] * wz[m + 1]; r[i] = v;
+  }
+  return r;
+}
+
+export function carveRivers({ N, size, up, z0, hard, relief, age = 1, steep = 0.8, hills = false, wrap = true, seed = 0, twist = false }) {
   let levels = 1; while (levels < 4 && N % 2 ** levels === 0 && N / 2 ** levels >= 48) levels++;
   let z = null, lift = 1;   // lift — podnoszenie na jednostkę czasu, dobrane na rzadkiej siatce do wysokości szczytu
   for (let l = levels - 1; l >= 0; l--) {
@@ -81,6 +96,7 @@ export function carveRivers({ N, size, up, z0, hard, relief, age = 1, steep = 0.
     const peak = () => { let h = 1e-6; for (let i = 0; i < M; i++) if (z[i] > h) h = z[i]; return h; };
     if (l === levels - 1) { for (let p = 0; p < 3; p++) { run(Math.ceil(steps / 3), 1000 * l + p * 100); const c = relief / peak(); lift *= c; for (let i = 0; i < M; i++) z[i] *= c; } } else run(steps, 1000 * l);
     // na końcu bez dołków: pełzanie gleby zasypuje miejscami koryta — każdy punkt ma drogę w dół aż do morza
+    if (!l && twist) z = twisted(z, U, n, wrap, seed + 331);
     if (!l) { const on = net.route(z, U, cell, seed); for (let q = 0; q < on; q++) { const i = ord[q], r = rcv[i]; if (r !== i && z[i] < z[r] + 2e-3) z[i] = z[r] + 2e-3; } }
   }
   let h = 1e-6; for (let i = 0; i < z.length; i++) if (z[i] > h) h = z[i];

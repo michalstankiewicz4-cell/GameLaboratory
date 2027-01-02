@@ -7,22 +7,28 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { GLSL_LAND } from '../land/landkit.js';
 import { GLSL_CUT } from '../land/bedcut.js';
+import { GLSL_FINE } from '../land/fineground.js';
 
 const LIP = 0.8;   // m — o tyle za ostatnim punktem nad progiem kończy się skała (ściana ma grubość oczka okna koryta), dopiero stąd woda spada
 const RANGE = 2600, NEAR = 240, PIECE = 220, G = 9.81;   // m: jak daleko widać wodę, dokąd gęsta wstęga, długość kawałka
 
 function material(uniforms, sky) {
+  const ground = GLSL_LAND + (uniforms.tFine ? GLSL_FINE + '#define landH gndH\n#define LAND_FINE\n' : '');   // teren z drobną rzeźbą: grunt z jego poziomów szczegółu (fineground.js)
   return new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: true, side: THREE.DoubleSide,
-    vertexShader: GLSL_LAND + GLSL_CUT + /* glsl */`
+    vertexShader: ground + GLSL_CUT + /* glsl */`
       attribute vec2 aPath, aDir, aFall; attribute vec4 aBed;   // droga z biegiem i w poprzek [m]; kierunek biegu; czas spadania [s] i wysokość progu (−1 — rozlewisko); pół szerokości, głębokość, prędkość, piana
       varying vec3 vW; varying vec2 vPath, vDir, vFall; varying vec4 vBed; varying vec2 vNear;
       // wysokość siatki terenu, po której woda płynie poza gęstym oknem: te same trójkąty co PlaneGeometry w LandKit
       float meshH(vec2 xz) {
+        #ifdef LAND_FINE
+        return landH(xz);
+        #else
         vec2 d = abs(xz + uLandOff - uCut.xy); if (uCut.w > 0.5 && max(d.x, d.y) < uCut.z) return landH(xz);
         float c = uLand.x / uLand.y; vec2 m = (xz + uLandOff) / c, i = floor(m), f = m - i, o = i * c - uLandOff; float b = landH(o + vec2(0.0, c)), e = landH(o + vec2(c, 0.0));
         if (f.x + f.y < 1.0) { float a = landH(o); return a + (e - a) * f.x + (b - a) * f.y; }
         float g = landH(o + vec2(c, c)); return g + (b - g) * (1.0 - f.x) + (e - g) * (1.0 - f.y);
+        #endif
       }
       void main() {
         vec3 P = (modelMatrix * vec4(position, 1.0)).xyz; float pond = step(aFall.y, -0.5), k = mix(cutNear(P.xz + uLandOff), 1.0, pond);
@@ -33,7 +39,7 @@ function material(uniforms, sky) {
         mv.xyz *= 1.0 - (1.0 - k) * min(0.02, 0.003 + dist * 1e-5);                    // z daleka siatka terenu jest rzadsza niż koryto: woda minimalnie bliżej oka
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: '#define SKY_NO_STARS\n' + GLSL_LAND + GLSL_CUT + sky + /* glsl */`
+    fragmentShader: '#define SKY_NO_STARS\n' + ground + GLSL_CUT + sky + /* glsl */`
       uniform vec3 uSun, uSunCol, uFogCol; uniform float uTime, uLight, uFogDen, uFogFar, uRain; uniform sampler2D tNormal, tFoam;
       varying vec3 vW; varying vec2 vPath, vDir, vFall; varying vec4 vBed; varying vec2 vNear;
       // wzór niesiony z prądem: dwie kopie na zmianę, każda krótko, bo prędkość zmienia się z biegiem

@@ -4,11 +4,11 @@
 //   skompilowany shader obsługuje wiele materiałów (Three.js dzieli go po kluczu materiału)
 // Obraz narysowany na karcie ma na WebGPU początek u góry — próbnik dostaje znacznik flip (patrz sample() w build.js).
 import * as T from '../../../../vendor/three/three.tsl.js';
-import { Texture, Vector2, Vector3, Vector4, Matrix3, Matrix4, CubeTexture, Data3DTexture, DepthTexture, LessEqualCompare } from '../../../../vendor/three/three.webgpu.js';
+import { Texture, Vector2, Vector3, Vector4, Matrix3, Matrix4, CubeTexture, Data3DTexture, DataArrayTexture, DepthTexture, LessEqualCompare } from '../../../../vendor/three/three.webgpu.js';
 import { isSampler } from './build.js';
 import { slot } from '../attributes.js';
 
-const EMPTY = new Texture(), EMPTY_CUBE = new CubeTexture(), EMPTY_3D = new Data3DTexture(new Uint8Array(4), 1, 1, 1), EMPTY_SHADOW = Object.assign(new DepthTexture(1, 1), { compareFunction: LessEqualCompare });
+const EMPTY = new Texture(), EMPTY_CUBE = new CubeTexture(), EMPTY_3D = new Data3DTexture(new Uint8Array(4), 1, 1, 1), EMPTY_ARRAY = new DataArrayTexture(new Uint8Array(4), 1, 1, 1), EMPTY_SHADOW = Object.assign(new DepthTexture(1, 1), { compareFunction: LessEqualCompare });
 export const fromCard = (t) => !!t && (t.isRenderTargetTexture === true || t.isFramebufferTexture === true || t.isDepthTexture === true);
 const MAKE = { vec2: Vector2, vec3: Vector3, vec4: Vector4, mat3: Matrix3, mat4: Matrix4, ivec2: Vector2, ivec3: Vector3, ivec4: Vector4, uvec2: Vector2, uvec3: Vector3, uvec4: Vector4 };
 
@@ -27,7 +27,7 @@ export function uniformNode(type, read, material) {
   return T.uniform(first, type).onObjectUpdate((frame, self) => put(self.value, read(frame.material || material, frame), type));
 }
 function samplerValue(type, read, material) {
-  const cube = type.startsWith('samplerCube'), vol = type === 'sampler3D' || type === 'sampler2DArray', none = type === 'sampler2DShadow' ? EMPTY_SHADOW : cube ? EMPTY_CUBE : vol ? EMPTY_3D : EMPTY, now = (m) => { const t = read(m) || none; if (t.isData3DTexture && t.generateMipmaps) { t.generateMipmaps = false; t.minFilter = t.magFilter; } return t; };   // Three.js na WebGPU nie liczy mniejszych poziomów tekstur 3D
+  const cube = type.startsWith('samplerCube'), vol = type === 'sampler3D' || type === 'sampler2DArray', none = type === 'sampler2DShadow' ? EMPTY_SHADOW : cube ? EMPTY_CUBE : type === 'sampler2DArray' ? EMPTY_ARRAY : vol ? EMPTY_3D : EMPTY, now = (m) => { const t = read(m) || none; if (t.isData3DTexture && t.generateMipmaps) { t.generateMipmaps = false; t.minFilter = t.magFilter; } return t; };   // Three.js na WebGPU nie liczy mniejszych poziomów tekstur 3D
   const tex = (cube ? T.cubeTexture : type === 'sampler3D' ? T.texture3D : T.texture)(now(material)); tex.mergeable = false;
   tex.onObjectUpdate((frame, self) => now(frame.material || material));
   const flip = cube || vol ? null : T.uniform(fromCard(now(material)), 'bool').onObjectUpdate((frame) => fromCard(now(frame.material || material)));

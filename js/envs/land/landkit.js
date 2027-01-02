@@ -21,6 +21,8 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { carveRivers } from './fluvial.js';
 import { GLSL_COVER, coverUniforms } from './cover.js';
 import { GLSL_CUT, cutUniforms } from './bedcut.js';
+import { mapHeight } from './relief.js';
+import { GLSL_FINE, RINGS, MESH_CELLS, ringStep, ringLevel, createFineGround } from './fineground.js';
 import { GLSL_LAVA, lavaUniforms } from './lava.js';
 
 /* ---------------- noise (periodic: every octave repeats across the map) ---------------- */
@@ -29,13 +31,19 @@ function hash2(ix, iy, seed) {
   h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
 }
-// gradient noise with integer period P (in lattice cells): x, y in lattice units; returns about -1..1
+// gradient noise with integer period P (in lattice cells): x, y in lattice units; returns about -1..1.
+// The direction of a lattice corner is kept in a small table (the sine and cosine cost the most, and neighbours ask for the same corners);
+// the values are exactly those computed afresh
+const GN = 1 << 16, gKey = new Float64Array(GN * 3).fill(NaN), gDir = new Float64Array(GN * 2);
+function corner(ix, iy, P, seed) {
+  ix = ((ix % P) + P) % P; iy = ((iy % P) + P) % P;
+  const k = (Math.imul(ix, 73856093) ^ Math.imul(iy, 19349663) ^ Math.imul(seed, 83492791)) >>> 16, q = k * 3;
+  if (gKey[q] !== ix || gKey[q + 1] !== iy || gKey[q + 2] !== seed) { const a = hash2(ix, iy, seed) * Math.PI * 2; gKey[q] = ix; gKey[q + 1] = iy; gKey[q + 2] = seed; gDir[k * 2] = Math.cos(a); gDir[k * 2 + 1] = Math.sin(a); }
+  return k * 2;
+}
 function pnoise(x, y, P, seed) {
   const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
-  const g = (ix, iy, dx, dy) => {
-    const a = hash2(((ix % P) + P) % P, ((iy % P) + P) % P, seed) * Math.PI * 2;
-    return Math.cos(a) * dx + Math.sin(a) * dy;
-  };
+  const g = (ix, iy, dx, dy) => { const k = corner(ix, iy, P, seed); return gDir[k] * dx + gDir[k + 1] * dy; };
   const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
   const n00 = g(x0, y0, fx, fy), n10 = g(x0 + 1, y0, fx - 1, fy), n01 = g(x0, y0 + 1, fx, fy - 1), n11 = g(x0 + 1, y0 + 1, fx - 1, fy - 1);
   return 1.41 * ((n00 + (n10 - n00) * u) + ((n01 + (n11 - n01) * u) - (n00 + (n10 - n00) * u)) * v);
@@ -116,7 +124,7 @@ function riverRelief(h, raw, thr, hi, o, kind) {
     z0[k] = up[k] * 0.6 * (0.75 + 0.5 * fbm(u, v, 12, 4, 0.55, seed + 43)); hard[k] = Math.max(-1, Math.min(1, 1.6 * fbm(u, v, 5, 4, 0.5, seed + 47)));
   }
   if (o.land >= 1) { const s = Float32Array.from(raw).sort(), low = s[Math.floor(s.length * 0.004)]; for (let k = 0; k < raw.length; k++) if (raw[k] <= low) up[k] = 0; }   // no sea: the lowest hollow takes the water
-  const z = carveRivers({ N, size: o.size, up, z0, hard, relief: o.relief, age: o.erosion, steep: 0.45 + 0.6 * o.rough, hills: kind === 'hills', wrap: o.wrap, seed });
+  const z = carveRivers({ N, size: o.size, up, z0, hard, relief: o.relief, age: o.erosion, steep: 0.45 + 0.6 * o.rough, hills: kind === 'hills', wrap: o.wrap, seed, twist: !!o.fine });
   for (let k = 0; k < h.length; k++) if (raw[k] >= thr) h[k] = 0.4 + z[k];
 }
 export function generateTerrain(opt = {}) {
@@ -195,27 +203,8 @@ export function generateWaterway(opt = {}) {
 }
 
 /* ---------------- sampling (JS twin of the shader) ---------------- */
-// texel i covers [i·cell, (i+1)·cell); its value sits at its centre, as in the shader
-export function sampleHeight(T, x, z) {
-  const N = T.res, c = T.cell;
-  let fx = x / c - 0.5, fz = z / c - 0.5;
-  if (!T.wrap) {
-    const out = Math.hypot(Math.max(-fx, fx - (N - 1), 0), Math.max(-fz, fz - (N - 1), 0)) * c;           // metres outside the map (past a corner: straight to it, as in the shader)
-    fx = Math.min(N - 1, Math.max(0, fx)); fz = Math.min(N - 1, Math.max(0, fz));
-    if (out > 0) return outsideHeight(T, bilinear(T, fx, fz), out);
-  }
-  return bilinear(T, fx, fz);
-}
-function bilinear(T, fx, fz) {
-  const N = T.res, x0 = Math.floor(fx), z0 = Math.floor(fz), u = fx - x0, v = fz - z0;
-  const at = (i, j) => T.h[(((j % N) + N) % N) * N + (((i % N) + N) % N)];
-  const cl = (i) => (T.wrap ? i : Math.min(N - 1, Math.max(0, i)));
-  return at(cl(x0), cl(z0)) * (1 - u) * (1 - v) + at(cl(x0 + 1), cl(z0)) * u * (1 - v) + at(cl(x0), cl(z0 + 1)) * (1 - u) * v + at(cl(x0 + 1), cl(z0 + 1)) * u * v;
-}
-function outsideHeight(T, edge, out) {
-  const k = Math.min(1, out / 300);
-  return edge + ((T.barrier === 'mountains' ? Math.max(T.relief, 250) * 1.2 : -T.depth) - edge) * k;
-}
+// texel i covers [i·cell, (i+1)·cell); its value sits at its centre, as in the shader. T.grain (relief.js) — fine relief between the map's texels
+export const sampleHeight = (T, x, z) => (T.grain ? mapHeight(T, x, z) + T.grain(x, z) : mapHeight(T, x, z));
 
 /* ---------------- sky visibility (ambient occlusion of the relief) ---------------- */
 // For each texel: in 8 directions the highest horizon out to ~70 texels (steps growing ×1.6), sky seen = mean of
@@ -581,16 +570,26 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
   float lnSky = mix(1.0, pow(texture2D(tSky, q / uLand.x).r, 2.0), uSkyOcc);
 `;
 
-function terrainMaterial(lu, extra) {
+// teren z drobną rzeźbą (T.grain): te same shadery, tylko wysokość i nachylenie z poziomów szczegółu (fineground.js) zamiast z samej mapy
+const swap = (text, ...pairs) => { for (const [a, b] of pairs) { if (!text.includes(a)) throw new Error('landkit: fine relief — no such place in the shader: ' + a.slice(0, 60)); text = text.replace(a, b); } return text; };
+const onFine = (text) => GLSL_LAND + GLSL_FINE + text.replace(GLSL_LAND, '').replace(/\blandH\(/g, 'gndH(');
+const FINE_NORMAL = [/* glsl */`float lh = landH(lxz);
+  vec3 objectNormal = normalize(vec3(landH(lxz - vec2(e, 0.0)) - landH(lxz + vec2(e, 0.0)), 2.0 * e, landH(lxz - vec2(0.0, e)) - landH(lxz + vec2(0.0, e))));`, 'vec3 lg = gnd(lxz); float lh = lg.x; vec3 objectNormal = normalize(vec3(-lg.y, 1.0, -lg.z));'];
+const FINE_PIXEL = [
+  ['float hh = vLandP.y, up = normalize(vLandN).y;', 'float hh = vLandP.y; vec3 lg = gnd(vLandP.xz); float up = 1.0 / sqrt(1.0 + dot(lg.yz, lg.yz));'],
+  ['float le = uLand.x / uLand.y;', 'float le = max(1.0, gndStep(vLandP.xz));'],
+  ['vec3 lnN = normalize(vec3(landH(vLandP.xz - vec2(le, 0.0)) - landH(vLandP.xz + vec2(le, 0.0)), 2.0 * le, landH(vLandP.xz - vec2(0.0, le)) - landH(vLandP.xz + vec2(0.0, le))));', 'vec3 lnN = normalize(vec3(-lg.y, 1.0, -lg.z));'],
+];
+function terrainMaterial(lu, extra, fine) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 });
   const u = { ...lu, ...extra };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
-    sh.vertexShader = TERRAIN_VERT_HEAD + sh.vertexShader
-      .replace('#include <beginnormal_vertex>', TERRAIN_VERT_NORMAL)
+    sh.vertexShader = (fine ? onFine(TERRAIN_VERT_HEAD) : TERRAIN_VERT_HEAD) + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', fine ? swap(TERRAIN_VERT_NORMAL, FINE_NORMAL) : TERRAIN_VERT_NORMAL)
       .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, landRise(lxz, lh, lcut) - uDrop, position.z);');
-    sh.fragmentShader = TERRAIN_FRAG_HEAD + sh.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + TERRAIN_FRAG_COLOR)
+    sh.fragmentShader = (fine ? onFine(TERRAIN_FRAG_HEAD) : TERRAIN_FRAG_HEAD) + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (fine ? swap(TERRAIN_FRAG_COLOR, ...FINE_PIXEL) : TERRAIN_FRAG_COLOR))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= 1.0 - 0.85 * lavaE.a; material.specularColorBlended *= 1.0 - 0.85 * lavaE.a; material.specularF90 *= 1.0 - 0.85 * lavaE.a;')   // gruz skorupy sam się zasłania: prawie bez odbicia nieba
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lavaE.rgb;')
@@ -604,18 +603,19 @@ reflectedLight.directDiffuse *= mix(1.0, lnSky, 0.45);
   reflectedLight.indirectSpecular *= computeSpecularOcclusion(saturate(dot(geometryNormal, geometryViewDir)), lnSky, material.roughness);
 #endif`);
   };
-  m.customProgramCacheKey = () => 'landkit-terrain';
+  m.customProgramCacheKey = () => 'landkit-terrain' + (fine ? '-fine' : '');
   return m;
 }
-function terrainDepthMaterial(lu, extra) {
+function terrainDepthMaterial(lu, extra, fine) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   const u = { ...lu, ...extra };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
-    sh.vertexShader = GLSL_LAND + GLSL_COVER + GLSL_CUT + GLSL_LAVA + 'uniform float uDrop;\n' + GLSL_RISE + sh.vertexShader.replace('#include <begin_vertex>',
-      'vec2 lxz = (modelMatrix * vec4(position, 1.0)).xz; float lh = landH(lxz); vec3 transformed = vec3(position.x, landRise(lxz, lh, cutAt(lxz + uLandOff)) - uDrop, position.z);');
+    const head = GLSL_LAND + GLSL_COVER + GLSL_CUT + GLSL_LAVA + 'uniform float uDrop;\n' + GLSL_RISE, h = fine ? 'gndH' : 'landH';
+    sh.vertexShader = (fine ? onFine(head) : head) + sh.vertexShader.replace('#include <begin_vertex>',
+      'vec2 lxz = (modelMatrix * vec4(position, 1.0)).xz; float lh = ' + h + '(lxz); vec3 transformed = vec3(position.x, landRise(lxz, lh, cutAt(lxz + uLandOff)) - uDrop, position.z);');
   };
-  m.customProgramCacheKey = () => 'landkit-depth';
+  m.customProgramCacheKey = () => 'landkit-depth' + (fine ? '-fine' : '');
   return m;
 }
 
@@ -633,14 +633,15 @@ export function terrainMeshes(T, tex, opt = {}) {
   if (opt.uniforms) setLand(lu, T, tex);
   Object.assign(lu, opt.cover || coverUniforms());      // pokrycie pogodą: od sceny bazowej albo wyłączone
   const cut = opt.cut || null; Object.assign(lu, cut ? cut.uniforms : cutUniforms());   // koryta potoków (bedcut.js): od sceny bazowej albo wyłączone
+  let fineG = null, fineNow = false, rings = [];   // drobna rzeźba (T.grain): poziomy szczegółu i ich siatki
   let hot = null; Object.assign(lu, lavaUniforms());   // lawa (setLava): jej uniformy przepisuje się do wspólnych
   const groundV = (T2) => (T2.ground ? new THREE.Vector4(...T2.ground) : new THREE.Vector4(0, 0, 0, 0));   // T.ground [r, g, b, ile] — grunt innej planety
   const common = { tSky: { value: skyTexture(T) }, uSkyOcc: { value: opt.skyOcc ?? 1 }, tForest: { value: NO_BIOME() }, uForestOn: { value: 0 }, uSeason: { value: 0 }, uRelief: { value: T.relief }, uTime: { value: 0 }, tBiome: { value: biomeLayers(opt.biome)[0] }, tBiome2: { value: biomeLayers(opt.biome)[1] }, tBiome3: { value: biomeLayers(opt.biome)[2] }, uBiomeOn: { value: opt.biome ? 1 : 0 }, uGround: { value: groundV(T) } };
   const mk = (cells, cell, drop, hole) => {
     const g = new THREE.PlaneGeometry(cells * cell, cells * cell, cells, cells); g.rotateX(-Math.PI / 2);
     const extra = { ...common, uDrop: { value: drop }, uHole: { value: hole }, uSnap: { value: new THREE.Vector4(0, 0, 1, 0) } };
-    const mesh = new THREE.Mesh(g, terrainMaterial(lu, extra));
-    mesh.customDepthMaterial = terrainDepthMaterial(lu, extra);
+    const mesh = new THREE.Mesh(g, terrainMaterial(lu, extra, !!fineG));
+    mesh.customDepthMaterial = terrainDepthMaterial(lu, extra, !!fineG);
     mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = false;   // ships cast on the land; the land does not shadow itself (acne on steep faces at this grid)
     mesh.userData.cell = cell; mesh.userData.extra = extra;
     return mesh;
@@ -654,7 +655,33 @@ export function terrainMeshes(T, tex, opt = {}) {
     return [mk(n1, s, 0, new THREE.Vector3()), mk(n1, s / 2, 0, new THREE.Vector3())].map((m, i) => { m.userData.half = n1 * s / 2 / (i + 1); m.userData.extra.uSnap.value.w = i ? s : c; m.userData.snap = i ? 4 * s : c; group.add(m); return m; });
   }
   // gęste siatki i okno koryt za kamerą; bez potoków w pobliżu, z wysoka i na rzadkiej siatce — schowane
+  // siatka poziomu w dziewięciu kawałkach o wspólnym materiale: poza kadrem karta ich nie dostaje, środkowy chowa się pod gęstszym poziomem
+  const PART = [0, 72, MESH_CELLS - 72, MESH_CELLS];
+  function ringOf(k) {
+    const s = ringStep(k), half = MESH_CELLS / 2 * s, extra = { ...common, uDrop: { value: 0 }, uHole: { value: new THREE.Vector3() }, uSnap: { value: new THREE.Vector4(0, 0, 1, 0) } }, mat = terrainMaterial(lu, extra, true), dep = terrainDepthMaterial(lu, extra, true), ring = new THREE.Group();
+    for (let b = 0; b < 3; b++) for (let a = 0; a < 3; a++) {
+      const w = PART[a + 1] - PART[a], d = PART[b + 1] - PART[b], cx = (PART[a] + w / 2) * s - half, cz = (PART[b] + d / 2) * s - half, g = new THREE.PlaneGeometry(w * s, d * s, w, d); g.rotateX(-Math.PI / 2); g.translate(cx, 0, cz);
+      const m = new THREE.Mesh(g, mat); m.customDepthMaterial = dep; m.receiveShadow = true; m.boundingSphere = new THREE.Sphere(); m.userData = { extra, cx, cz, hw: w * s / 2, hd: d * s / 2, r: Math.hypot(w, d) * s / 2 }; ring.add(m);
+    }
+    ring.userData = { extra, half, core: (MESH_CELLS / 2 - 72) * s, at: '' }; ring.visible = false; return ring;
+  }
+  const dropMesh = (m) => { for (const q of m.isGroup ? m.children : [m]) { q.geometry.dispose(); q.material.dispose(); q.customDepthMaterial.dispose(); } };
+  // poziomy szczegółu za kamerą: siatka poziomu stoi tam, gdzie jego okno; w rzadszym poziomie — dziura pod gęstszym (z zakładką jak wyżej)
+  function updateRings(camera) {
+    const ox = lu.uLandOff.value.x, oz = lu.uLandOff.value.y, x = camera.position.x + ox, z = camera.position.z + oz; fineG.update(x, z, camera.position.y - Math.max(0, sampleHeight(T, T.wrap ? wrapM(x) : x, T.wrap ? wrapM(z) : z)), fineNow);
+    let inner = null; rings.forEach((m, k) => {
+      const q = ringLevel(k), L = fineG.levels[q], on = fineG.uniforms.uFine.value[q].w > 0.5; m.visible = on; if (!on) return;
+      m.position.set(L.x - ox, 0, L.z - oz); hole(m, inner, ringStep(k));
+      const H = m.userData.extra.uHole.value, D = m.userData, key = L.x + ',' + L.z; m.children[4].visible = !(H.z > 0 && Math.max(Math.abs(H.x - m.position.x), Math.abs(H.y - m.position.z)) + D.core <= H.z);
+      if (D.at !== key) { D.at = key; for (const p of m.children) { const u = p.userData, [lo, hi] = fineG.range(q, L.x + u.cx - u.hw, L.z + u.cz - u.hd, L.x + u.cx + u.hw, L.z + u.cz + u.hd), y = (hi - lo) / 2 + 40 + 12 * L.step; p.boundingSphere.set(new THREE.Vector3(u.cx, (lo + hi) / 2, u.cz), Math.hypot(u.r, y)); } }   // 40 m — na lawę i zaspy
+      inner = m;
+    });
+    hole(fine, inner, T.size / T.res * 0.7);
+    if (cut && cut.beds) { const A = rings[1]; if (A.visible && camera.position.y < 1e4 && cut.beds.around(x, z, 150).length) cut.place(A.position.x + ox, A.position.z + oz, CLOSE); else cut.off(); }
+  }
+  const hole = (m, inner, step) => { const h = m.userData.extra.uHole.value; if (inner) h.set(inner.position.x, inner.position.z, inner.userData.half - Math.max(3, step * 2)); else h.z = 0; };
   function updateClose(camera) {
+    if (fineG) { updateRings(camera); return; }
     const x = camera.position.x, z = camera.position.z, ox = lu.uLandOff.value.x, oz = lu.uLandOff.value.y, low = ((cut && cut.beds) || hot) && camera.position.y - Math.max(0, sampleHeight(T, T.wrap ? wrapM(x + ox) : x + ox, T.wrap ? wrapM(z + oz) : z + oz)) < 160, on = low && ((hot && hot.near(x + ox, z + oz, 150)) || (cut && cut.beds && cut.beds.around(x + ox, z + oz, 150).length > 0));
     if (on && !close) close = buildClose();
     const show = !!(on && close.length); if (close) for (const m of close) m.visible = show;
@@ -665,12 +692,14 @@ export function terrainMeshes(T, tex, opt = {}) {
   }
   const wrapM = (v) => ((v % T.size) + T.size) % T.size;
   function build(T2) {
-    for (const m of group.children) { m.geometry.dispose(); m.material.dispose(); m.customDepthMaterial.dispose(); }
-    group.clear(); close = null;
+    for (const m of group.children) dropMesh(m);
+    group.clear(); close = null; rings = []; if (fineG) { fineG.dispose(); fineG = null; for (const k of ['tFine', 'uFine', 'uFineAt']) delete lu[k]; }
+    if (T2.grain) { fineG = createFineGround(T2); Object.assign(lu, fineG.uniforms); }
     const c = T2.size / T2.res;
     fine = mk(n, c, 0, new THREE.Vector3(0, 0, 0));
     far = mk(nf, c * 4, 0.6, new THREE.Vector3(0, 0, (n / 2 - 6) * c));
     group.add(fine, far);
+    if (fineG) for (let k = 0; k < RINGS; k++) { const m = ringOf(k); rings.push(m); group.add(m); }
     common.uRelief.value = T2.relief; common.uGround.value = groundV(T2);
     if (T2 !== T) { common.tSky.value.dispose(); common.tSky.value = skyTexture(T2); T = T2; }
   }
@@ -692,7 +721,10 @@ export function terrainMeshes(T, tex, opt = {}) {
     },
     // lawa terenu (js/envs/land/lava.js) albo null
     setLava(l) { hot = l || null; const u = hot ? hot.uniforms : lavaUniforms(); lu.tLava.value = u.tLava.value; lu.uLava4.value.copy(u.uLava4.value); lu.uLavaT.value = u.uLavaT.value; },
-    get triangles() { return (n * n + nf * nf) * 2 + (close && close.length && close[0].visible ? 4 * close[0].geometry.parameters.widthSegments ** 2 : 0); },
+    set fineNow(on) { fineNow = !!on; },   // true — poziomy liczone od razu, bez wątku (testy, zrzuty)
+    get fine() { return fineG; },   // poziomy szczegółu (fineground.js) albo null
+    dispose() { if (fineG) fineG.dispose(); fineG = null; },
+    get triangles() { return (n * n + nf * nf + rings.filter((m) => m.visible).length * MESH_CELLS ** 2) * 2 + (close && close.length && close[0].visible ? 4 * close[0].geometry.parameters.widthSegments ** 2 : 0); },
     // forest cover texture (vegetation.js forestTexture: r — cover, g — conifer share) for the litter under the trees, or
     // null — no litter; season 0 summer … 1 autumn (the leaf litter's colour)
     setForest(tex, season = 0) { common.tForest.value = tex || NO_BIOME(); common.uForestOn.value = tex ? 1 : 0; common.uSeason.value = season; },

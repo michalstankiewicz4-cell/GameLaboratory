@@ -262,7 +262,7 @@ ${HASH_GLSL}
       if (!T || !land || land.T !== T) { stage.setStreamWater(false); stage.setVolcano(null); }
       if (!T) {
         if (land) {
-          scene.remove(land.tm.group); land.tm.group.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } });
+          scene.remove(land.tm.group); land.tm.dispose(); land.tm.group.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } });
           land.tex.dispose(); land.btex.dispose(); land.rtex.a.dispose(); land.rtex.b.dispose(); if (land.buoys) dropBuoys();
           land = null;
           const m = water.material; water.material = seaMaterial(); m.dispose();
@@ -299,7 +299,7 @@ ${HASH_GLSL}
     setStreamWater(on) {
       if (!on || !land) { if (!beds) return; beds = null; cut.set(null, null); if (brooks) { brooks.dispose(); brooks = null; } }
       else {
-        if (beds) return; const S = courses.get(land.T) || findStreams(land.T); courses.set(land.T, S); if (!S.streams.length) return;
+        if (beds) return; const S = courses.get(land.T) || land.T.courses || findStreams(land.T); courses.set(land.T, S); if (!S.streams.length) return;
         beds = createBeds(land.T, S); cut.set(land.T, beds); brooks = createStreamWater(scene, { uniforms: WU, sky: GLSL_SKY, land: land.tm.uniforms }); brooks.set(land.T, beds); brooks.visible = surfaceKind === 'land';
       }
       if (veg) veg.ground(beds); if (rocks) rocks.ground(beds);   // rośliny i kamienie: na brzegach, nie w wodzie

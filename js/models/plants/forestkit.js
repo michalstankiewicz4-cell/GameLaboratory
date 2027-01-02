@@ -12,6 +12,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { keepTarget } from '../../render/target.js';
 import { SPECIES, growPlant, plantMaterials, leafTexture, barkTexture, windUniforms } from './plantkit.js';
+import { GLSL_FINE } from '../../envs/land/fineground.js';
 import { GLSL_LAND, biomeLayers } from '../../envs/land/landkit.js';
 import { GLSL_COVER } from '../../envs/land/cover.js';
 import { GLSL_CUT } from '../../envs/land/bedcut.js';
@@ -216,7 +217,7 @@ export function grassField(landU, biome, wind, light, { R = 45, spacing = 0.6, r
     tForest: { value: forest || biome }, uForestOn: { value: forest ? 1 : 0 } };
   const m = new THREE.ShaderMaterial({
     uniforms: u, side: THREE.DoubleSide,
-    vertexShader: GLSL_LAND + GLSL_COVER + GLSL_CUT + GLSL_LAVA + /* glsl */`
+    vertexShader: GLSL_LAND + (landU.tFine ? GLSL_FINE + '#define landH gndH\n' : '') + GLSL_COVER + GLSL_CUT + GLSL_LAVA + /* glsl */`
       attribute vec4 aOff; attribute float aT;
       uniform sampler2D tBiome, tBiome2, tBiome3; uniform vec4 uGrass;   // biome weights (RegionKit); radius, density 0..1, relief, -
       uniform sampler2D tForest; uniform float uForestOn;     // forest cover: little grass on the litter under the trees

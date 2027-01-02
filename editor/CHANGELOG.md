@@ -3,6 +3,10 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.95.0 — 2027-01-02
+
+- Ląd zapisany w laboratorium lądu z **drobną rzeźbą** (także 51 i 102 km) ma ją w scenie i w ▶ Graj: w obrazie i pod kołami (`docs/labs/land.md`, „Fine relief”).
+
 ## 0.94.0 — 2027-01-02
 
 - Ląd zapisany w laboratorium lądu z włączonym **wulkanem** ma w scenie i w ▶ Graj lawę, dym i parę (`docs/labs/land.md`, „Volcano”).

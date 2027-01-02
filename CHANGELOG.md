@@ -3,6 +3,17 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.275.0 — 2027-01-02 (duży teren i drobna rzeźba)
+
+- **Laboratorium lądu 1.20.0: krainy 51 i 102 km w skali 1:1** i przełącznik **Drobna rzeźba** (okno „Mapa”): żleby, grzędy, skarpy i nierówności, przy kamerze
+  co pół metra. Każde miejsce liczy się ze swojego położenia i ziarna, więc nic się nie powtarza i nie ma szwów. Te same liczby czytają koła, drzewa, kamienie,
+  potoki i lawa. Duże mapy powstają w osobnym wątku, więc strona się nie zawiesza.
+- Doliny na takich mapach są dodatkowo wygięte, bez długich prostych odcinków z siatki. Szum terenu liczy się szybciej, z tym samym wynikiem.
+- Mapy bez tego przełącznika są takie same co do bitu. Działa na WebGL i WebGPU; tłumacz shaderów umie czytać tablice tekstur.
+- Ląd zapisany z drobną rzeźbą działa też w scenie i ▶ Graj (edytor 0.95.0, gra 0.10.0) oraz w laboratorium pojazdów lądowych (1.32.0).
+  Opis: `docs/labs/land.md`, „Fine relief”.
+- Poprawka w laboratorium pojazdów lądowych: po wyborze lądu z laboratorium lądu pojazd staje na brzegu, a nie w rogu mapy na dnie morza.
+
 ## Program 0.274.0 — 2027-01-01 (Ostatni termin: farba w sprayu i zapis odłożonych rzeczy)
 
 - Pokaz „Ostatni termin” 0.29.0. Szczegóły: `pokazy/CHANGELOG.md`.

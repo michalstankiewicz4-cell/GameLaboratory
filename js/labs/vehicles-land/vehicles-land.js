@@ -433,6 +433,7 @@ async function setGround(src, step = async () => {}) {
   $("hSlider").disabled = $("bSlider").disabled = !!world;
   Object.assign(drv, { x: home.x, z: home.z, speed: 0 });
   const y = Math.max(groundAt(home.x, home.z), 0) + 1.5;
+  if (veh && !mode) load();   // fizyka pojazdu ma własne położenie: zaczyna od nowa na nowym gruncie
   controls.target.set(home.x, y, home.z); camera.position.set(home.x + 9, y + 3, home.z - 10); controls.update();
   applyLight();
 }
