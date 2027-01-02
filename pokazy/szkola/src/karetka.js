@@ -6,7 +6,7 @@ import { Geo } from './bryly.js';
 import { M } from './budynek.js';
 import { lit } from './swiatlo.js';
 import { board } from './tekstury.js';
-import { person } from './ludzie.js';
+import { person, faza } from './ludzie.js';
 import { S, A, by, cel, setT, q } from './ludnosc.js';
 import { floorAt, root } from './zniszczenia.js';
 import * as D from './dzwiek.js';
@@ -40,10 +40,10 @@ export function wyczysc() { KOL.length = 0; for (const k in bedzie) delete bedzi
 /** karetka jest na miejscu 5–10 minut (czasu gry) po wezwaniu; ostatnią minutę widać ją na ulicy */
 const bedzie = {}; export function wezwij(id) { if (!by[id] || KOL.includes(id) || wozy.some((w) => w.st && w.of === id)) return; KOL.push(id); bedzie[id] = S.t + 240 + Math.random() * 300; }
 /** idzie prosto do punktu, poza siatką przejść (ulica) */
-const prosto = (a, x, z, v, f) => { a.path = null; a.cel ||= { k: 'praca', why: ['jest na akcji', 'is on a call'] }; a.ster = (u, dt) => { const p = u.p, dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < .12) { u.ster = null; p.sp = 0; f?.(); return; } const s = Math.min(d, v * dt); p.x += dx / d * s; p.z += dz / d * s; p.y = floorAt(p.x, p.z, p.y + .1); p.yaw = turnTo(p.yaw, Math.atan2(dx, dz), dt * 7); p.sp = v; p.ph += dt * v / 1.25 / p.sc; u.c.x = p.x; u.c.z = p.z; }; };
+const prosto = (a, x, z, v, f) => { a.path = null; a.cel ||= { k: 'praca', why: ['jest na akcji', 'is on a call'] }; a.ster = (u, dt) => { const p = u.p, dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < .12) { u.ster = null; p.sp = 0; f?.(); return; } const s = Math.min(d, v * dt); p.x += dx / d * s; p.z += dz / d * s; p.y = floorAt(p.x, p.z, p.y + .1); p.yaw = turnTo(p.yaw, Math.atan2(dx, dz), dt * 7); p.sp = v; p.ph += faza(p, dt); u.c.x = p.x; u.c.z = p.z; }; };
 const idzie = (a, why, x, z, y, v, f, o = {}) => cel(a, 'praca', why, [{ x, z, y, v, pose: 'stoi', dur: 1e9, f, ...o }]);
 /** drugi ratownik idzie po śladzie pierwszego, dwa metry za nim; nosze są między nimi */
-function zaSladem(w, dt) { const [, a, b] = w.L, p = a.p, T = w.slad, e = T.at(-1); if (!e || hyp(e[0] - p.x, e[2] - p.z) > .06 || Math.abs(e[1] - p.y) > .05) T.push([p.x, p.y, p.z]); if (T.length > 400) T.splice(0, 100); let d = 0, k = T.length - 1; while (k > 0 && d < 2.1) { d += hyp(T[k][0] - T[k - 1][0], T[k][2] - T[k - 1][2]); k--; } const c = T[k], u = b.p, dx = c[0] - u.x, dz = c[2] - u.z, m = hyp(dx, dz), s = Math.min(m, 3.2 * dt); if (m > .01) { u.x += dx / m * s; u.z += dz / m * s; } u.y += (c[1] - u.y) * Math.min(1, dt * 10); u.yaw = turnTo(u.yaw, Math.atan2(p.x - u.x, p.z - u.z), dt * 6); const v = s / Math.max(dt, 1e-4); u.sp += (v - u.sp) * Math.min(1, dt * 8); u.ph += dt * u.sp / 1.25 / u.sc; u.pose = 'taca'; b.c.x = u.x; b.c.z = u.z; b.room = a.room;
+function zaSladem(w, dt) { const [, a, b] = w.L, p = a.p, T = w.slad, e = T.at(-1); if (!e || hyp(e[0] - p.x, e[2] - p.z) > .06 || Math.abs(e[1] - p.y) > .05) T.push([p.x, p.y, p.z]); if (T.length > 400) T.splice(0, 100); let d = 0, k = T.length - 1; while (k > 0 && d < 2.1) { d += hyp(T[k][0] - T[k - 1][0], T[k][2] - T[k - 1][2]); k--; } const c = T[k], u = b.p, dx = c[0] - u.x, dz = c[2] - u.z, m = hyp(dx, dz), s = Math.min(m, 3.2 * dt); if (m > .01) { u.x += dx / m * s; u.z += dz / m * s; } u.y += (c[1] - u.y) * Math.min(1, dt * 10); u.yaw = turnTo(u.yaw, Math.atan2(p.x - u.x, p.z - u.z), dt * 6); const v = s / Math.max(dt, 1e-4); u.sp += (v - u.sp) * Math.min(1, dt * 8); u.ph += faza(u, dt); u.pose = 'taca'; b.c.x = u.x; b.c.z = u.z; b.room = a.room;
   const g = w.n.g; g.position.set((p.x + u.x) / 2, (p.y + u.y) / 2 + .74, (p.z + u.z) / 2); const L = Math.max(.4, hyp(p.x - u.x, p.z - u.z)); g.rotation.set(0, Math.atan2(-(p.z - u.z), p.x - u.x), clamp(Math.atan2(p.y - u.y, L), -.6, .6), 'YXZ'); }
 const PRAWA = (w) => MIEJSCA[w.i] - 4.2; // tył wozu
 export function krok(dt, now) {

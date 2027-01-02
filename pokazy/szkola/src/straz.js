@@ -6,7 +6,7 @@ import { Geo } from './bryly.js';
 import { M } from './budynek.js';
 import { lit } from './swiatlo.js';
 import { board } from './tekstury.js';
-import { person, headPos } from './ludzie.js';
+import { person, headPos, faza } from './ludzie.js';
 import { S, A, by, busy, cel, wolne, widno, RATE } from './ludnosc.js';
 import { fires, spray, floorAt, root } from './zniszczenia.js';
 import * as D from './dzwiek.js';
@@ -35,7 +35,7 @@ export function wezwijStraz() { if (straz.st || straz.wezw) return; straz.wezw =
 /** koniec dnia: wóz znika, licznik pożaru od nowa */
 export function wyczysc() { straz.wezw = false; straz.ogn = null; straz.spr = 0; straz.st = null; straz.od = null; if (woz) woz.visible = false; straz.L.forEach(schowaj); }
 const wysadz = (a, x, z) => { a.away = a.dom = false; Object.assign(a.p, { x, z, y: 0, fresh: true, yaw: PI, sp: 0, pose: 'stoi', prop: 'gasnica', rag: null }); a.room = BY.dwor; a.c.x = x; a.c.z = z; a.ster = a.path = a.cel = null; a.ko = a.stun = 0; a.dead = false; a.hp = 160; a.gasi = null; a.jest = false; };
-const prosto = (a, x, z, v, f) => { a.path = null; a.cel ||= { k: 'praca', why: ['biegnie do pożaru', 'is running to the fire'] }; a.ster = (u, dt) => { const p = u.p, dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < .14) { u.ster = null; p.sp = 0; f?.(); return; } const s = Math.min(d, v * dt); p.x += dx / d * s; p.z += dz / d * s; p.y = floorAt(p.x, p.z, p.y + .1); p.yaw = turnTo(p.yaw, Math.atan2(dx, dz), dt * 7); p.sp = v; p.ph += dt * v / (v > 2.4 ? 3.4 : 1.25) / p.sc; u.c.x = p.x; u.c.z = p.z; }; };
+const prosto = (a, x, z, v, f) => { a.path = null; a.cel ||= { k: 'praca', why: ['biegnie do pożaru', 'is running to the fire'] }; a.ster = (u, dt) => { const p = u.p, dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < .14) { u.ster = null; p.sp = 0; f?.(); return; } const s = Math.min(d, v * dt); p.x += dx / d * s; p.z += dz / d * s; p.y = floorAt(p.x, p.z, p.y + .1); p.yaw = turnTo(p.yaw, Math.atan2(dx, dz), dt * 7); p.sp = v; p.ph += faza(p, dt); u.c.x = p.x; u.c.z = p.z; }; };
 /** miejsce, z którego widać ogień i da się go dosięgnąć strumieniem */
 function stanowisko(a, f) { const l = levelOf(f.y + .2), n = Math.max(0, straz.L.indexOf(a)); for (const d of [2.6, 2.1, 3.2, 1.6]) for (let i = 0; i < 16; i++) { const g = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * TAU / 16 + Math.atan2(a.p.x - f.x, a.p.z - f.z) + n * .5, x = f.x + Math.sin(g) * d, z = f.z + Math.cos(g) * d; if (wolne(l, x, z) && widno(l, x, z, f.x + Math.sin(g) * .6, f.z + Math.cos(g) * .6) && !fires.some((o) => o !== f && hyp(o.x - x, o.z - z) < .9) && !A.some((b) => b !== a && b.stan && hyp(b.stan[0] - x, b.stan[1] - z) < .8)) return [x, z]; } return null; }
 /** gaszenie najbliższego ognia; wołane co klatkę dla strażaka i dla pracownika z gaśnicą. Zwraca, ile ognia zgasło, albo null, gdy osoba jeszcze nie gasi */

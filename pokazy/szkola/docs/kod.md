@@ -34,6 +34,8 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `styk.js` | ściany, wysokie meble i skrzydła drzwi blisko osoby, klamki drzwi i okien; kości poprawia `dopasuj` w `ludzie.js` |
 | `obsada.js` | osoby, relacje na start, plan zajęć `planNa(dzień)` |
 | `ludnosc.js` | cele, potrzeby, nastroje, wzrok, pamięć, zdarzenia, lekcje i krok świata `krok` |
+| `tempo.js` | własny chód osoby, szybki krok, pary znajomych; krok skaluje `krokChodu` w `ludzie.js` |
+| `tablica.js` | prowadzący przy tablicy i między ławkami; czynności w `CZYN` |
 | `tlum.js`, `ludzie.js` | mijanie się; wspólna siatka z kośćmi w teksturze, pozy i przedmioty w dłoni |
 | `wagi.js` | waga zdarzeń i jej wpływ na relacje i nastrój |
 | `priorytety.js` | jedna skala ważności zachowań w siedmiu poziomach: `PRIO`, `prio(k, osoba)`, `waznosc(osoba)`, `przerwie(osoba, k)` |

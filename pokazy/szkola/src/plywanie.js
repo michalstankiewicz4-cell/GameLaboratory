@@ -1,4 +1,5 @@
 // WF na basenie: zbiórka na brzegu, wejście do wody, kraul i styl grzbietowy w trzech torach, wyjście. Kto jest w wodzie, tego prowadzi a.plynie, a nie trasa po podłodze.
+import { faza } from './ludzie.js';
 import { PI, clamp, lerp, ss, rng, hyp, turnTo } from './rdzen.js';
 import { BY, NIECKA as N } from './plan.js';
 import { S, by, idz, busy } from './ludnosc.js';
@@ -19,7 +20,7 @@ export function krok(z, dt) {
   let i = 0; for (const a of z.kto) { if (a.plynie || a.path || !jest(z, a)) continue; a.wn ??= i++; if (MOKRE.includes(c)) { if (a.p.wear === 'basen') wejdz(z, a); continue; } const [x, y] = szereg(a.wn); a.p.pose = 'gada'; a.face = PI; if (hyp(a.p.x - x, a.p.z - y) > .9) { a.p.pose = 'stoi'; idz(a, x, y, 0, { v: 1.2 }); } }
 }
 function wejdz(z, a) { const n = a.wn || 0; a.plyw = { z, st: 'brzeg', n, tor: TORY[n % 3], x: N.x0 + 1.5 + (n * .618034 % 1) * (N.x1 - N.x0 - 3), cz: (n % 9) * .45 + q() * .4, d: n % 2 ? 1 : -1, v: .8 + (n * .37 % 1) * .22, obr: 0, kr: 0, u: 0 }; a.path = null; a.plynie = plynie; }
-const idzDo = (a, x, z, v, dt) => { const p = a.p, dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < .06) { p.sp = 0; return true; } const s = Math.min(d, v * dt); p.x += dx / d * s; p.z += dz / d * s; p.yaw = turnTo(p.yaw, Math.atan2(dx, dz), dt * 6); p.sp = v; p.ph += dt * v / 1.25 / p.sc; return false; };
+const idzDo = (a, x, z, v, dt) => { const p = a.p, dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < .06) { p.sp = 0; return true; } const s = Math.min(d, v * dt); p.x += dx / d * s; p.z += dz / d * s; p.yaw = turnTo(p.yaw, Math.atan2(dx, dz), dt * 6); p.sp = v; p.ph += faza(p, dt); return false; };
 /* pod linami torów trzeba się schylić */
 const dno = (p) => N.dno - .5 * Math.max(0, ...[-5.4, -7.4].map((z) => ss(.5, .12, Math.abs(p.z - z))));
 function koniec(a) { const p = a.p; a.plynie = a.plyw = null; p.y = 0; p.sp = 0; p.pose = a.step?.jest && a.step.pose || 'stoi'; Object.assign(a.c, { x: p.x, z: p.z, spd: 0, head: p.yaw, stuck: 0 }); a.face = undefined; if (a.path && a.goal) idz(a, ...a.goal, { v: a.v0 }); }

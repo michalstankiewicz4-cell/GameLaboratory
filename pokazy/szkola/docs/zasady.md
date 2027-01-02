@@ -19,6 +19,8 @@ Liczby są takie jak w kodzie; przy każdym rozdziale stoi plik, w którym się 
 - **Obchód**: portier i dozorca zaczynają od sal, w których najdawniej byli, więc w ciągu dnia zaglądają prawie wszędzie. Znajdą też kogoś, kto leży za regałem.
 - **Zaczepiony do rozmowy** czeka około minuty, z wolnym czasem około dwóch, tuż przed zajęciami krótko, każdy trochę inaczej. Każda twoja odpowiedź liczy ten czas od nowa. Kto robi coś pilnego, nie zatrzymuje się.
 - **Ruch**: trasa po siatce 25 cm. Ludzie mijają się z wyprzedzeniem i nie przechodzą przez ściany. Gdy ktoś zastawia drogę bliżej niż 1,35 m, obie osoby skręcają tułów i mijają się bokiem; zajmują wtedy 52% zwykłej szerokości. Kto nie może dojść do zajętego punktu, omija go po chwili.
+- **Tempo** (`src/tempo.js`): spacer, chód, szybki krok (do 2,15 m/s) i bieg. Każdy ma własne tempo, długość kroku i pracę rąk, zależne od wzrostu, wieku i osoby. Kto ma mniej niż 4 minuty zapasu, przyspiesza, a poniżej 2 minut idzie szybkim krokiem. Na schodach każdy zwalnia.
+- **Razem i w tłumie**: znajomi, którzy idą w to samo miejsce, idą obok siebie, czekają na siebie i zagadują. W tłumie każdy zbliża się do jego tempa. Kto biegnie albo panikuje, nie dopasowuje się do nikogo.
 - **Styk z otoczeniem** (`src/styk.js`): blisko kamery ruch z nagrania jest na końcu poprawiany. Ręka zgina się przed ścianą, szafą i drzwiami, bark się cofa, a gdy to nie wystarcza, odsuwa się całe ciało, razem z plecakiem. Kto zatrzyma się twarzą do ściany, odwraca się tam, gdzie jest miejsce.
 - **Klamki**: kto podchodzi do zamkniętych drzwi, chwyta klamkę i dopiero wtedy je otwiera. Biegnący wpada w drzwi od razu. Skrzydło zatrzymuje się na osobie, która stoi mu na drodze, a stojącego obok odsuwa. Okno otwiera się tak samo: pani Danuta staje przy klamce, w razie potrzeby się nachyla i ciągnie skrzydło.
 - **Miejsce odcięte** (na przykład zastawione meblami): kto nie znajdzie do niego drogi, przez pięć minut o nim nie myśli i wybiera coś innego.
@@ -95,6 +97,8 @@ Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy
 ## Zajęcia (`src/zajecia.js`, `src/wyklady.js`, `src/wyklady2.js`, `src/wf.js`)
 
 - Dwanaście przedmiotów z prawdziwą treścią i WF. Plan układa się na każdy dzień, a ten sam dzień ma zawsze ten sam plan.
+- **Tablica** (`src/tablica.js`): po liście obecności prowadzący ściera tablicę i pisze temat znak po znaku, a wzory dopisuje w trakcie wykładu. Gdy pisze, nie widzi sali.
+- **Obchód sali**: gdy tablica jest gotowa, prowadzący czasem idzie między ławki, głównie podczas zadań. Staje przy jednej albo dwóch osobach i zagląda do zeszytu. Chętniej podchodzi do kogoś z telefonem, a wtedy telefon trzeba schować.
 - **Godzina zajęć**: wykład z przerwami na notatki (ok. 6 minut), potem zadania, a prowadzący co 1–2 minuty pyta salę. Ostatnie 11 minut to powtórka i jeszcze parę pytań.
 - **Lista obecności**: po nazwisku masz 6 s na [H]. Potem pada pytanie, czy jesteś głuchy, i masz jeszcze 6 s. Cisza to nieobecność, a druga taka cisza albo zachowanie poniżej 70 to dziekan.
 - **Spóźnienie**: −2. **Nieobecność**: −6. **Notatki** ponad 85%: +3 i jedno zadanie mniej na kolokwium.
@@ -221,6 +225,7 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 - Upadek boli od 5,5 m/s. Krzaki go łagodzą.
 - Meble przewraca prawdziwa siła i środek ciężkości, a przewrócony regał może pociągnąć następny. Kogo regał przewróci, na tego potem spada i dociska go ciężarem. Skutek zależy od siły: ogłuszenie, ciężki wypadek albo śmierć. Żyrandol wisi na linie, którą da się przeciąć nożem.
 - Gdy stracisz przytomność, budzisz się w holu 25 minut później.
+- **Upadek przy ścianie**: kto mdleje albo dostał słabo, pada tam, gdzie się zmieści, zwykle wzdłuż ściany. Mocny cios rzuca go na ścianę. Ręce, stopy i tułów leżącego nie wchodzą w mur, meble ani drzwi.
 
 ## Ciężki wypadek (`src/sledztwo.js`, `src/karetka.js`)
 

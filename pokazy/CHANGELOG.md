@@ -1,5 +1,12 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.26.0
+
+- **Tempo chodzenia** (właściciel): szybki krok, własny styl każdej osoby, tłum i pary znajomych. Stopy prawie nie ślizgają się po podłodze.
+- **Nauczyciel na lekcji** (właściciel): pisze na tablicy i chodzi po klasie. Telefon przy nim trzeba schować.
+- **Upadek przy ścianie** (właściciel): w 180 próbach żadna ręka ani stopa nie weszła w mur.
+- Szukanie drogi jest dwa razy szybsze i nie zaśmieca pamięci.
+
 ## 2027-01-02 — Świat z funkcji, kątów i powierzchni 0.3.0
 
 - **Trzecia zakładka „Człowiek”** (właściciel): realistyczny człowiek z samych wzorów, w siedmiu krokach: szkielet, bryły, gładkie łączenie, twarz, skóra, włosy i ubranie, chód.

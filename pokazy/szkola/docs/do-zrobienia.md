@@ -34,12 +34,6 @@ Tagi przedmiotów, drobne wspomnienia, słabsza wina w tłumie, rewizja i lista 
 - Dopracować modele i animacje: zapałki i wytrychy są zbyt proste, pewnie kilka innych też. Najpierw przegląd wszystkich rzeczy trzymanych w ręku, potem
   poprawki od najprostszych.
 
-## Tempo chodzenia (właściciel, 2027-01-01)
-
-- Do postoju, chodu i biegu dochodzi szybki chód, a każdy człowiek ma swoje tempo.
-- W tłumie ludzie dostosowują tempo do siebie, a znajomi idą razem.
-- Pierwszeństwo ma zawsze reakcja i jej powód: kto biegnie albo panikuje, nie zwalnia do tempa grupy.
-
 ## Kolejne piętro w remoncie (właściciel, 2027-01-01)
 
 Nowe piętro nad ostatnim, w trakcie remontu.
@@ -48,10 +42,6 @@ Nowe piętro nad ostatnim, w trakcie remontu.
 
 Każdą rzecz z ręki można odłożyć w dowolne miejsce.
 
-## Nauczyciel na lekcji (właściciel, 2027-01-01)
-
-Nauczyciel pisze na tablicy, a czasem chodzi po klasie.
-
 ## Telefon (właściciel, 2027-01-01)
 
 Telefon ma wyglądać jak prawdziwy smartfon.
@@ -59,7 +49,3 @@ Telefon ma wyglądać jak prawdziwy smartfon.
 ## Spray (właściciel, 2027-01-01)
 
 Farba w sprayu i malowanie po ścianach, oknach i innych rzeczach.
-
-## Upadek przy ścianie (właściciel, 2027-01-02)
-
-Kto upada albo leży przy ścianie, układa się wzdłuż niej, a ręce i nogi nie wchodzą w mur, meble ani drzwi. Ręce i barki osób, które stoją i chodzą, są już gotowe (`src/styk.js`).
