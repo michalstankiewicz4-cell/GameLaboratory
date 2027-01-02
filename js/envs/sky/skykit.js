@@ -2,6 +2,7 @@
 // The same GLSL (skyColor) draws the sky dome, the sea's reflections and, through a PMREM pass, the reflections and
 // ambient light of every PBR material, so ship, sea and sky always agree. Units: directions (unit vectors), y up.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { sunAt } from './sun.js';
 import { pmremFor } from '../../render/pmrem.js';
 
 // weather presets: cloud coverage 0..1, density (how dark and thick), haze (horizon), wind (m/s, moves the clouds),
@@ -114,19 +115,14 @@ export function skyDome(u, radius = 4000) {
   return m;
 }
 
-// Sun position for a time of day (hours, local solar time), latitude and day of the year; degrees, azimuth from north.
-export function sunAt(hour, lat = 55, day = 290) {
-  const R = Math.PI / 180, dec = -23.44 * Math.cos(2 * Math.PI * (day + 10) / 365) * R, H = (hour - 12) * 15 * R, phi = lat * R;
-  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
-  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi)) / R + 180;
-  return { sunEl: el / R, sunAz: (az + 360) % 360 };
-}
+export { sunAt };   // the sun's position: js/envs/sky/sun.js
 
 // Sets the sky for a sun position and weather; returns the light that goes with it (sun or moon, ambient, fog).
 // sunEl below 0: dusk (to -6° civil twilight), then night with stars and the moon (moon 0 none … 1 full).
+export const sunVector = (el, az, out = new THREE.Vector3()) => { const R = Math.PI / 180; return out.set(Math.cos(el * R) * Math.sin(az * R), Math.sin(el * R), Math.cos(el * R) * Math.cos(az * R)); };   // direction to the sun from its height and bearing (degrees)
 export function applySky(u, { sunEl = 28, sunAz = 150, coverage = 0.4, density = 0.4, scale = 1, haze = 0.3, rain = 0, vis = 20, moon = 0.8 } = {}) {
   const R = Math.PI / 180, el = sunEl * R, az = sunAz * R;
-  const dir = new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
+  const dir = sunVector(sunEl, sunAz);
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const day = sm(-7, 5, sunEl);                                 // sky light: 0 night … 1 day
   const twi = sm(-12, -1, sunEl);                               // the sun's glow still in the sky

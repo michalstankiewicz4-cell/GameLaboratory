@@ -92,7 +92,8 @@ let rainNow = 0;                                                      // current
 
 /* ---------------- weather → light ---------------- */
 function updateSky() {
-  if (stage.conditions) stage.conditions.setHour(S.sky.time);
+  const K = stage.conditions;
+  if (K && K.clock) { const n = K.now.hour, s = K.sun(); Object.assign(S.sky, { time: +n.toFixed(2), sunEl: Math.round(s.sunEl * 10) / 10, sunAz: Math.round(s.sunAz) }); showTime(); } else if (K) K.setHour(S.sky.time);   // zegar stanu środowiska prowadzi godzinę i słońce
   const L = stage.setLight(S.sky);   // sky, sun, ambient, fog, sea light, glitter and the sky environment
   RU.uRainCol.value.copy(L.fog).lerp(new THREE.Color(1, 1, 1), 0.25);
   visKm = L.visKm; dayNow = L.day;
@@ -136,9 +137,12 @@ for (const k of Object.keys(fmtSky)) if (k !== 'lightning') bindRange(k, S.sky, 
 const fmtTime = (v) => `${String(Math.floor(v)).padStart(2, '0')}:${String(Math.round((v % 1) * 60) % 60).padStart(2, '0')}`;
 function setTime(v) {
   S.sky.time = v; Object.assign(S.sky, sunAt(v)); S.sky.sunEl = Math.round(S.sky.sunEl * 10) / 10; S.sky.sunAz = Math.round(S.sky.sunAz);
-  $('time').value = v; $('timeV').textContent = fmtTime(v);
+  if (stage.conditions) stage.conditions.setHour(v);
+  showTime(); updateSky(); save();
+}
+function showTime() {
+  $('time').value = S.sky.time; $('timeV').textContent = fmtTime(S.sky.time);
   for (const k of ['sunEl', 'sunAz']) { $(k).value = S.sky[k]; $(k + 'V').textContent = fmtSky[k](S.sky[k]); }
-  updateSky(); save();
 }
 $('time').value = S.sky.time; $('timeV').textContent = fmtTime(S.sky.time);
 $('time').addEventListener('input', () => setTime(+$('time').value));
@@ -209,9 +213,9 @@ window.LookApi.conditions = {
     if (!isObj(o)) throw new Error('conditions.set: an object of settings');
     const r = {};
     for (const k of Object.keys(o)) {
-      if (k === 'on') r.on = !!o.on;
+      if (k === 'on' || k === 'clock') r[k] = !!o[k];
       else if (Object.hasOwn(CONDITIONS_RANGE, k)) r[k] = num(o[k], `conditions.set: ${k}`, ...CONDITIONS_RANGE[k]);
-      else throw new Error(`conditions.set: on, ${Object.keys(CONDITIONS_RANGE).join(', ')}`);
+      else throw new Error(`conditions.set: on, clock, ${Object.keys(CONDITIONS_RANGE).join(', ')}`);
     }
     return cnWin.change(r);
   },

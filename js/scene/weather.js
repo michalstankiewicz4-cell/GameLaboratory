@@ -1,7 +1,8 @@
 // Zmienna pogoda w scenie: silnik, wspólny dla edytora (▶ Graj) i gier. Gdy światło sceny (env.light) to zasób
 // „weather” z laboratorium wyglądu z włączoną zmienną pogodą (pole cycle: { on, seed, hold, change, fronts, table }),
 // pogoda w grze sama przechodzi między pogodami (js/envs/sky/weather-cycle.js — tabela przejść, fronty, ziarno),
-// zaczynając od pogody zasobu. Pora dnia, słońce i księżyc zostają z zasobu. Cyklon (pole cyclone: { on, … },
+// zaczynając od pogody zasobu. Pora dnia, słońce i księżyc zostają z zasobu, chyba że stan środowiska ma włączony zegar (conditions.clock):
+// wtedy światło podaje się na nowo co EVERY także bez zmiennej pogody, a słońce bierze scena z zegara. Cyklon (pole cyclone: { on, … },
 // js/envs/sky/cyclone.js) ma pierwszeństwo: idzie dalej od miejsca z zasobu, pogoda z położenia sceny względem środka.
 // Stan środowiska sceny (pole conditions zasobu, js/envs/conditions.js) liczy się tu z pogody: krok w każdej klatce, na
 // starcie i po zatrzymaniu — od stanu początkowego; conditions() — skąd go wziąć (gra: world.stage.conditions).
@@ -47,7 +48,7 @@ export function createSceneWeather(apply, { get = getAsset, conditions = () => n
       elapsed += dt;
       const K = conditions(); if (K) K.step(dt);
       if (cyclone) { cyclone.step(dt); acc += dt; if (acc >= EVERY) { acc = 0; apply(cyclone.params); } return; }
-      if (!cycle) return;
+      if (!cycle) { if (K && K.clock) { acc += dt; if (acc >= EVERY) { acc = 0; apply(null); } } return; }
       cycle.step(dt); acc += dt;
       if (acc >= EVERY) { acc = 0; apply(cycle.params); }
     },
@@ -62,7 +63,7 @@ export function createSceneWeather(apply, { get = getAsset, conditions = () => n
     // (wymuszenie późniejsze niż czas zapisu jest sprzeczne — pominięte)
     save() { return { elapsed: +elapsed.toFixed(3), ...(cycle ? { cycle: cycle.save() } : {}), ...(conditions() ? { conditions: conditions().save() } : {}) }; },
     restore(w) { back(w); const K = conditions(); if (K && w && w.conditions) K.load(w.conditions); },
-    stop() { if (cycle || cyclone) apply(null); cycle = null; cyclone = null; const K = conditions(); if (K) K.reset(); },
+    stop() { const had = !!(cycle || cyclone), K = conditions(); cycle = null; cyclone = null; if (K) K.reset(); if (had || (K && K.clock)) apply(null); },
   };
   function back(w) {
     const end = Number.isFinite(w && w.elapsed) && w.elapsed > 0 ? Math.min(w.elapsed, SPAN) : 0;

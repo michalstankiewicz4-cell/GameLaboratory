@@ -61,9 +61,22 @@ Tych liczb nie ma w źródłach wprost — są przyjęte, wszystkie w jednym mie
 - od 3 cm śniegu koło nie sięga gruntu;
 - **gąsienice** trzymają jak na suchym — nie mamy dla nich liczb;
 - **tempo**: domyślnie minuta gry to 4 godziny, bo zmienna pogoda też ściska dni w minuty. Dzień roku i pora dnia
-  w trakcie gry stoją (jak słońce sceny).
+  w trakcie gry stoją (jak słońce sceny), chyba że chodzi zegar (niżej).
 
-Czego nie ma: słońce nie zależy od dnia roku (jak dotąd ustawia się je osobno), zamarznięta ziemia i lód nie zmieniają
+## Zegar dnia i roku (właściciel, 2027-01-01)
+
+Domyślnie wyłączony: pole `clock: true` stanu środowiska albo **Zegar chodzi** w oknie „Grunt i pora roku”.
+
+- Godzina i dzień roku płyną w tempie stanu (`pace`): przy domyślnych 240 doba trwa 6 minut, a przy „1 minuta = 1 doba” — minutę.
+- `leap` — ile dni kalendarza mija na dobę: przy tygodniu rok ma 52 doby, przy miesiącu 12. To skrót, nie fizyka: śnieg i wilgotność liczą się
+  z godzin, które naprawdę minęły, więc przy dużym skoku nie nadążają za kalendarzem.
+- Słońce liczy się z godziny i dnia roku na szerokości 52° (środek Polski, jak klimat w tabeli; `js/envs/sky/sun.js`): w czerwcu w południe stoi na 61°,
+  w grudniu na 15°, a dzień trwa od ok. 7,5 do 16,5 godziny. Za nim idą temperatura, kolor liści, śnieg, okna budynków i niebo.
+- Między odświeżeniami światła (co pół sekundy) słońce sunie płynnie (`stage.tick`). Zapis gry pamięta godzinę i dzień.
+- Zegar nie zmienia pogody: śnieg spadnie zimą tylko wtedy, gdy jest z czego (deszcz wybrany ręcznie albo zmienna pogoda). Tabela pogody nie zależy od pory roku.
+- Księżyc stoi naprzeciw słońca, zawsze w tej samej fazie.
+
+Czego nie ma: bez zegara słońce nie zależy od dnia roku (ustawia się je osobno), zamarznięta ziemia i lód nie zmieniają
 przyczepności, od listopada do kwietnia drzewa mają liście jesienne (PlantKit nie ma bezlistnej zimy), a wysychania nie
 przyspiesza samo słońce.
 

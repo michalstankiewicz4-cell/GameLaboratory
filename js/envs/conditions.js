@@ -6,25 +6,30 @@
 // Śnieg i wilgotność liczą się osobno na kilku wysokościach (BANDS, m nad poziomem morza sceny) — wyżej jest zimniej,
 // więc w górach pada śnieg, gdy w dolinie deszcz, i leży dłużej. Stan nie zależy od miejsca na mapie (jedna pogoda sceny).
 //
-// CONDITIONS_DEFAULTS — { on, day 1…365, dT °C (o ile cieplej albo zimniej niż zwykle), wet 0…1, snow cm, pace }
+// CONDITIONS_DEFAULTS — { on, day 1…365, dT °C (o ile cieplej albo zimniej niż zwykle), wet 0…1, snow cm, pace, clock, leap }
+//   clock — zegar: godzina i dzień roku płyną w tym samym tempie co stan, a słońce sceny idzie za nimi (js/scene/stage.js);
+//   leap — ile dni kalendarza mija na jedną dobę (1 — zwyczajnie; 7 — rok ma 52 doby)
 //   wet i snow — stan na początku; pace — ile razy szybciej niż zegar sceny biegnie stan (240: minuta to 4 godziny)
 // cleanConditions(o) → ustawienia sprawdzone (zła wartość — domyślna)
 // createConditions(opts, { hour }) → {
 //   step(dt, pogoda) — dt w sekundach sceny; now → { day, season, leaf, hour, temp, humidity, wet, pool, snow, wind, rain, snowing }
 //     (na poziomie morza), at(y) → { temp, wet, pool (woda w zagłębieniach, mm), snow } na wysokości y [m], grip(y) → mnożnik przyczepności kół 0…1,
 //   bands → na każdej wysokości BANDS { wet, pool, snow [cm], albedo (jasność śniegu) } — dla obrazu (js/envs/land/cover.js),
-//   set(opts), setHour(h), weather(liczby pogody), reset(), save() / load(zapis) → true | false, opts }
+//   clock — czy zegar chodzi, sun() → { sunEl, sunAz } — słońce w tej chwili (szerokość Polski), set(opts), setHour(h) — godzina teraz i na początku, weather(liczby pogody), reset(), save() / load(zapis) → true | false, opts }
 // airTemp(day, hour, cloud, y, dT) °C · seasonOf(day) · leafOf(day) 0 lato … 1 jesień · gripOf({ wet, snow })
+import { sunAt } from './sky/sun.js';
+
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 export const BANDS = [0, 250, 500, 1000, 1500, 2000, 3000];
-export const CONDITIONS_DEFAULTS = { on: false, day: 196, dT: 0, wet: 0.3, snow: 0, pace: 240 };
-export const CONDITIONS_RANGE = { day: [1, 365], dT: [-25, 25], wet: [0, 1], snow: [0, 200], pace: [0, 3600] };
+export const CONDITIONS_DEFAULTS = { on: false, day: 196, dT: 0, wet: 0.3, snow: 0, pace: 240, clock: false, leap: 1 };
+export const CONDITIONS_RANGE = { day: [1, 365], dT: [-25, 25], wet: [0, 1], snow: [0, 200], pace: [0, 3600], leap: [1, 30] };
 // liczby modelu — źródła i założenia w docs/scene/conditions.md
 export const CLIMATE = {
   mean: 8.7, swing: 10, warmest: 200,     // °C, °C, dzień roku — Polska, normy 1991–2020 (IMGW-PIB)
   daily: 4.5, dailyYear: 2, hottest: 15,  // °C, °C, godzina — dobowa połowa wahania: lato 6,5, zima 2,5 (założenie)
+  lat: 52,                                // ° — szerokość geograficzna tych norm (środek Polski); z niej droga słońca
   lapse: 6.5,                             // °C na km — atmosfera wzorcowa
   snowBelow: 0, rainAbove: 2,             // °C — sam śnieg / sam deszcz, między nimi śnieg z deszczem
   melt: 4,                                // mm wody na °C i dobę (3–5)
@@ -54,22 +59,24 @@ export const leafOf = (day) => (day > 200 ? smooth(258, 304, day) : 1 - smooth(1
 export const gripOf = ({ wet = 0, snow = 0 }) => lerp(lerp(1, GRIP.wet / GRIP.dry, clamp(wet)), GRIP.snow / GRIP.dry, clamp(snow / GRIP.cover));
 
 export function cleanConditions(o) {
-  const src = o && typeof o === 'object' && !Array.isArray(o) ? o : {}, r = { ...CONDITIONS_DEFAULTS, on: src.on === true };
+  const src = o && typeof o === 'object' && !Array.isArray(o) ? o : {}, r = { ...CONDITIONS_DEFAULTS, on: src.on === true, clock: src.clock === true };
   for (const [k, [a, b]] of Object.entries(CONDITIONS_RANGE)) { const v = Object.hasOwn(src, k) ? src[k] : null; if (typeof v === 'number' && Number.isFinite(v)) r[k] = clamp(v, a, b); }
-  r.day = Math.round(r.day);
+  r.day = Math.round(r.day); r.leap = Math.round(r.leap);
   return r;
 }
 
 const SUB = 0.25, SPAN = 24 * 90;   // h — krok liczenia; najdłuższe przejście naraz (90 dób: dalej stan i tak nie zależy od początku)
 export function createConditions(opts = {}, { hour = 15.2 } = {}) {
   let O = cleanConditions(opts), B, W = { coverage: 0, rain: 0, wind: 0, vis: 20 };
-  let H = 15.2; const setHour = (h) => { if (Number.isFinite(h)) H = ((h % 24) + 24) % 24; }; setHour(hour);
+  let H = 15.2, H0 = H, D = O.day; const turn = (h) => ((h % 24) + 24) % 24, year = (d) => (((d - 1) % 365) + 365) % 365 + 1;   // H — godzina, D — dzień roku (z ułamkiem, gdy chodzi zegar)
+  const setHour = (h) => { if (Number.isFinite(h)) H = H0 = turn(h); }; setHour(hour);
   const poolOf = (wet) => POND * clamp((wet - POOLS) / (1 - POOLS));
-  const reset = () => { B = BANDS.map(() => ({ wet: O.wet, pool: poolOf(O.wet), swe: O.snow * CLIMATE.fresh * 2 / 100, rho: CLIMATE.fresh * 2 })); };   // śnieg na start: przeleżany, 200 kg/m³
-  const tempAt = (y) => airTemp(O.day, H, W.coverage, y, O.dT);
+  const reset = () => { H = H0; D = O.day; B = BANDS.map(() => ({ wet: O.wet, pool: poolOf(O.wet), swe: O.snow * CLIMATE.fresh * 2 / 100, rho: CLIMATE.fresh * 2 })); };   // śnieg na start: przeleżany, 200 kg/m³
+  const tempAt = (y) => airTemp(D, H, W.coverage, y, O.dT);
   const humidity = () => (W.vis < 1 ? 1 : clamp(0.55 + 0.3 * W.coverage + 0.2 * W.rain));   // założenie: chmury i deszcz — wilgotniej, mgła — para nasycona
   const iced = (T) => 1 - clamp((T - CLIMATE.snowBelow) / (CLIMATE.rainAbove - CLIMATE.snowBelow));   // jaka część opadu to śnieg
   function hours(h) {
+    if (O.clock) { H = turn(H + h); D = year(D + h / 24 * O.leap); }
     const P = CLIMATE.rain * W.rain * W.rain * h, dry = 1 - humidity();
     for (let i = 0; i < B.length; i++) {
       const b = B[i], T = tempAt(BANDS[i]), f = iced(T), fall = P * f;
@@ -111,16 +118,16 @@ export function createConditions(opts = {}, { hour = 15.2 } = {}) {
     grip: (y) => gripOf(at(y)),
     get now() {
       const a = at(0);
-      return { day: O.day, season: seasonOf(O.day), leaf: leafOf(O.day), hour: H, ...a, humidity: humidity(), wind: W.wind, rain: W.rain * (1 - iced(a.temp)), snowing: W.rain * iced(a.temp) };
+      const day = Math.floor(D); return { day, season: seasonOf(day), leaf: leafOf(D), hour: H, ...a, humidity: humidity(), wind: W.wind, rain: W.rain * (1 - iced(a.temp)), snowing: W.rain * iced(a.temp) };
     },
     // nowe ustawienia: początkowa wilgotność i śnieg działają od razu, gdy je podano; reszta stanu zostaje
-    set(o) { const src = o && typeof o === 'object' ? o : {}; O = cleanConditions({ ...O, ...src }); if ('wet' in src) for (const b of B) { b.wet = O.wet; b.pool = poolOf(O.wet); } if ('snow' in src) for (const b of B) { b.rho = CLIMATE.fresh * 2; b.swe = O.snow * b.rho / 100; } return this.opts; },
-    reset, setHour,
-    save: () => ({ day: O.day, bands: B.map((b) => [+b.wet.toFixed(4), +b.swe.toFixed(3), +b.rho.toFixed(1), +b.pool.toFixed(3)]) }),
+    set(o) { const src = o && typeof o === 'object' ? o : {}; O = cleanConditions({ ...O, ...src }); if ('day' in src) D = O.day; if ('wet' in src) for (const b of B) { b.wet = O.wet; b.pool = poolOf(O.wet); } if ('snow' in src) for (const b of B) { b.rho = CLIMATE.fresh * 2; b.swe = O.snow * b.rho / 100; } return this.opts; },
+    reset, setHour, get clock() { return O.clock; }, sun: () => sunAt(H, CLIMATE.lat, D),
+    save: () => ({ day: +D.toFixed(4), hour: +H.toFixed(4), bands: B.map((b) => [+b.wet.toFixed(4), +b.swe.toFixed(3), +b.rho.toFixed(1), +b.pool.toFixed(3)]) }),
     load(s) {
       const ok = s && Array.isArray(s.bands) && s.bands.length === B.length && s.bands.every((b) => Array.isArray(b) && (b.length === 3 || b.length === 4) && b.every((v) => typeof v === 'number' && Number.isFinite(v)) && b[0] >= 0 && b[0] <= 1 && b[1] >= 0 && b[1] <= 1e5 && b[2] >= 50 && b[2] <= 900 && (b[3] === undefined || (b[3] >= 0 && b[3] <= POND + 0.001)));
       if (!ok) return false;
-      B = s.bands.map(([wet, swe, rho, pool = 0]) => ({ wet, pool, swe, rho })); return true;   // starszy zapis nie miał kałuż
+      B = s.bands.map(([wet, swe, rho, pool = 0]) => ({ wet, pool, swe, rho })); if (O.clock) { H = turn(num(s.hour, H, 0, 24)); D = num(s.day, D, 1, 366); } return true;   // starszy zapis nie miał kałuż ani godziny
     },
   };
 }

@@ -133,6 +133,8 @@ window.LabPL.add({
   "Day of the year": "Dzień roku", "Warmer than usual": "Cieplej niż zwykle", "Ground moisture": "Wilgotność gruntu", "Snow": "Śnieg", "Pace": "Tempo",
   "real time": "czas rzeczywisty", "1 minute = 1 hour": "1 minuta = 1 godzina", "1 minute = 4 hours": "1 minuta = 4 godziny", "1 minute = 1 day": "1 minuta = 1 doba",
   "Start over": "Od początku",
+  "The clock runs: day and night, the seasons and the sun follow it": "Zegar chodzi: dzień i noc, pory roku i słońce idą za nim",
+  "Date and hour": "Data i godzina", "A day moves the calendar by": "Doba przesuwa kalendarz o", "1 day": "1 dzień", "a week": "tydzień", "a month": "miesiąc",
   "Puddles": "Kałuże",
   "This lab has only the sea: wet ground, puddles and snow are seen in the land lab and in scenes with land. Saved with the weather for the scene editor.":
     "To laboratorium ma tylko morze: mokrą ziemię, kałuże i śnieg widać w laboratorium lądu i w scenach z lądem. Zapisywane z pogodą dla edytora sceny.",

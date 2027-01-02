@@ -200,6 +200,7 @@ The terrain's surface besides the biomes' colours (LandKit):
 The window **Ground and season** (the look lab's, `js/labs/shared/conditions-window.js`) counts moisture and snow from this lab's
 weather, and the terrain shows them: darker wet ground, puddles on flat ground, snow with drifts behind the hills
 (`js/envs/land/cover.js`; numbers and assumptions in [`../scene/conditions.md`](../scene/conditions.md)). Off on the ground of a planet.
+**The clock runs** starts at noon of the chosen day and takes the sun over from the lab's sliders.
 
 ## Map edge
 

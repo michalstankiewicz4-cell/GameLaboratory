@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.266.0 — 2027-01-02 (zegar dnia i roku)
+
+- **Zegar chodzi**: godzina i dzień roku płyną same, a za nimi słońce, niebo, temperatura, śnieg i kolor liści. Zimą dzień jest krótki, a słońce
+  nisko; latem odwrotnie. Doba może przesuwać kalendarz o dzień, tydzień albo miesiąc. Domyślnie wyłączony (`clock` w stanie środowiska,
+  `docs/scene/conditions.md` „Zegar dnia i roku”).
+- Włącza się go w oknie **Grunt i pora roku**: laboratorium wyglądu 1.10.0 (zapisywany z pogodą, więc działa też w scenie i w ▶ Graj) i laboratorium lądu 1.18.0.
+- Zapis gry pamięta godzinę i dzień. Próba SR-08. Edytor sceny 0.93.0, gra 0.8.0.
+
 ## Program 0.265.0 — 2027-01-02 (woda w potokach, wodospady i rozlewiska)
 
 - **W potokach płynie woda**: potok wcina w grunt koryto, wije się na równinach, na stromiznach spada progami i wodospadami z pianą, a zagłębienia

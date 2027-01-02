@@ -18,6 +18,7 @@ import { createCycloneSky } from '../envs/sky/cyclone-sky.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
 import { createSun, applyShadows, SHADOW_DEFAULT } from '../render/shadows.js';   // kaskady i miękki półcień
 import { makeMaterial, PRESETS as MAT_PRESETS } from '../render/materials/matkit.js';   // trawa gruntu (MatKit)
+import { sunVector } from '../envs/sky/skykit.js';
 import { createCover, coverMaterial } from '../envs/land/cover.js';
 import { envOnlyReflections } from '../render/env-reflections.js';
 import { HASH_GLSL } from '../core/hash.js';
@@ -133,6 +134,7 @@ ${HASH_GLSL}
   let cyc = null, cycA = null, cycG = 0, cycSky = null, windDir = null;   // cyklon z pogody (pole cyclone; js/envs/sky/cyclone.js): pasma i ściana oka na niebie, wiatr
   const CW = [0, 0, 0];
   const courses = new WeakMap();   // bieg potoków lądu — liczony przy pierwszym pytaniu, raz na ląd (js/envs/land/streams.js)
+  let sunShines = true, leafSeen = 0;   // świeci słońce (nie księżyc); kolor liści podany roślinom
   let cond = null;   // stan środowiska (setConditions, js/envs/conditions.js): temperatura, wilgotność, śnieg, pora roku — same dane
   // drzewa i trawa (PlantKit) z wiatrem pogody: siła z w.wind, kierunek — wiatr cyklonu (windDir) albo dryf chmur (chmury
   // idą w stronę −clouds, bo przesunięcie wzoru rośnie o clouds — patrz tick)
@@ -163,6 +165,7 @@ ${HASH_GLSL}
   function applyVeg() {
     if (!vegDef || !land) { if (veg) { veg.dispose(); veg = null; } if (land) land.tm.setForest(null); return; }
     if (!veg) veg = createVegetation(renderer, scene); veg.ground(beds);
+    if (cond) leafSeen = cond.now.leaf;
     veg.set({ T: land.T, uniforms: land.tm.uniforms, btex: land.btex }, cond ? { ...vegDef, season: cond.now.leaf } : vegDef);   // liście z pory roku sceny
     veg.visible = surfaceKind === 'land';
     land.tm.setForest(veg.forestTex, veg.def ? veg.def.season : 0);   // ściółka pod lasami
@@ -382,7 +385,9 @@ ${HASH_GLSL}
       if (id && typeof id === 'object') { w = { ...(WEATHER[id.weather] || WEATHER.fair), ...id }; if (w.sunEl == null || w.sunAz == null) Object.assign(w, sunAt(w.time ?? 15.2)); }
       else { const p = LIGHTS[id] || LIGHTS.afternoon; w = { ...WEATHER[p.weather], ...sunAt(p.time) }; }
       delete w.label;
-      const L = applySky(skyU, w);
+      if (cond && cond.clock && !space) Object.assign(w, cond.sun(), { time: cond.now.hour });   // zegar stanu środowiska prowadzi słońce
+      const L = applySky(skyU, w); sunShines = L.sunDir.y > -0.05 && w.sunEl > -1.5;
+      if (cond && veg && Math.abs(cond.now.leaf - leafSeen) > 0.02) applyVeg();   // liście żółkną i zielenieją z kalendarzem
       sunDir = L.sunDir.clone(); sunSeen = Math.max(0, 1 - w.coverage * (0.4 + w.density * 0.6)) * L.sunSeen;
       sun.position.copy(L.sunDir).multiplyScalar(220); sun.color.copy(L.sunColor); sun.intensity = L.sunIntensity;
       hemi.intensity = L.ambient; hemi.color.copy(L.sky); hemi.groundColor.copy(L.ground);
@@ -431,6 +436,8 @@ ${HASH_GLSL}
     },
     // krok czasu: fale, przesunięcie, dryf chmur (laboratorium z własną kamerą woła tick, potem follow)
     tick(dt) {
+      // zegar: między kolejnymi setLight (co pół sekundy — barwy i odbicia) słońce sunie płynnie
+      if (cond && cond.clock && sunShines && !space) { const s = cond.sun(); sunVector(s.sunEl, s.sunAz, sunDir); sun.position.copy(sun.target.position).addScaledVector(sunDir, 220); WU.uSun.value.copy(sunDir); skyU.uSkySun.value.copy(sunDir); }
       t += dt; shift += shiftSpeed * dt; lastDt = dt; cycG += dt;
       WU.uTime.value = t; WU.uShift.value = shift;
       const k = stage.wind == null ? 1 : stage.wind * 0.3;

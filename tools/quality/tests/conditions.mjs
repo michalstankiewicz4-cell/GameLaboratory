@@ -34,6 +34,15 @@ export default async function tests(env) {
       W.stop(); t.ok(K.now.snow === 0, 'po zatrzymaniu od początku'); W.start({ light: 'x' }); W.restore(s); t.ok(Math.abs(K.now.snow - snow) < 0.05, `z zapisu ${K.now.snow.toFixed(1)} cm`);
       const N = createSceneWeather(() => {}, { get: () => null }); N.start({}); N.frame(1); N.restore({ elapsed: 5 }); t.ok(N.conditions === null && !('conditions' in N.save()), 'scena bez stanu środowiska');
     } },
+    { id: 'SR-08', name: 'zegar: godzina i dzień płyną, słońce zależy od dnia roku, zapis pamięta chwilę, a wyłączony niczego nie zmienia', async run(t) {
+      const K = C.createConditions({ on: true, day: 364, pace: 3600, clock: true }, { hour: 23 }); K.step(2, WEATHER.fair); t.ok(Math.abs(K.now.hour - 1) < 1e-6 && K.now.day === 364, `po 2 godzinach: dzień ${K.now.day}, ${K.now.hour.toFixed(2)}`);
+      K.step(48); const s = K.save(), h = K.now.hour; t.ok(K.now.day === 1 && Math.abs(h - 1) < 1e-6 && K.now.season === 'winter', `po roku licznik wraca: dzień ${K.now.day}`);
+      const M = C.createConditions({ on: true, day: 100, clock: true }); t.ok(M.load(JSON.parse(JSON.stringify(s))) && M.now.day === 1 && Math.abs(M.now.hour - h) < 1e-3, 'zapis i odczyt'); K.reset(); t.ok(K.now.day === 364 && K.now.hour === 23, 'od nowa');
+      const noon = (day) => C.createConditions({ on: true, day, clock: true }, { hour: 12 }).sun().sunEl; t.ok(Math.abs(noon(172) - 61.4) < 0.3 && Math.abs(noon(355) - 14.6) < 0.3, `słońce w południe: czerwiec ${noon(172).toFixed(1)}°, grudzień ${noon(355).toFixed(1)}°`);
+      const L2 = C.createConditions({ on: true, day: 10, pace: 3600, clock: true, leap: 30 }, { hour: 12 }); L2.step(24); t.ok(L2.now.day === 40, `doba co miesiąc: dzień ${L2.now.day}`);
+      const Z = C.createConditions({ on: true, day: 50, pace: 3600 }, { hour: 9 }); Z.step(100); t.ok(Z.now.day === 50 && Z.now.hour === 9 && !Z.clock && C.cleanConditions({ clock: 'yes', leap: 500 }).clock === false && C.cleanConditions({ leap: 500 }).leap === 30, 'bez zegara czas stoi');
+      const { createSceneWeather } = await imp('js/scene/weather.js'); let calls = 0; const Q = C.createConditions({ on: true, clock: true }), W = createSceneWeather(() => calls++, { get: () => ({ weather: 'fair' }), conditions: () => Q }); W.start({ light: 'x' }); calls = 0; for (let i = 0; i < 20; i++) W.frame(0.1); t.ok(calls >= 3 && calls <= 5, `światło podane ${calls} razy na 2 s`);
+    } },
     { id: 'SR-06', name: 'kałuże: stają, gdy ziemia więcej nie wchłonie, schną przed ziemią, a zapis sprzed kałuż się wczytuje', run(t) {
       const a = go({ wet: 0.1 }, [['rain', 60]]); t.ok(a.now.wet === 1 && Math.abs(a.now.pool - C.POND) < 1e-6, `po ulewie ${a.now.pool.toFixed(1)} mm w zagłębieniach`);
       a.step(60, WEATHER.clear); const n = a.now; t.ok(n.wet === 1 && n.pool < C.POND && n.pool > 0, `po 4 h słońca ziemia mokra, w kałużach ${n.pool.toFixed(1)} mm`); a.step(600, WEATHER.clear); t.ok(a.now.pool === 0 && a.now.wet < 0.5, 'potem sucho');

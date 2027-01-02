@@ -217,6 +217,7 @@ mini.addEventListener('click', (e) => {
 let wxNow = null;   // liczby zmiennej pogody (js/labs/shared/weather-cycle-ui.js); null — pogoda z listy
 function updateSky() {
   const w = wxNow || WEATHER[S.sky.weather] || WEATHER.fair;
+  for (const k of ['sunEl', 'sunAz']) $(k).disabled = !!(stage.conditions && stage.conditions.clock);   // słońce prowadzi zegar
   const L = stage.setLight({ ...(wxNow || {}), weather: S.sky.weather, sunEl: S.sky.sunEl, sunAz: S.sky.sunAz, moon: 0.8 });   // sky, sun, fog, sea light, sky environment
   scene.environmentIntensity = (0.85 - w.coverage * w.density * 0.45) * (0.1 + 0.9 * L.day);   // and darker at night
   look.sunVisible = stage.sunSeen;

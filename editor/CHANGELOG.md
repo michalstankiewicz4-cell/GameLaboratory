@@ -3,6 +3,10 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.93.0 — 2027-01-02
+
+- Pogoda z włączonym **zegarem** (laboratorium wyglądu, okno „Grunt i pora roku”) przesuwa w ▶ Graj godzinę i dzień roku: słońce wschodzi i zachodzi, zmieniają się pory roku.
+
 ## 0.92.0 — 2027-01-02
 
 - Ląd zapisany w laboratorium lądu z włączoną **wodą w potokach** pokazuje ją w scenie i w ▶ Graj: koryta, wodospady i rozlewiska (`docs/labs/land.md`).

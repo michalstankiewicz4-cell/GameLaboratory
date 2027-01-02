@@ -175,13 +175,14 @@ cost of each effect" in the lab does it on the user's machine).
 ## Ground and season (1.9.0)
 
 Window **Ground and season** (`js/labs/shared/conditions-window.js`, shared with the land lab): the state of the environment counted from the
-lab's weather — temperature, ground moisture, snow, wind and the season (`js/envs/conditions.js`). This lab has only
+lab's weather — temperature, ground moisture, snow, wind and the season (`js/envs/conditions.js`). **The clock runs** moves the hour and the day
+of the year, and the sun with them. This lab has only
 the sea; wet ground, puddles and snow are seen in the land lab and in scenes with land. Saved with the weather for the scene editor (`conditions` in the
 "weather" asset). Where the numbers come from and who reads them: [`../scene/conditions.md`](../scene/conditions.md).
 
 - Settings: on / off, day of the year, warmer than usual, the ground moisture and snow to start with, the pace.
 - **Now**: by the sea and 1500 m higher; **Start over** goes back to the start.
-- For AI: `LookApi.conditions` — `on(b)`, `set({ day, dT, wet, snow, pace })`, `reset()`, `now`, `at(y)`, `opts`.
+- For AI: `LookApi.conditions` — `on(b)`, `set({ day, dT, wet, snow, pace, clock, leap })`, `reset()`, `now`, `at(y)`, `opts`.
 
 ## Weather for the scene editor (1.4.0)
 
