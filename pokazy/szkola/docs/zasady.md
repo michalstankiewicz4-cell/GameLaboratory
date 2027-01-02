@@ -181,6 +181,9 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 
 ## Drzwi (`src/zamki.js`)
 
+- **Prąd** (`src/prad.js`): na korytarzu każdego piętra, przy wschodnich schodach, wisi rozdzielnia [E] z sześcioma bezpiecznikami: trzy odcinki korytarza, sale od południa, sale od północy ze schodami i gniazdka z komputerami. Główna rozdzielnia jest w warsztacie i wyłącza całe piętro, salę gimnastyczną z siłownią albo basen. Bez prądu nie działa włącznik, komputer ani ksero.
+- **Kable** biegną po ścianach. Z nożem można przeciąć [X] kabel każdego odcinka korytarza i gruby kabel zasilający piętro. Pod napięciem kopie (28 albo 45 zdrowia) i wybija bezpiecznik, więc najpierw wyłącz prąd. Samo włączenie bezpiecznika nie pomoże, dopóki kabel jest przecięty.
+- Kto siedzi po ciemku, mówi o tym, a wiadomość trafia do pana Henryka. On włącza bezpieczniki i naprawia kable. Kto widzi gracza przy tej robocie, traktuje to jak niszczenie.
 - **Odkładanie** [R]: rzecz z ręki, także krzesło, doniczka albo odłamek, ląduje tam, gdzie patrzysz: na półce, ławce, parapecie, pianinie czy podłodze. Gdy przytrzymasz R, widać ją na miejscu, kółko ją obraca, a prawy przycisk zabiera z powrotem. Rzecz nie wchodzi w ściany. Gdy ktoś zabierze albo rozbije mebel pod nią, spada.
 - **Farby w sprayu** leżą na blacie w warsztacie. Lewy przycisk maluje to, na co patrzysz, do 1,7 m: ściany, drzwi, szyby, meble i podłogę. Z bliska smuga jest cienka i mocna, z daleka szeroka i blada. Prawy przycisk zmienia kolor (osiem). Farba rusza się razem z drzwiami, oknem i krzesłem, a odpada z tynkiem i z wybitą szybą.
 - Malowanie to niszczenie wydziału, więc świadkowie i kadra reagują jak przy innych szkodach. Farbę zmywa pani Danuta, gdy ją zobaczy albo ktoś jej powie.

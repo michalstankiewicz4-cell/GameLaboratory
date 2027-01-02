@@ -21,6 +21,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `naprawy.js` | co jest zepsute i kto to naprawia; skąd o tym wiadomo |
 | `dym.js`, `dywany.js` | dym w strefach i jego przepływ; pola dywanów, ich spalenie i materiał |
 | `nasobna.js` | kamera nasobna: ruch ciała, przełączniki i ich zapis |
+| `prad.js` | obwody `OB`, rozdzielnie `TABLICE`, kable `KABLE`; `jest(obwód)`, `swieci(pokój)`, `gniazdka(pokój)`; co naprawić: `usterki`. Nowe urządzenie na prąd pyta `gniazdka` albo dostaje swój obwód |
 | `cienie.js` | cienie lamp (16 naraz) i słońca |
 | `obraz.js` | kolejność rysowania: głębia, światło odbite, scena, TAA, odbicia, smugi, ekspozycja, obraz końcowy |
 | `woda.js`, `umywalka.js` | krany, zlewy i woda na podłodze (`kaluze()` — osobne plamy); kształt niecki |

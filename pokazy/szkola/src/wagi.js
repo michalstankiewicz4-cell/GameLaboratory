@@ -5,7 +5,7 @@ export const WAGI = {
   alarm: -3, runal: -3, zlew: -3, wandal: -3, bron: -2, zdjecie: -1, klotnia: -1, halas: -1, poslizg: -1, wolanie: -2, gra: 1, kawa: 3, zwrot: 4, pomoc: 5, gasi: 7, ratunek: 6, wywaza: 4, rozdziela: 2, obezwladnia: 3, uwiezienie: -5, pouczenie: -3, zatrzymanie: -3,
 };
 /** odmiany niszczenia: co zostało uszkodzone */
-export const PSUJE = { sciana: -7, drzwi: -5, szyba: -4, niszczy: -3, mebel: -3, plakat: -2, farba: -3, rzuca: -1 };
+export const PSUJE = { sciana: -7, drzwi: -5, szyba: -4, niszczy: -3, mebel: -3, plakat: -2, farba: -3, prad: -2, kabel: -5, rzuca: -1 };
 const z = (T, k, d) => Object.hasOwn(T, k) ? T[k] : d;
 export const waga = (o) => o.typ === 'wandal' ? z(PSUJE, o.co, -3) : z(WAGI, o.typ, 0);
 /** jak mocno odczuwa to osoba a: rel — jej stosunek do ofiary, d — odległość, slyszy — tylko ze słuchu */

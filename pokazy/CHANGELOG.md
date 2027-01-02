@@ -1,5 +1,11 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.30.0
+
+- **Bezpieczniki** (właściciel): po sześć na piętro i główna rozdzielnia z pięcioma. Korytarz gaśnie odcinkami, a światło odbite i cienie zmieniają się razem z nim.
+- **Kable** (właściciel): przecięcie pod napięciem kopie i wybija bezpiecznik.
+- Ludzie mówią, że zgasło, a pan Henryk włącza bezpieczniki i naprawia kable. Stan prądu zostaje w zapisie.
+
 ## 2027-01-01 — Ostatni termin 0.29.0
 
 - **Farba w sprayu** (właściciel): smuga zagina się na krawędziach, zależy od odległości i trzyma się drzwi, okien i krzeseł, gdy się ruszają. Odpada razem z tynkiem i szybą.

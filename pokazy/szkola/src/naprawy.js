@@ -5,7 +5,7 @@ import { hyp } from './rdzen.js';
 import { S, A, by, busy, zajeta, cel, wolnoStac } from './ludnosc.js';
 import * as STY from './styk.js';
 import { P } from './stan.js';
-import { BY, H, DOORS, roomAt, levelOf, freeSpot } from './plan.js';
+import { ROOMS, BY, H, DOORS, roomAt, levelOf, freeSpot } from './plan.js';
 import { ITEMS, PANES, WALLS, SIGNS, DYWANY, otworzOkno } from './budynek.js';
 import { grupa } from './grupy.js';
 import { waznosc, przerwie } from './priorytety.js';
@@ -18,13 +18,16 @@ import * as DM from './dym.js';
 import * as DV from './dywany.js';
 import * as D from './dzwiek.js';
 import * as SP from './spray.js';
+import * as PR from './prad.js';
 const NAZWY = { desk: ['ławkę', 'a desk'], chair: ['krzesło', 'a chair'], table: ['stół', 'a table'], stool: ['stołek', 'a stool'], pc: ['komputer', 'a computer'], locker: ['szafkę', 'a locker'], shelf: ['regał', 'a bookcase'], cabinet: ['szafę', 'a cabinet'], tdesk: ['biurko', 'a desk'], bench: ['ławkę', 'a bench'], pot: ['kwiat w doniczce', 'a potted plant'], toilet: ['muszlę', 'a toilet'], sink: ['umywalkę', 'a washbasin'], hanger: ['wieszak', 'a coat rack'], kosz: ['kosz', 'a bin'], regal: ['regał', 'a bookcase'], sofa: ['kanapę', 'a sofa'], arm: ['fotel', 'an armchair'], stolik: ['stolik', 'a coffee table'], lampka: ['lampkę', 'a lamp'] };
 /* czas w sekundach gry */
-const CZAS = { podnosi: 40, nowy: 30, maly: 8, farba: 1.6, szyba: 90, drzwi: 120, mur: 60, szyld: 15, dywan: 60, gruz: 9, dolek: 40, okno: 4, poNowe: 14 };
+const CZAS = { podnosi: 40, nowy: 30, maly: 8, farba: 1.6, bezp: 7, kabel: 75, szyba: 90, drzwi: 120, mur: 60, szyld: 15, dywan: 60, gruz: 9, dolek: 40, okno: 4, poNowe: 14 };
 const pokojMebla = new Map(), pokoj = (o) => { let r = pokojMebla.get(o); if (!r) { const s = SK.poczatek(o) || o; r = roomAt(s.x, s.z, s.y + .3); pokojMebla.set(o, r); } return r; };
 const wietrzone = new Map(), znane = new Set(), powiedziane = new Map();
 const stoiKtos = (b, lv) => [P, ...A.filter((a) => !a.away).map((a) => a.p)].some((p) => levelOf(p.y) === lv && p.x > b[0] - .3 && p.x < b[3] + .3 && p.z > b[2] - .3 && p.z < b[5] + .3);
 
+/* sale z komputerami: tam brak prądu w gniazdkach widać od razu */
+let zPc = null; const komputery = () => zPc ||= new Set(ITEMS.filter((o) => o.kind === 'pc').map((o) => roomAt(o.x, o.z, o.y + 1)));
 /** co jest do zrobienia i gdzie: [{ r, h — dla kogo ('H' albo 'D'), w — kolejność, x, y, z, why, nowe, dur, pose, prop, f(część 0…1), ile — na ile części }] */
 function lista() {
   const L = [], dodaj = (r, o) => { if (r) L.push({ r, ile: 1, pose: 'pcha', w: 5, ...o }); }, wnetrze = (...R) => R.find((r) => r && !r.out);
@@ -33,6 +36,8 @@ function lista() {
   /* gruz: kupkami po ok. 2 m */
   { const M = new Map(); for (const o of Z.odlamki()) { const r = roomAt(o.x, o.z, o.y); if (r.out && !r.roof) continue; const k = `${r.id}|${Math.floor(o.x / 2)}|${Math.floor(o.z / 2)}|${levelOf(o.y)}`; if (!M.has(k)) M.set(k, { r, L: [] }); M.get(k).L.push(o); }
     for (const { r, L: G } of M.values()) { const x = G.reduce((s, o) => s + o.x, 0) / G.length, z = G.reduce((s, o) => s + o.z, 0) / G.length, ile = Math.min(5, Math.ceil(G.length / 8)); dodaj(r, { h: 'D', w: 3, x, y: r.y, z, pose: 'mop', prop: 'mop', dur: CZAS.gruz * ile, ile, dz: ['papier', .4], f: (k) => Z.zamiec(G.slice(0, Math.ceil(G.length * k))), why: ['zamiata gruz i odłamki', 'is sweeping up debris'] }); } }
+  /* prąd: kto siedzi po ciemku, ten to zgłasza, a praca jest przy rozdzielni albo przy kablu */
+  for (const r of ROOMS) if (!r.out) for (const u of PR.usterki(r, S.on.chceSwiatla?.(r), komputery().has(r))) dodaj(r, { h: 'H', x: u.x, y: u.y, z: u.z, gdzie: u.r, pose: 'tablica', ...(u.co === 'kabel' ? { w: 1, nowe: true, dur: CZAS.kabel, dz: ['klik', .6], f: () => PR.napraw(u.id), why: ['naprawia przecięty kabel', 'is repairing a cut cable'] } : { w: 2, dur: CZAS.bezp, dz: ['klik', .8], f: () => PR.wlacz(u.id, true), why: ['włącza bezpiecznik', 'is resetting a breaker'] }) });
   /* farba ze sprayu: po kawałku ściany, mebla albo podłogi szerokim na ok. 1,2 m */
   { const M = new Map(); for (const p of SP.plamy) { const r = roomAt(p.x + p.n[0] * .3, p.z + p.n[2] * .3, p.y + .05), s = Math.abs(p.n[1]) > .7 ? 'y' : Math.abs(p.n[0]) > Math.abs(p.n[2]) ? 'x' + Math.sign(p.n[0]) : 'z' + Math.sign(p.n[2]), k = `${r?.id}|${s}|${Math.floor(p.x / 1.2)}|${Math.floor(p.z / 1.2)}|${levelOf(p.y)}`; if (!M.has(k)) M.set(k, { r, s, L: [] }); M.get(k).L.push(p); }
     for (const { r, s, L: G } of M.values()) { const sr = (k) => G.reduce((a, p) => a + p[k], 0) / G.length, podl = s === 'y' && sr('y') < (r?.y || 0) + .2, ile = Math.min(4, Math.ceil(G.length / 12)); dodaj(r, { h: 'D', w: 4, x: sr('x'), y: r?.y, z: sr('z'), pose: podl ? 'mop' : 'tablica', ...(podl && { prop: 'mop' }), dur: Math.min(70, 6 + G.length * CZAS.farba), ile, dz: ['papier', .4], f: (k) => SP.zmyj(G.slice(0, Math.ceil(G.length * k))), why: ['zmywa farbę ze sprayu', 'is scrubbing off spray paint'] }); } }
@@ -52,7 +57,7 @@ const wolnyPracownik = (a) => a && !a.dead && !a.jail && !a.away && !a.ranny && 
 const moje = (a, j) => { const ja = a === H_() ? 'H' : 'D', drugi = ja === 'H' ? D_() : H_(); return j.h === ja || !wolnyPracownik(drugi); };
 /** do trzech napraw z rzędu, w jednej sali, w której już wie o szkodach */
 S.on.naprawa = (a) => {
-  if (!znane.size) return null; const L = lista().filter((j) => znane.has(j.r) && moje(a, j)); for (const r of znane) if (!L.some((j) => j.r === r) && !aktualne.has(r)) znane.delete(r); const Q = L.filter((j) => !niedostepna(j.r)); if (!Q.length) return null;
+  if (!znane.size) return null; const L = lista().filter((j) => znane.has(j.r) && moje(a, j)); for (const r of znane) if (!L.some((j) => j.r === r) && !aktualne.has(r)) znane.delete(r); const Q = L.filter((j) => !niedostepna(j.gdzie || j.r)); if (!Q.length) return null;
   Q.sort((x, y) => x.w - y.w || hyp(x.x - a.p.x, x.z - a.p.z) - hyp(y.x - a.p.x, y.z - a.p.z)); const r = Q[0].r, R = Q.filter((j) => j.r === r).slice(0, 3), steps = []; let po = false;
   for (const j of R) {
     if (j.nowe && !po) { po = true; const [x, z] = freeSpot(0, a === H_() ? 12 : 42, 3); steps.push({ x, z, y: 0, pose: 'rece', dur: CZAS.poNowe, f: (b) => D.play('deska', b.p.x, b.p.y, b.p.z, .4) }); }

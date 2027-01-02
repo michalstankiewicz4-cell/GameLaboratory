@@ -23,11 +23,10 @@ Tagi przedmiotów, drobne wspomnienia, słabsza wina w tłumie, rewizja i lista 
 - Portier siedzi przy wejściu za biurkiem.
 - Ładniejsza okolica szkoły.
 
-## Urządzenia i elektryka (właściciel, 2027-01-01)
+## Urządzenia (właściciel, 2027-01-01)
 
 - Urządzenia basenu: napełnianie i spuszczanie wody, które ktoś obsługuje.
-- Elektryka: panel z bezpiecznikami, przecinanie kabli i światło na korytarzu wyłączane odcinkami.
-- Kamery i bramki działają na prąd, więc bezpiecznik albo przecięty kabel je wyłącza.
+- Kamery i bramki działają na prąd, więc bezpiecznik albo przecięty kabel je wyłącza (prąd już jest: `src/prad.js`).
 
 ## Kolejne piętro w remoncie (właściciel, 2027-01-01)
 

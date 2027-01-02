@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.276.0 — 2027-01-01 (Ostatni termin: prąd: bezpieczniki i kable)
+
+- Pokaz „Ostatni termin” 0.30.0. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.275.0 — 2027-01-02 (duży teren i drobna rzeźba)
 
 - **Laboratorium lądu 1.20.0: krainy 51 i 102 km w skali 1:1** i przełącznik **Drobna rzeźba** (okno „Mapa”): żleby, grzędy, skarpy i nierówności, przy kamerze
