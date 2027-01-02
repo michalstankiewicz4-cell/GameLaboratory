@@ -34,7 +34,7 @@ export const LAYOUTS = {
   iceEdge: { label: 'Ice edge: open sea, loose floes, pack ice' },
   mixed: { label: 'Mixed from the seed: lakes, fjords, rivers, ice' },
 };
-export const WORLD_DEFAULTS = { layout: 'estuary', body: 'ocean', blend: 400, rivers: 3, ice: 0, biome: 'temperate', biomeBlend: 1200 };
+export const WORLD_DEFAULTS = { layout: 'estuary', body: 'ocean', blend: 400, rivers: 3, ice: 0, biome: 'temperate', biomeBlend: 1200, streams: false };   // streams — woda w potokach (stage.setStreamWater); stare zapisy bez tego pola — jak dotąd, bez niej
 
 // Land biomes: a second set of region weights shaping the land's heights and the terrain's palette (LandKit reads the
 // textures; the grass, the vegetation and the rocks on the land read the same weights). Plants and rocks as objects
@@ -539,7 +539,7 @@ export function generateWorld(map, water = {}) {
   const share = Object.fromEntries(BODY_ORDER.map((b) => [b, 0])); let nW = 0;
   for (let k = 0; k < T.res * T.res; k++) if (T.h[k] < 0) { nW++; BODY_ORDER.forEach((b, c) => { share[b] += R.w[k * NB + c]; }); }
   for (const b of BODY_ORDER) share[b] = nW ? share[b] / nW : 0;
-  return Object.assign(T, { landShare: nLand / T.h.length, maxH, minH, regions: { w: R.w, flow: R.flow, labels: R.labels, layout: o.layout, share, blend: o.blend }, ms: Math.round(performance.now() - t0) });
+  return Object.assign(T, { streamWater: o.streams === true, landShare: nLand / T.h.length, maxH, minH, regions: { w: R.w, flow: R.flow, labels: R.labels, layout: o.layout, share, blend: o.blend }, ms: Math.round(performance.now() - t0) });
 }
 
 /* ---------------- GPU ---------------- */

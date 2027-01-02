@@ -33,9 +33,10 @@ window.LabPL.add({ "Not loaded:": "Nie wczytano:", "Loaded": "Wczytano" }, { fra
 // bieg potoków (js/labs/land/streams-view.js)
 window.LabPL.add({
   "Streams": "Potoki", "Together": "Razem", "Longest": "Najdłuższy", "Largest at its mouth": "Największy przy ujściu", "Its catchment": "Jego zlewnia",
+  "Water in the streams": "Woda w potokach", "Ponds": "Rozlewiska",
   "Show the courses on the land": "Pokaż bieg na terenie",
-  "Where rain runs down this land: the springs, the course, the average flow and the size of the stream. Numbers only for now — the water itself comes after the move to WebGPU.":
-    "Którędy spływa deszcz z tego lądu: źródła, bieg, średni przepływ i wielkość potoku. Na razie same liczby — woda pojawi się po przejściu na WebGPU."
+  "Where rain runs down this land: the springs, the course, the average flow and the size of the stream. The water follows these numbers: it cuts its channel into the ground, steep streams fall in steps and waterfalls, hollows on the way fill into ponds.":
+    "Którędy spływa deszcz z tego lądu: źródła, bieg, średni przepływ i wielkość potoku. Woda idzie za tymi liczbami: wcina w grunt koryto, na stromiznach spada progami i wodospadami, a zagłębienia po drodze zamienia w rozlewiska."
 });
 // opisy układu wód i krawędzi mapy
 window.LabPL.add({

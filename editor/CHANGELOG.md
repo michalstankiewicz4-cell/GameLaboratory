@@ -3,6 +3,10 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.92.0 — 2027-01-02
+
+- Ląd zapisany w laboratorium lądu z włączoną **wodą w potokach** pokazuje ją w scenie i w ▶ Graj: koryta, wodospady i rozlewiska (`docs/labs/land.md`).
+
 ## 0.91.0 — 2027-01-01
 
 - Scena z pogodą, która liczy stan środowiska (laboratorium wyglądu, okno „Grunt i pora roku”), pokazuje mokrą ziemię, kałuże, śnieg i zaspy (`docs/scene/conditions.md`).

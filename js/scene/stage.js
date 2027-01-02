@@ -5,6 +5,9 @@ import { WEATHER, skyUniforms, GLSL_SKY, skyDome, applySky, skyEnvironment, sunA
 import { heightTexture, terrainMeshes, sampleHeight, barrierBuoys, landUniforms, setLand as setLandTex, GLSL_LAND } from '../envs/land/landkit.js';
 import { worldFor } from '../envs/land/planet.js';
 import { findStreams, streamAt } from '../envs/land/streams.js';
+import { createBeds } from '../envs/land/streambed.js';   // koryta potoków: progi, lustro wody
+import { createCutWindow } from '../envs/land/bedcut.js';
+import { createStreamWater } from '../envs/water/streamwater.js';
 import { biomeTexture, regionTextures, regionUniforms, setRegions, calmAt, GLSL_REGIONS } from '../envs/land/regionkit.js';
 import { waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, hullTexture, LOOKS, SEAS } from '../envs/water/waterkit.js';
 import { createVegetation } from '../models/plants/vegetation.js';
@@ -98,7 +101,14 @@ ${HASH_GLSL}
   };
   grass.material.customProgramCacheKey = () => 'baseGrass';
   const cover = createCover(); coverMaterial(grass.material, cover.uniforms);   // mokra ziemia, kałuże, śnieg i zaspy ze stanu środowiska
-  const surf = (x, z) => { const y = sampleHeight(land.T, x, z); return y > 0 && cond ? y + cover.lift(land.T, x, z, y) : y; };   // grunt terenu razem z zaspą
+  // woda w potokach (setStreamWater; pole streams wód terenu): koryta wcięte w teren, woda i rozlewiska
+  const cut = createCutWindow(); let beds = null, brooks = null;
+  // grunt terenu razem z korytem potoku i zaspą (przy wodzie zaspy nie ma — jak landY w LandKit)
+  const surf = (x, z) => {
+    let y = sampleHeight(land.T, x, z); if (y <= 0) return y; const lift = cond ? cover.lift(land.T, x, z, y) : 0; if (!beds) return y + lift;
+    const b = beds.at(x, z); if (!b) return y + lift; const e = Math.min(1, Math.max(0, (b.edge - 0.5) / 3.5)); return y - b.cut + lift * e * e * (3 - 2 * e);
+  };
+  const brookAt = (x, z) => { if (!beds || !land || surfaceKind !== 'land') return null; const y = beds.level(x, z); return y > 0.02 ? y : null; };   // lustro potoku albo rozlewiska; przy morzu — morze
   const ground = new THREE.Mesh(groundGeo, grass.material);
   ground.receiveShadow = true; ground.visible = false; scene.add(ground);
 
@@ -152,7 +162,7 @@ ${HASH_GLSL}
   // roślinność: na terenie lądu (nie na płaskim gruncie ani morzu); bez ustawień — usunięta
   function applyVeg() {
     if (!vegDef || !land) { if (veg) { veg.dispose(); veg = null; } if (land) land.tm.setForest(null); return; }
-    if (!veg) veg = createVegetation(renderer, scene);
+    if (!veg) veg = createVegetation(renderer, scene); veg.ground(beds);
     veg.set({ T: land.T, uniforms: land.tm.uniforms, btex: land.btex }, cond ? { ...vegDef, season: cond.now.leaf } : vegDef);   // liście z pory roku sceny
     veg.visible = surfaceKind === 'land';
     land.tm.setForest(veg.forestTex, veg.def ? veg.def.season : 0);   // ściółka pod lasami
@@ -161,7 +171,7 @@ ${HASH_GLSL}
   // skały: na terenie lądu, jak roślinność; bez ustawień — usunięte
   function applyRocks() {
     if (!rocksDef || !land) { if (rocks) { rocks.dispose(); rocks = null; } return; }
-    if (!rocks) rocks = createRockField(scene);
+    if (!rocks) rocks = createRockField(scene); rocks.ground(beds);
     rocks.set({ T: land.T }, rocksDef);
     rocks.visible = surfaceKind === 'land';
   }
@@ -191,7 +201,7 @@ ${HASH_GLSL}
       water.visible = kind === 'sea' || (kind === 'land' && !!land && !land.T.noSea);   // planeta bez mórz: bez wody wokół wycinka
       ground.visible = (kind === 'land' && !land) || kind === 'ground'; ground.position.y = groundY;
       if (land) { land.tm.group.visible = kind === 'land'; if (land.buoys) land.buoys.visible = kind === 'land'; }
-      if (veg) veg.visible = kind === 'land'; if (rocks) rocks.visible = kind === 'land';
+      if (veg) veg.visible = kind === 'land'; if (rocks) rocks.visible = kind === 'land'; if (brooks) brooks.visible = kind === 'land';
     },
     get surface() { return surfaceKind; },
     // płycizny z wysokości modelu (budowle nabrzeża: nabrzeże, falochron, platforma): { heightAt(x, z) — wysokość dna
@@ -232,6 +242,7 @@ ${HASH_GLSL}
     // świat już wygenerowany (generateWorld z RegionKit) albo null; ten sam świat ponownie — tylko odświeżenie tekstur
     setWorld(T) {
       if (T) clearShore();
+      if (!T || !land || land.T !== T) stage.setStreamWater(false);
       if (!T) {
         if (land) {
           scene.remove(land.tm.group); land.tm.group.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } });
@@ -241,7 +252,7 @@ ${HASH_GLSL}
         }
       } else if (!land) {
         const { tex, btex, rtex } = worldTextures(T);
-        const tm = terrainMeshes(T, tex, { biome: btex, cover: cover.uniforms }); scene.add(tm.group);
+        const tm = terrainMeshes(T, tex, { biome: btex, cover: cover.uniforms, cut }); scene.add(tm.group);
         Object.assign(WU, tm.uniforms, regionUniforms(rtex));
         const m = water.material; water.material = seaMaterial({ land: GLSL_LAND, regions: GLSL_REGIONS }); m.dispose();
         land = { T, tm, tex, btex, rtex, buoys: null };
@@ -262,9 +273,22 @@ ${HASH_GLSL}
       const was = atmo; atmo = land && land.T.atmo && !land.T.atmo.airless ? land.T.atmo : null;
       stage.setSurface(surfaceKind);
       if (was !== atmo) stage.setLight(lightId);
+      if (T) stage.setStreamWater(!!T.streamWater);
       if (veg || vegDef) applyVeg();
       if (rocks || rocksDef) applyRocks();
     },
+    // woda w potokach na terenie lądu: koryta, progi, wodospady, rozlewiska (js/envs/land/streambed.js, js/envs/water/streamwater.js).
+    // Teren włącza ją polem streams wód (RegionKit); tu — przełącznik w miejscu
+    setStreamWater(on) {
+      if (!on || !land) { if (!beds) return; beds = null; cut.set(null, null); if (brooks) { brooks.dispose(); brooks = null; } }
+      else {
+        if (beds) return; const S = courses.get(land.T) || findStreams(land.T); courses.set(land.T, S); if (!S.streams.length) return;
+        beds = createBeds(land.T, S); cut.set(land.T, beds); brooks = createStreamWater(scene, { uniforms: WU, sky: GLSL_SKY, land: land.tm.uniforms }); brooks.set(land.T, beds); brooks.visible = surfaceKind === 'land';
+      }
+      if (veg) veg.ground(beds); if (rocks) rocks.ground(beds);   // rośliny i kamienie: na brzegach, nie w wodzie
+    },
+    get streamWater() { return beds ? { ...brooks.counts } : null; },
+    brookAt,   // lustro wody w potoku albo rozlewisku w tym miejscu [m] albo null
     // roślinność krajobrazu na terenie lądu: zasób „vegetation” z laboratorium roślin ({ density, grass, … }) albo null;
     // gatunki z biomów terenu, miejsca z gruntu; lasy w kafelkach wokół kamery (pełne modele blisko, impostory dalej), trawa
     setVegetation(def) { vegDef = def || null; applyVeg(); },
@@ -339,10 +363,10 @@ ${HASH_GLSL}
     // kosmos — null (brak gruntu); waterLevel — poziom wody (0) albo null, gdzie wody nie ma
     terrainAt: (x, z) => (surfaceKind === 'land' ? (land ? surf(x, z) : ground.position.y) : surfaceKind === 'ground' ? ground.position.y : surfaceKind === 'sea' ? -30 : null),
     // powierzchnia wody z falami — takimi, jakie widać (słabsze na płyciźnie i w osłoniętych wodach) — albo null
-    waterAt: (x, z) => (water.visible ? seaAt(x, z) : null),
-    waterLevel: (x, z) => (surfaceKind === 'sea' || (surfaceKind === 'land' && land) ? 0 : null),
+    waterAt: (x, z) => brookAt(x, z) ?? (water.visible ? seaAt(x, z) : null),
+    waterLevel: (x, z) => brookAt(x, z) ?? (surfaceKind === 'sea' || (surfaceKind === 'land' && land) ? 0 : null),
     // woda pod punktem (okręty: mielizna, brzeg): morze — wszędzie, teren — tam, gdzie dno jest głębiej niż depth
-    isWater: (x, z, depth = 2) => (surfaceKind === 'sea' ? true : surfaceKind === 'land' && land ? sampleHeight(land.T, x, z) < -depth : false),
+    isWater: (x, z, depth = 2) => (surfaceKind === 'sea' ? true : surfaceKind === 'land' && land ? surf(x, z) < (brookAt(x, z) ?? 0) - depth : false),
     setSpaceEnvironment(tex) { spaceEnv = tex; if (space) scene.environment = tex; },
     // kadłub wycięty z wody (statki z ShipKit morskiego)
     setShip(lines, beam) {   // profil kadłuba (tekstura) — ostatni zbudowany tutaj w hullTex
@@ -422,6 +446,7 @@ ${HASH_GLSL}
       water.position.set(Math.round(camera.position.x / 2) * 2, 0, Math.round(camera.position.z / 2) * 2);
       if (cond || cover.uniforms.uCvOn.value) cover.set(space ? null : cond, land && surfaceKind === 'land' ? land.T : null, windDir || [-clouds[0], -clouds[1]]);
       if (land && land.tm.group.visible) land.tm.update(camera);
+      if (brooks) brooks.update(camera);
       if (veg && surfaceKind === 'land') veg.update(camera, lastDt);
       if (rocks && surfaceKind === 'land') rocks.update(camera, lastDt);
       if (opts.fogHeight && !space) { const f = fogBase / (1 + Math.max(0, camera.position.y - 40) / 300); scene.fog.density = f; WU.uFogDen.value = f; }

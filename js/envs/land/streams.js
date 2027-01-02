@@ -1,14 +1,16 @@
 // Bieg potoków na lądzie (właściciel, 2027-01-01): gdzie z terenu spływa woda, ile jej jest i jak szeroko płynie. Same
-// dane, bez rysowania (woda w potokach i wodospady — po przejściu na WebGPU). Działa na każdym lądzie LandKit / RegionKit,
+// dane, bez rysowania (koryto i progi — streambed.js, woda — js/envs/water/streamwater.js). Działa na każdym lądzie LandKit / RegionKit,
 // także rzeźbionym przez rzeki (fluvial.js); niczego w terenie nie zmienia. Bez Three.js, bez DOM, działa w node.
 // Skąd liczby i co jest założeniem: docs/labs/land.md, „Streams”.
 //
 // findStreams(T, { from }) → { streams, length, land, density, from, cells } — liczony raz, na żądanie (512² — ok. 0,3 s)
 //   from — od jakiej zlewni [m²] zaczyna się potok
+//   ponds: [{ y (próg, przez który się przelewa), depth, cells }] i pondOf (Int32Array na siatce, −1 — nie ma) — rozlewiska na
+//     drodze potoku głębsze niż 0,3 m; płytsze to progi siatki, potok się przez nie wcina
 //   stream: { id, order (rząd Strahlera), to (id potoku, do którego wpada, albo null), at (numer punktu na tamtym), mouth
 //     ('stream' | rodzaj wody RegionKit: 'ocean', 'lake', 'river'… | 'edge' — za brzeg mapy | 'hollow' — kotlina
 //     bez odpływu do morza), length [m], n,
-//     x, z, y, pool, area, flow, width, depth, speed — tablice po n punktów, od źródła do ujścia }
+//     x, z, y, pool, pond (numer rozlewiska albo −1), area, flow, width, depth, speed — tablice po n punktów, od źródła do ujścia }
 //     x, z [m] bez zawijania (na mapie zawijanej mogą wyjść za brzeg — wtedy to ten sam punkt po drugiej stronie);
 //     y — dno doliny albo lustro rozlewiska [m nad morzem], nigdy nie rośnie z biegiem; pool — głębokość rozlewiska [m];
 //     area — zlewnia [km²]; flow — średni przepływ [m³/s]; width, depth [m] i speed [m/s] — woda przy średnim przepływie
@@ -33,7 +35,7 @@ export function channel(area, flow, slope) {
   return { width: W * r ** 0.26, depth: H * r ** 0.4, speed: V * r ** 0.34, full: { width: W, depth: H, speed: V, flow: Q } };
 }
 
-const NONE = (T, from) => ({ streams: [], length: 0, land: 0, density: 0, from, cells: T.res, size: T.size, wrap: T.wrap, bins: null });
+const NONE = (T, from) => ({ streams: [], length: 0, land: 0, density: 0, from, cells: T.res, size: T.size, wrap: T.wrap, ponds: [], pondOf: null, bins: null });
 export function findStreams(T, { from = RUNOFF.from } = {}) {
   if (!(Number.isFinite(from) && from > 0)) throw new Error('streams: from — the catchment of a spring in m², above 0');
   if (T.shape === 'planet') return NONE(T, from);   // liczby odpływu są ziemskie
@@ -86,6 +88,15 @@ export function findStreams(T, { from = RUNOFF.from } = {}) {
     streams.push({ id, order: order[end], to: joins ? r : null, at: 0, mouth: joins ? 'stream' : mouthOf(r), path });
   }
   for (const s of streams) if (s.to !== null) { const r = s.to; s.to = where[r]; s.at = at[r]; }
+  // rozlewiska: zalane komórki o wspólnym lustrze, przez które idzie potok
+  const ponds = [], pondOf = new Int32Array(M).fill(-1);
+  for (const s of streams) for (const i of s.path) {
+    if (pondOf[i] !== -1 || !up[i] || level[i] - h[i] <= 0.05) continue;
+    const cells = [i], lv = level[i], id = ponds.length; let deep = 0; pondOf[i] = id;
+    for (let q = 0; q < cells.length; q++) { const c = cells[q]; deep = Math.max(deep, lv - h[c]); for (let k = 0; k < 8; k++) { const o = nb[c * 8 + k]; if (o >= 0 && pondOf[o] === -1 && up[o] && Math.abs(level[o] - lv) < 1e-3 && lv - h[o] > 0.02) { pondOf[o] = id; cells.push(o); } } }
+    if (deep >= 0.3) ponds.push({ y: lv, depth: deep, cells: Int32Array.from(cells) }); else for (const c of cells) pondOf[c] = -2;
+  }
+  for (let i = 0; i < M; i++) if (pondOf[i] < 0) pondOf[i] = -1;
   // współrzędne bez zawijania, wygładzone: z siatki wychodzą schodki w ośmiu kierunkach
   const near = (d) => (T.wrap ? (d > N / 2 ? d - N : d < -N / 2 ? d + N : d) : d), KER = [1, 2, 3, 2, 1];
   const soft = (a, n) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) { let v = 0, k = 0; const m = Math.min(2, i, n - 1 - i); for (let d = -m; d <= m; d++) { v += a[i + d] * KER[d + 2]; k += KER[d + 2]; } o[i] = v / k; } return o; };
@@ -98,7 +109,7 @@ export function findStreams(T, { from = RUNOFF.from } = {}) {
     for (const k of ['pool', 'area', 'flow', 'width', 'depth', 'speed']) s[k] = new Float32Array(n);
   }
   for (const s of streams) {
-    const P = s.path, n = s.n;
+    const P = s.path, n = s.n; s.pond = Int32Array.from(P, (i) => pondOf[i]);
     if (s.to !== null) {   // dopływ kończy się dokładnie na (wygładzonym) większym potoku
       const o = streams[s.to], k = T.wrap ? T.size : 0, e = n - 1, fit = (a, b) => (k ? a + Math.round((b - a) / k) * k : a);
       s.x[e] = fit(o.x[s.at], s.x[e]); s.z[e] = fit(o.z[s.at], s.z[e]); s.y[e] = Math.min(o.y[s.at], n > 1 ? s.y[n - 2] : Infinity);
@@ -114,7 +125,7 @@ export function findStreams(T, { from = RUNOFF.from } = {}) {
     for (let i = 0; i < n; i++) if (s.pool[i] < 0.05) s.pool[i] = 0;   // drobne progi siatki to nie rozlewisko
     total += s.length; delete s.path;
   }
-  return { streams, length: total, land: land * c2, density: total / (land * c2) * 1000, from, cells: N, size: T.size, wrap: T.wrap, bins: null };
+  return { streams, length: total, land: land * c2, density: total / (land * c2) * 1000, from, cells: N, size: T.size, wrap: T.wrap, ponds, pondOf, bins: null };
 }
 
 const BIN = 100;   // m — bok kratki spisu punktów (liczony przy pierwszym pytaniu)

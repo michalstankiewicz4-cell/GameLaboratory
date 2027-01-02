@@ -171,7 +171,7 @@ const tileSeed = (seed, i, j) => ((Math.imul(seed | 0, 73856093) ^ Math.imul(i |
 export function createVegetation(renderer, scene) {
   const wind = windUniforms(), light = plantLight();
   const group = new THREE.Group(); group.name = 'vegetation'; scene.add(group);
-  let land = null, def = null, forest = null, grass = null, tiles = new Map(), keyNow = '', sortT = 0, time = 0, forestTex = null, species = {};
+  let beds = null, land = null, def = null, forest = null, grass = null, tiles = new Map(), keyNow = '', sortT = 0, time = 0, forestTex = null, species = {};
   const counts = () => ({ plants: forest ? forest.list.length : 0, near: forest ? forest.counts.near : 0, far: forest ? forest.counts.far : 0, tiles: tiles.size, grass: grass ? grass.userData.tufts : 0, species: { ...species } });
   function clear() {
     if (forest) { forest.dispose(); forest = null; }
@@ -181,6 +181,8 @@ export function createVegetation(renderer, scene) {
   }
   // ustawienia, od których zależy rozmieszczenie (bez lod, impostors, season — te zmieniają się w miejscu)
   const placing = (d) => (d ? JSON.stringify({ ...d, lod: 0, impostors: 0, season: 0 }) : '');
+  // potoki (js/envs/land/streambed.js): w wodzie nic nie rośnie, a na skarpie koryta roślina stoi niżej
+  const byStreams = (list) => (!beds ? list : list.filter((p) => { const b = beds.at(p.x, p.z); if (b) { if (b.edge < 0.4) return false; p.y -= b.cut; return true; } return beds.level(p.x, p.z) === null; }));
   // kafelki w promieniu wokół kamery; zmiana zestawu — nowa lista lasu
   function refreshTiles(camera) {
     const R = def.radius, cx = camera.position.x, cz = camera.position.z;
@@ -196,7 +198,7 @@ export function createVegetation(renderer, scene) {
     for (const k of want) {
       if (tiles.has(k)) { next.set(k, tiles.get(k)); continue; }
       const [i, j] = k.split(',').map(Number);
-      next.set(k, scatterArea(land.T, i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE, { ...def, forestSeed: def.seed }, tileSeed(def.seed, i, j)));
+      next.set(k, byStreams(scatterArea(land.T, i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE, { ...def, forestSeed: def.seed }, tileSeed(def.seed, i, j))));
     }
     tiles = next;
     const all = [].concat(...tiles.values()); species = {};
@@ -210,6 +212,8 @@ export function createVegetation(renderer, scene) {
     get def() { return def; },
     // pokrycie lasem dla terenu (ściółka: LandKit terrain.setForest) — null bez roślin
     get forestTex() { return forestTex; },
+    // koryta potoków terenu albo null
+    ground(b) { if (b === beds) return; beds = b; tiles.clear(); keyNow = ''; sortT = 0; },
     // teren sceny i ustawienia; null — bez roślin
     set(l, d) {
       const nd = d ? { ...VEG_DEFAULTS, ...d } : null;

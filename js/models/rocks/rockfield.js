@@ -73,7 +73,7 @@ const tileSeed = (seed, i, j) => ((Math.imul(seed | 0, 2654435761) ^ Math.imul(i
 
 export function createRockField(scene) {
   const group = new THREE.Group(); group.name = 'rocks'; scene.add(group);
-  let land = null, def = null, tiles = new Map(), near = new Set(), keyNow = '', sortT = 0, geos = new Map(), stones = 0;
+  let beds = null, land = null, def = null, tiles = new Map(), near = new Set(), keyNow = '', sortT = 0, geos = new Map(), stones = 0;
   const geo = (kind, shape, v) => {   // variants per kind and shape, shared by all the tiles
     const k = `${kind}/${shape}/${v}`;
     if (!geos.has(k)) geos.set(k, rockGeometry({ kind, shape, size: 1, seed: def.seed * 131 + v * 17 + shape.length * 7, detail: shape === 'pebble' ? 0.25 : 0.55, moss: def.moss, lichen: def.lichen }));   // scree: 80 triangles a stone, boulders ~500 (many, far)
@@ -118,7 +118,8 @@ export function createRockField(scene) {
     for (const k of want) {
       if (tiles.has(k)) { next.set(k, tiles.get(k)); continue; }
       const [i, j] = k.split(',').map(Number);
-      next.set(k, scatterRocks(land.T, i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE, def, tileSeed(def.seed, i, j)));
+      const list = scatterRocks(land.T, i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE, def, tileSeed(def.seed, i, j)); if (beds) for (const p of list) { const b = beds.at(p.x, p.z); if (b) p.y -= b.cut; }   // w korycie potoku — na jego dnie
+      next.set(k, list);
     }
     tiles = next;
     rebuild();
@@ -127,6 +128,7 @@ export function createRockField(scene) {
     group,
     get def() { return def; },
     get counts() { return { stones, tiles: tiles.size, variants: geos.size }; },
+    ground(b) { if (b === beds) return; beds = b; tiles.clear(); keyNow = ''; sortT = 0; },   // koryta potoków terenu (streambed.js) albo null
     set(l, d) {
       const nd = d ? { ...ROCKS_DEFAULTS, ...d } : null;
       if (l && land && l.T === land.T && JSON.stringify(nd) === JSON.stringify(def)) return;

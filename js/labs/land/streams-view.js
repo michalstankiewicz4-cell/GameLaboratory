@@ -1,5 +1,5 @@
 // Laboratorium lądu — podgląd biegu potoków (js/envs/land/streams.js, stage.streams): linie na mapie morskiej, na życzenie
-// także na terenie, i liczby w oknie „Mapa”. To sam bieg, nie woda — ta przyjdzie z WebGPU.
+// także na terenie, i liczby w oknie „Mapa”. To sam bieg; woda w nim — stage.setStreamWater (js/envs/water/streamwater.js).
 // createStreamsView({ scene, stage, box, toggle }) → { set() po zmianie świata, chart(ctx, W) — rysunek na mapie, follow(camera) }
 import * as THREE from '../../../vendor/three/three.module.js';
 
@@ -29,6 +29,7 @@ export function createStreamsView({ scene, stage, box, toggle }) {
       toggle.disabled = !L.length;
       const rows = [['Streams', String(L.length)]];
       if (L.length) rows.push(['Together', `${km(S.length)} · ${S.density.toFixed(1)} km/km²`], ['Longest', km(long.length)], ['Largest at its mouth', `${flow(end(big, 'flow'))} · ${end(big, 'width').toFixed(1)} × ${end(big, 'depth').toFixed(2)} m · ${end(big, 'speed').toFixed(1)} m/s`], ['Its catchment', `${end(big, 'area').toFixed(1)} km²`]);
+      if (S && S.ponds.length) rows.push(['Ponds', String(S.ponds.length)]);
       box.replaceChildren(...rows.flatMap(([a, b]) => [el('span', a), el('b', b)]));
     },
     chart(ctx, W) {

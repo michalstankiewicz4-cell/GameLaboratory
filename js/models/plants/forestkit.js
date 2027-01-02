@@ -14,6 +14,7 @@ import { keepTarget } from '../../render/target.js';
 import { SPECIES, growPlant, plantMaterials, leafTexture, barkTexture, windUniforms } from './plantkit.js';
 import { GLSL_LAND, biomeLayers } from '../../envs/land/landkit.js';
 import { GLSL_COVER } from '../../envs/land/cover.js';
+import { GLSL_CUT } from '../../envs/land/bedcut.js';
 import { HASH_GLSL } from '../../core/hash.js';
 
 export function plantLight() {
@@ -214,7 +215,7 @@ export function grassField(landU, biome, wind, light, { R = 45, spacing = 0.6, r
     tForest: { value: forest || biome }, uForestOn: { value: forest ? 1 : 0 } };
   const m = new THREE.ShaderMaterial({
     uniforms: u, side: THREE.DoubleSide,
-    vertexShader: GLSL_LAND + GLSL_COVER + /* glsl */`
+    vertexShader: GLSL_LAND + GLSL_COVER + GLSL_CUT + /* glsl */`
       attribute vec4 aOff; attribute float aT;
       uniform sampler2D tBiome, tBiome2, tBiome3; uniform vec4 uGrass;   // biome weights (RegionKit); radius, density 0..1, relief, -
       uniform sampler2D tForest; uniform float uForestOn;     // forest cover: little grass on the litter under the trees
@@ -224,7 +225,7 @@ ${HASH_GLSL}
       void main() {
         float T = 2.0 * uGrass.x;
         vec2 base = aOff.xy + floor((cameraPosition.xz - aOff.xy) / T + 0.5) * T;        // the tile follows the camera
-        float h = landH(base), e = 1.5;
+        vec2 bed = cutAt(base + uLandOff); float h = landH(base), e = 1.5;   // a stream's channel (js/envs/land/bedcut.js)
         float slope = length(vec2(landH(base + vec2(e, 0.0)) - h, landH(base + vec2(0.0, e)) - h)) / e;
         vec2 bq = (base + uLandOff) / uLand.x;
         vec4 bw = texture2D(tBiome, bq), bw2 = texture2D(tBiome2, bq); vec4 bw3 = texture2D(tBiome3, bq);
@@ -234,7 +235,7 @@ ${HASH_GLSL}
         if (uForestOn > 0.5) dens *= 1.0 - 0.85 * smoothstep(0.15, 0.6, texture2D(tForest, (base + uLandOff) / uLand.x).r);
         float rel = h / max(1.0, uGrass.z);
         float high = rel * (bw.r + bw.a + bw2.g * 1.15 + bw2.r) + rel * 0.3 * (bw.g + bw.b + bw2.b + bw2.a + bw3.r + bw3.g) + rel * bw3.b;   // no grass on the snowy heights
-        float keep = step(aOff.w, dens) * smoothstep(0.35, 0.9, h) * (1.0 - smoothstep(0.55, 0.8, slope)) * (1.0 - smoothstep(0.5, 0.65, high));
+        float keep = step(aOff.w, dens) * step(0.15, bed.y) * smoothstep(0.35, 0.9, h) * (1.0 - smoothstep(0.55, 0.8, slope)) * (1.0 - smoothstep(0.5, 0.65, high));
         float d = length(base - cameraPosition.xz);
         float sc = keep * smoothstep(uGrass.x, uGrass.x * 0.7, d);
         float H = (dot(bw, vec4(0.45, 0.6, 0.32, 0.35)) + dot(bw2, vec4(0.16, 0.25, 0.7, 0.95)) + dot(bw3.rgb, vec3(0.65, 0.7, 0.25))) * (0.6 + 0.8 * hash12(base));
@@ -246,7 +247,7 @@ ${HASH_GLSL}
         float bend = aT * aT * H * uWind * (0.35 + 0.65 * gust) * 0.8 + aT * 0.03 * sin(uTime * 5.0 + hash12(base) * 30.0) * uWind;
         p.xz += uWindDir * bend * sc; p.y -= bend * bend * 0.4 * sc;
         if (uCvOn > 0.5) p.y -= min(H, cvAt(h).z * min(1.0, cvDrift(base + uLandOff)));   // blades sink in the snow (a drift raises the ground itself)
-        vec3 wp = vec3(base.x + p.x, h + p.y - 0.03, base.y + p.z);
+        vec3 wp = vec3(base.x + p.x, h - bed.x + p.y - 0.03, base.y + p.z);
         vec3 nn = normal; nn = vec3(nn.x * c - nn.z * s, nn.y, nn.x * s + nn.z * c);
         vN = normalize(mix(vec3(0.0, 1.0, 0.0), nn, 0.5)); vT = aT; vDist = d;
         // colour by biome: northern muted green with dry blades, lowland lush, desert straw; taiga dark, tundra olive and

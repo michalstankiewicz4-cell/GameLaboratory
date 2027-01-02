@@ -29,5 +29,5 @@ export const landMap = (m) => mergeKnown({ ...TERRAIN_DEFAULTS, planet: '' }, m,
 export const landWater = (w) => mergeKnown(WORLD_DEFAULTS, w, WATER);
 export function landSave(o) {
   const s = o && typeof o === 'object' ? o : {};
-  return { map: landMap(s.map), water: landWater(s.water), sky: mergeKnown({ weather: 'fair', sunEl: 24, sunAz: 210 }, s.sky, SKY), ground: cleanConditions(s.ground), ...mergeKnown({ sail: true, cam: 'Chase' }, s) };
+  return { map: landMap(s.map), water: landWater({ streams: true, ...(s.water && typeof s.water === 'object' ? s.water : {}) }), sky: mergeKnown({ weather: 'fair', sunEl: 24, sunAz: 210 }, s.sky, SKY), ground: cleanConditions(s.ground), ...mergeKnown({ sail: true, cam: 'Chase' }, s) };
 }

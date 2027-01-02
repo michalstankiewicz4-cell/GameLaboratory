@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.265.0 — 2027-01-02 (woda w potokach, wodospady i rozlewiska)
+
+- **W potokach płynie woda**: potok wcina w grunt koryto, wije się na równinach, na stromiznach spada progami i wodospadami z pianą, a zagłębienia
+  po drodze zamienia w rozlewiska. Kształt wynika z biegu potoku i jego przepływu, nie z ręki (`js/envs/land/streambed.js`, `js/envs/water/streamwater.js`; liczby
+  i założenia: `docs/labs/land.md`, „Water in the streams”). Działa na WebGL i WebGPU.
+- Koryto jest prawdziwe także dla kół i stóp, a fizyka zna wodę w potokach i rozlewiskach. Rośliny nie rosną w wodzie, kamienie leżą na dnie, śnieg kończy się na brzegu.
+- Przy potoku teren ma gęstszą siatkę: punkt co ok. 1 m i 0,5 m wokół kamery.
+- Laboratorium lądu 1.17.0: przełącznik **Woda w potokach** (domyślnie włączony), zapisywany z lądem. Lądy zapisane wcześniej i gotowe sceny wyglądają jak dotąd.
+- Próby KP-01–KP-04. Edytor sceny 0.92.0, gra 0.7.0.
+
 ## Program 0.264.0 — 2027-01-02 (Świat z funkcji: człowiek z wzorów)
 
 - Pokaz „Świat z funkcji, kątów i powierzchni” 0.3.0: trzecia zakładka „Człowiek”. Szczegóły: `pokazy/CHANGELOG.md`.

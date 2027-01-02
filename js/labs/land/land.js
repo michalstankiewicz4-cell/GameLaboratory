@@ -282,7 +282,7 @@ function showLand() {
   for (const [k, f] of Object.entries(wfmt)) { $(k).value = S.water[k]; $(k + 'V').textContent = f(S.water[k]); }
   for (const k of ['shape', 'size', 'res', 'barrier']) $(k).value = String(S.map[k]);
   $('wrap').value = S.map.wrap ? '1' : '0'; $('seed').value = S.map.seed; $('planet').value = S.map.planet || '';
-  $('layout').value = S.water.layout; $('body').value = S.water.body; $('biome').value = S.water.biome; showNote();
+  $('layout').value = S.water.layout; $('body').value = S.water.body; $('biome').value = S.water.biome; $('streamWater').checked = S.water.streams; showNote();
 }
 $('landLoad').onclick = async () => {
   const n = $('landList').value, a = n && getAsset('land', n); if (!a || typeof a !== 'object') return;
@@ -293,6 +293,7 @@ $('landLoad').onclick = async () => {
   catch (e) { [S.map, S.water] = was; showLand(); $('landNote').textContent = `Not loaded: ${e.message}`; }
 };
 $('landDel').onclick = () => { const n = $('landList').value; if (!n) return; if (!removeAsset('land', n)) { $('landNote').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillLand(); $('landNote').textContent = `Deleted "${n}".`; };
+$('streamWater').checked = S.water.streams; $('streamWater').onchange = () => { S.water.streams = T.streamWater = $('streamWater').checked; save(); stage.setStreamWater(S.water.streams); streamsView.set(); };
 fillLand(); onAssetsChange(() => fillLand($('landList').value));
 // cała mapa: teren i wody z rzekami, lodem i biomami
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ map: S.map, water: S.water }, null, 1)); $('copied').textContent = 'Copied. Paste it into the chat to keep this map.'; } catch { $('copied').textContent = 'Clipboard blocked by the browser.'; } };

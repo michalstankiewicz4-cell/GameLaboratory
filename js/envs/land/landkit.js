@@ -20,6 +20,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { carveRivers } from './fluvial.js';
 import { GLSL_COVER, coverUniforms } from './cover.js';
+import { GLSL_CUT, cutUniforms } from './bedcut.js';
 
 /* ---------------- noise (periodic: every octave repeats across the map) ---------------- */
 function hash2(ix, iy, seed) {
@@ -287,10 +288,28 @@ export function setLand(u, T, tex) {
   u.uLand.value.set(T.size, T.res, T.wrap ? 1 : 0, T.barrier === 'mountains' ? Math.max(T.relief, 250) * 1.2 : -T.depth);
 }
 
+// wysokość wierzchołka: teren, wcięte koryto potoku (bedcut.js), zaspa. uSnap — gęsta siatka: środek, pół boku [m], oczko siatki
+// wokół niej; jej brzeg leży na prostych krawędziach tamtej siatki, więc nie ma szpar
+const GLSL_RISE = /* glsl */`
+uniform vec4 uSnap;
+float landY(vec2 xz, float h, vec2 cut) { return h - cut.r + cvLift(xz + uLandOff, h) * smoothstep(0.5, 4.0, cut.g); }
+float landY(vec2 xz) { return landY(xz, landH(xz), cutAt(xz + uLandOff)); }
+float landRise(vec2 xz, float h, vec2 cut) {
+  vec2 d = abs(xz - uSnap.xy);
+  if (uSnap.w > 0.0 && max(d.x, d.y) > uSnap.z - 0.01) {
+    vec2 e = d.x > d.y ? vec2(0.0, uSnap.w) : vec2(uSnap.w, 0.0), m = (xz + uLandOff) / uSnap.w;
+    float f = fract((d.x > d.y ? m.y : m.x) + 1e-4); vec2 a = xz - e * f;
+    return mix(landY(a), landY(a + e), f);
+  }
+  return landY(xz, h, cut);
+}
+`;
 const TERRAIN_VERT_HEAD = /* glsl */`
 ${GLSL_LAND}
 ${GLSL_COVER}
+${GLSL_CUT}
 uniform float uDrop;                               // the far grid sits a little lower, so the fine grid wins where they overlap
+${GLSL_RISE}
 varying vec3 vLandP; varying vec3 vLandN; varying vec2 vLandQ;
 `;
 const TERRAIN_VERT_NORMAL = /* glsl */`
@@ -298,11 +317,14 @@ const TERRAIN_VERT_NORMAL = /* glsl */`
   float e = uLand.x / uLand.y;
   float lh = landH(lxz);
   vec3 objectNormal = normalize(vec3(landH(lxz - vec2(e, 0.0)) - landH(lxz + vec2(e, 0.0)), 2.0 * e, landH(lxz - vec2(0.0, e)) - landH(lxz + vec2(0.0, e))));
-  vLandN = objectNormal; vLandP = vec3(lxz.x, lh, lxz.y); vLandQ = lxz + uLandOff;
+  vLandQ = lxz + uLandOff; vec2 lcut = cutAt(vLandQ);
+  if (lcut.r > 0.0) objectNormal = normalize(objectNormal / objectNormal.y + vec3(cutAt(vLandQ + vec2(0.5, 0.0)).r - cutAt(vLandQ - vec2(0.5, 0.0)).r, 0.0, cutAt(vLandQ + vec2(0.0, 0.5)).r - cutAt(vLandQ - vec2(0.0, 0.5)).r));
+  vLandN = objectNormal; vLandP = vec3(lxz.x, lh - lcut.r, lxz.y);
 `;
 const TERRAIN_FRAG_HEAD = /* glsl */`
 ${GLSL_LAND}
 ${GLSL_COVER}
+${GLSL_CUT}
 uniform vec3 uHole; uniform float uRelief, uTime;
 uniform sampler2D tSky; uniform float uSkyOcc;     // sky visibility (skyTexture) and how strongly it darkens the sky's light
 uniform sampler2D tForest; uniform float uForestOn, uSeason;   // forest cover (r) and its conifer share (g) — litter under the trees
@@ -504,11 +526,29 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
   vec4 cvS = vec4(0.0);                                  // mokra ziemia, kałuże, śnieg (js/envs/land/cover.js)
   if (uCvOn > 0.5 && hh > 0.05) cvS = cvGround(c, q, hh, up, fd, rk);
   rough = cvRough(rough, cvS);
+  // koryto potoku: żwir i otoczaki na dnie i tuż przy wodzie, mokre do ok. 20 cm od brzegu
+  vec2 brook = cutAt(q); float inBed = 1.0 - smoothstep(0.1, 0.9, brook.y + (n3 - 0.5) * 0.9);
+  // skarpa wcięta przez wodę: niżej ziemia, wysoko w górach skała; rysunek także w pionie, więc ściana progu się nie rozmazuje
+  vec2 cutG = vec2(0.0); if (brook.x > 0.0) cutG = vec2(cutAt(q + vec2(0.5, 0.0)).r - cutAt(q - vec2(0.5, 0.0)).r, cutAt(q + vec2(0.0, 0.5)).r - cutAt(q - vec2(0.0, 0.5)).r);
+  float upC = 1.0 / sqrt(1.0 + dot(cutG, cutG)), cutK = smoothstep(0.03, 0.25, brook.x) * (1.0 - smoothstep(0.78, 0.92, upC)) * (1.0 - smoothstep(60.0, 110.0, fd));
+  if (cutK > 0.0) {
+    vec2 wall = vec2(q.x - q.y * 0.7, q.y + hh * 1.6); float w1 = cvNoise(wall * 1.7), w2 = cvNoise(wall * 6.3 + 2.0), w3 = cvNoise(wall * 19.0 + 5.0);
+    vec3 earth = mix(vec3(0.125, 0.1, 0.075), vec3(0.215, 0.18, 0.14), w1 * 0.6 + w2 * 0.4) * (0.75 + 0.5 * w3), stoneW = rock * (0.55 + 0.5 * w1 + 0.35 * w2) * (0.8 + 0.4 * w3);
+    c = mix(c, mix(earth, stoneW, max(smoothstep(0.2, 0.45, rel + (w1 - 0.5) * 0.15), 1.0 - smoothstep(0.42, 0.62, upC + (w2 - 0.5) * 0.2))), cutK * (1.0 - cvS.x)); rk = mix(rk, 0.7, cutK);
+  }
+  if (inBed > 0.0) {
+    float s1 = cvNoise(q * 5.5), s2 = cvNoise(q * 13.0 + 3.1), stone = smoothstep(0.3, 0.7, s1 * 0.6 + s2 * 0.4);
+    vec3 cob = mix(vec3(0.16, 0.14, 0.115), mix(vec3(0.28, 0.26, 0.23), vec3(0.38, 0.345, 0.29), cvNoise(q * 3.1 + 8.0)), stone);
+    cob = mix(cob, rock, 1.0 - smoothstep(0.55, 0.8, up));
+    c = mix(c, cob, inBed); float wetB = 1.0 - smoothstep(0.0, 0.35, brook.y + (s1 - 0.5) * 0.4);
+    c *= 1.0 - 0.45 * wetB; rough = mix(rough, mix(0.85, 0.25, wetB), inBed); rk = mix(rk, 0.8, inBed); cvS *= 1.0 - inBed;
+  }
   diffuseColor.rgb = c;
   // the normal per pixel from the heightmap (the vertex grid is 4 texels wide far away) and, close up, a fine relief of
   // the ground — tufts and stones, stronger and sharper on rock — so the shape of the ground reads under any light
   float le = uLand.x / uLand.y;
   vec3 lnN = normalize(vec3(landH(vLandP.xz - vec2(le, 0.0)) - landH(vLandP.xz + vec2(le, 0.0)), 2.0 * le, landH(vLandP.xz - vec2(0.0, le)) - landH(vLandP.xz + vec2(0.0, le))));
+  lnN = normalize(lnN + vec3(cutG.x, 0.0, cutG.y) * lnN.y);
   vec3 lnB = lnN;
   if (cvS.x > 0.0) {   // the drifts' own slopes
     vec4 dh = vec4(cvLift(q - vec2(le, 0.0), hh), cvLift(q + vec2(le, 0.0), hh), cvLift(q - vec2(0.0, le), hh), cvLift(q + vec2(0.0, le), hh));
@@ -541,7 +581,7 @@ function terrainMaterial(lu, extra) {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = TERRAIN_VERT_HEAD + sh.vertexShader
       .replace('#include <beginnormal_vertex>', TERRAIN_VERT_NORMAL)
-      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, lh + cvLift(vLandQ, lh) - uDrop, position.z);');
+      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, landRise(lxz, lh, lcut) - uDrop, position.z);');
     sh.fragmentShader = TERRAIN_FRAG_HEAD + sh.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + TERRAIN_FRAG_COLOR)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
@@ -563,8 +603,8 @@ function terrainDepthMaterial(lu, extra) {
   const u = { ...lu, ...extra };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
-    sh.vertexShader = GLSL_LAND + GLSL_COVER + 'uniform float uDrop;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      'vec2 lxz = (modelMatrix * vec4(position, 1.0)).xz; float lh = landH(lxz); vec3 transformed = vec3(position.x, lh + cvLift(lxz + uLandOff, lh) - uDrop, position.z);');
+    sh.vertexShader = GLSL_LAND + GLSL_COVER + GLSL_CUT + 'uniform float uDrop;\n' + GLSL_RISE + sh.vertexShader.replace('#include <begin_vertex>',
+      'vec2 lxz = (modelMatrix * vec4(position, 1.0)).xz; float lh = landH(lxz); vec3 transformed = vec3(position.x, landRise(lxz, lh, cutAt(lxz + uLandOff)) - uDrop, position.z);');
   };
   m.customProgramCacheKey = () => 'landkit-depth';
   return m;
@@ -583,11 +623,12 @@ export function terrainMeshes(T, tex, opt = {}) {
   const lu = opt.uniforms || landUniforms(T, tex);      // pass the sea's land uniforms to share them
   if (opt.uniforms) setLand(lu, T, tex);
   Object.assign(lu, opt.cover || coverUniforms());      // pokrycie pogodą: od sceny bazowej albo wyłączone
+  const cut = opt.cut || null; Object.assign(lu, cut ? cut.uniforms : cutUniforms());   // koryta potoków (bedcut.js): od sceny bazowej albo wyłączone
   const groundV = (T2) => (T2.ground ? new THREE.Vector4(...T2.ground) : new THREE.Vector4(0, 0, 0, 0));   // T.ground [r, g, b, ile] — grunt innej planety
   const common = { tSky: { value: skyTexture(T) }, uSkyOcc: { value: opt.skyOcc ?? 1 }, tForest: { value: NO_BIOME() }, uForestOn: { value: 0 }, uSeason: { value: 0 }, uRelief: { value: T.relief }, uTime: { value: 0 }, tBiome: { value: biomeLayers(opt.biome)[0] }, tBiome2: { value: biomeLayers(opt.biome)[1] }, tBiome3: { value: biomeLayers(opt.biome)[2] }, uBiomeOn: { value: opt.biome ? 1 : 0 }, uGround: { value: groundV(T) } };
   const mk = (cells, cell, drop, hole) => {
     const g = new THREE.PlaneGeometry(cells * cell, cells * cell, cells, cells); g.rotateX(-Math.PI / 2);
-    const extra = { ...common, uDrop: { value: drop }, uHole: { value: hole } };
+    const extra = { ...common, uDrop: { value: drop }, uHole: { value: hole }, uSnap: { value: new THREE.Vector4(0, 0, 1, 0) } };
     const mesh = new THREE.Mesh(g, terrainMaterial(lu, extra));
     mesh.customDepthMaterial = terrainDepthMaterial(lu, extra);
     mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = false;   // ships cast on the land; the land does not shadow itself (acne on steep faces at this grid)
@@ -595,10 +636,27 @@ export function terrainMeshes(T, tex, opt = {}) {
     return mesh;
   };
   const group = new THREE.Group(); group.name = 'terrain';
-  let fine, far;
+  let fine, far, close = null;   // close — gęste siatki przy kamerze (oczko ok. 1 m i 0,5 m), tylko przy korytach potoków
+  const CLOSE = 124;              // m — najwyżej tyle od środka do brzegu gęstszej siatki (okno koryt ma 128)
+  function buildClose() {
+    const c = T.size / T.res, k = Math.floor(CLOSE / c); if (!k) return [];   // oczko większe niż okno — bez gęstych siatek
+    const ratio = 2 * Math.ceil(c / 2), n1 = 2 * k * ratio, s = c / ratio;
+    return [mk(n1, s, 0, new THREE.Vector3()), mk(n1, s / 2, 0, new THREE.Vector3())].map((m, i) => { m.userData.half = n1 * s / 2 / (i + 1); m.userData.extra.uSnap.value.w = i ? s : c; m.userData.snap = i ? 4 * s : c; group.add(m); return m; });
+  }
+  // gęste siatki i okno koryt za kamerą; bez potoków w pobliżu, z wysoka i na rzadkiej siatce — schowane
+  function updateClose(camera) {
+    const x = camera.position.x, z = camera.position.z, ox = lu.uLandOff.value.x, oz = lu.uLandOff.value.y, on = cut && cut.beds && camera.position.y - Math.max(0, sampleHeight(T, T.wrap ? wrapM(x + ox) : x + ox, T.wrap ? wrapM(z + oz) : z + oz)) < 160 && cut.beds.around(x + ox, z + oz, 150).length > 0;
+    if (on && !close) close = buildClose();
+    const show = !!(on && close.length); if (close) for (const m of close) m.visible = show;
+    if (!show) { if (cut) cut.off(); fine.userData.extra.uHole.value.z = 0; return; }
+    for (const m of close) { const g = m.userData.snap; m.position.set(Math.round((x + ox) / g) * g - ox, 0, Math.round((z + oz) / g) * g - oz); m.userData.extra.uSnap.value.set(m.position.x, m.position.z, m.userData.half, m.userData.extra.uSnap.value.w); }
+    const [a, b] = close; fine.userData.extra.uHole.value.set(a.position.x, a.position.z, a.userData.half - 5.0); a.userData.extra.uHole.value.set(b.position.x, b.position.z, b.userData.half - 3.0);   // zakładka: przy wygładzaniu krawędzi (MSAA) piksel patrzony pod małym kątem obejmuje kilka metrów gruntu, bez niej prześwitywało niebo
+    cut.place(a.position.x + ox, a.position.z + oz, a.userData.half);
+  }
+  const wrapM = (v) => ((v % T.size) + T.size) % T.size;
   function build(T2) {
     for (const m of group.children) { m.geometry.dispose(); m.material.dispose(); m.customDepthMaterial.dispose(); }
-    group.clear();
+    group.clear(); close = null;
     const c = T2.size / T2.res;
     fine = mk(n, c, 0, new THREE.Vector3(0, 0, 0));
     far = mk(nf, c * 4, 0.6, new THREE.Vector3(0, 0, (n / 2 - 6) * c));
@@ -620,8 +678,9 @@ export function terrainMeshes(T, tex, opt = {}) {
         m.position.set(Math.round((camera.position.x + ox) / c) * c - ox, 0, Math.round((camera.position.z + oz) / c) * c - oz);
       }
       far.userData.extra.uHole.value.set(fine.position.x, fine.position.z, far.userData.extra.uHole.value.z);
+      updateClose(camera);
     },
-    get triangles() { return (n * n + nf * nf) * 2; },
+    get triangles() { return (n * n + nf * nf) * 2 + (close && close.length && close[0].visible ? 4 * close[0].geometry.parameters.widthSegments ** 2 : 0); },
     // forest cover texture (vegetation.js forestTexture: r — cover, g — conifer share) for the litter under the trees, or
     // null — no litter; season 0 summer … 1 autumn (the leaf litter's colour)
     setForest(tex, season = 0) { common.tForest.value = tex || NO_BIOME(); common.uForestOn.value = tex ? 1 : 0; common.uSeason.value = season; },

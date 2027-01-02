@@ -46,8 +46,8 @@ commit `75565ae`), rewritten here for a map from a seed that can wrap around; Vo
 
 ### Streams (`js/envs/land/streams.js`, 2027-01-01)
 
-Where rain runs off the land: springs, courses, joins, mouths, and how much water there is. **Numbers only** — the water
-in the streams and waterfalls comes after the move to WebGPU (`TODO.md`). Works on every land of the generator, changes nothing in it,
+Where rain runs off the land: springs, courses, joins, mouths, and how much water there is. The numbers only — the
+water that follows them is described below. Works on every land of the generator, changes nothing in it,
 and is counted only when asked for (about 0.2 s at 512²).
 
 - **In the lab**: blue courses on the chart, **Show the courses on the land** draws them on the terrain, and section Streams gives the numbers.
@@ -69,6 +69,38 @@ Jarrett's roughness was measured at slopes of 0.2–4 % and is used on steeper o
 it does not follow the weather yet. On a map with an edge the streams leave over it; on a land without sea they end in its lowest hollows.
 A stream is narrower than one texel of the map (15.6 m), so the valley floor is as wide as the map's detail allows.
 Tests: `tools/quality/tests/streams.mjs`.
+
+### Water in the streams (2027-01-01)
+
+The stream cuts its channel into the ground and water flows in it: riffles, steps, waterfalls and ponds. Works the same on WebGL and WebGPU.
+
+- **In the lab**: section Streams, **Water in the streams** (on by default). Click the chart on a blue course and fly down to it.
+- **In a scene**: the land's `water.streams: true` (the lab saves it with the land), or `stage.setStreamWater(true)`. Lands saved earlier have no such field
+  and look as before. `stage.terrainAt` includes the channel, `stage.waterAt`, `waterLevel` and `isWater` know the streams and ponds, `stage.brookAt(x, z)` — the water's level or null.
+- Plants do not grow in the water and stand lower on the banks, stones lie on the bed, snow stops at the water's edge.
+
+| File | What |
+|---|---|
+| `js/envs/land/streambed.js` | the channel every metre: course with bends, water level, steps, banks, depth, foam (no Three.js, runs in node) |
+| `js/envs/land/bedcut.js` | the channel in the terrain near the camera: a window of 256 × 256 m with a texel of 0.5 m; `cutAt(q)` in GLSL |
+| `js/envs/land/landkit.js` | two denser grids near the camera (about 1 m and 0.5 m), shown only near a stream |
+| `js/envs/water/streamwater.js` | the water: ribbons along the channels, falling sheets, ponds |
+
+| Number | Value | Source |
+|---|---|---|
+| bends | length 10.9 · width, belt 2.7 · width^1.1 | Leopold and Wolman 1960 |
+| steps begin at | a slope of 4 % | Montgomery and Buffington 1997 (step-pool 3–10 %, cascades above) |
+| distance between steps | 1–4 channel widths, from the seed | the same |
+| water over the lip | critical speed, then free fall (9.81 m/s²) | hydraulics |
+| bank above the water | the full channel's depth less today's | the table above |
+
+Assumptions: the terrain is only ever cut, never raised, so a step lies at the level of its lower end; steps are at most 10 m high (the highest on our
+mountain land is about 5 m); banks slope at 39–66°; the plunge pool is 0.35 of the drop, at most 1.5 m; bends fade out by a slope of 4 %;
+hollows shallower than 0.3 m are cut through, deeper ones fill up as ponds. The flow is the yearly average and does not follow the rain.
+
+Limits: farther than about 100 m from the camera the channel is not cut (the water lies on the ground there); the water reflects the sky only; no spray at the
+foot of a fall, no sound, no ice. A tributary may stand up to 0.5 m above its ground for a few metres at the junction (about 1 point in 2,000).
+Cost: about 0.3 s once per land, then 13–20 ms whenever the window moves (every 16 m of the way). Tests: `tools/quality/tests/streambed.mjs`.
 
 ## Water bodies by region (`js/envs/land/regionkit.js`)
 
