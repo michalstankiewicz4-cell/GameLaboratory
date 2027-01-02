@@ -14,6 +14,7 @@ import { makeEye } from '../../render/skin/eye.js';
 import { translucent } from '../../render/translucency.js';
 import { skinLight } from '../../render/skin/skin-light.js';
 import { boneTexture, makeStrands } from '../../render/hair/strands.js';
+import { faceMorphs, makeFace } from './real-face.js';
 import { cottonKnit } from '../../render/materials/cotton-knit.js';
 
 const LK = window.LifeKit, BASE = new URL('../../../assets/human/', import.meta.url);
@@ -25,26 +26,32 @@ export function loadReal(step = null) {
   if (data) return Promise.resolve(data);
   return (loading ||= (async () => {
     const get = async (f) => { const r = await fetch(new URL(f, BASE)); if (!r.ok) throw new Error(`human: ${f} — ${r.status}`); return r; };
-    const done = { n: 0 }, tick = async (p) => { const v = await p; done.n++; if (step) step('Human III', done.n / (MAPS.length + 4)); return v; };
+    const done = { n: 0 }, tick = async (p) => { const v = await p; done.n++; if (step) step('Human III', done.n / (MAPS.length + 6)); return v; };
     const loader = new THREE.TextureLoader();
     const json = (f) => tick(get(f).then((r) => r.json())), buf = (f) => tick(get(f).then((r) => r.arrayBuffer()));
-    const [info, bin, hair, hairBin, ...tex] = await Promise.all([json('body.json'), buf('body.bin'), json('hair.json'), buf('hair.bin'),
+    const [info, bin, hair, hairBin, face, faceBin, ...tex] = await Promise.all([json('body.json'), buf('body.bin'), json('hair.json'), buf('hair.bin'), json('face.json'), buf('face.bin'),
       ...MAPS.map((n) => tick(loader.loadAsync(new URL(n + '.webp', BASE).href)))]);
     const maps = {};
     tex.forEach((t, i) => { t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; if (MAPS[i].endsWith('color')) t.colorSpace = THREE.SRGBColorSpace; maps[MAPS[i]] = t; });
     const arr = (n) => { const [at, len, type] = info.arrays[n]; return new ARR[type](bin, at, len); };
-    return (data = { info, arr, maps, hair, strands: ([at, len], Type) => new Type(hairBin, at, len) });
+    const faceArr = ([at, len], Type) => new Type(faceBin, at, len);
+    return (data = { info, arr, maps, hair, face, faceArr, morphs: faceMorphs(face, faceArr), strands: ([at, len], Type) => new Type(hairBin, at, len) });
   })().catch((e) => { loading = null; throw e; }));   // nieudane wczytanie można powtórzyć
 }
 
+// normalne po 4 bajty (karta czyta wyrównane); barwy w pliku jako pierwiastek — więcej stopni w ciemnych
+function normalOf(N) {
+  const n = new Int8Array(N.length / 3 * 4);
+  for (let i = 0, j = 0; i < N.length; i += 3, j += 4) { n[j] = N[i]; n[j + 1] = N[i + 1]; n[j + 2] = N[i + 2]; }
+  return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(n, 4), 3, 0, true);
+}
+const colorOf = (C) => new THREE.BufferAttribute(Float32Array.from({ length: C.length / 4 * 3 }, (_, i) => (C[(i / 3 | 0) * 4 + i % 3] / 255) ** 2), 3);
 // bryła na kościach: położenia z zapisu w metrach razy skala wzrostu
 function geometryOf(name, k) {
   const { info, arr } = data, P = arr(name + 'P'), pos = new Float32Array(P.length), u = info.unit * k, g = new THREE.BufferGeometry();
   for (let i = 0; i < P.length; i++) pos[i] = P[i] * u;
-  const N = arr(name + 'N'), n = new Int8Array(N.length / 3 * 4);   // po 4 bajty na normalną (karta czyta wyrównane)
-  for (let i = 0, j = 0; i < N.length; i += 3, j += 4) { n[j] = N[i]; n[j + 1] = N[i + 1]; n[j + 2] = N[i + 2]; }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(n, 4), 3, 0, true));
+  g.setAttribute('normal', normalOf(arr(name + 'N')));
   if (info.arrays[name + 'U']) g.setAttribute('uv', new THREE.BufferAttribute(arr(name + 'U'), 2, true));
   g.setAttribute('skinIndex', new THREE.BufferAttribute(arr(name + 'B'), 4));
   g.setAttribute('skinWeight', new THREE.BufferAttribute(arr(name + 'W'), 4, true));
@@ -82,8 +89,13 @@ function build(P) {
   }
   group.add(bones[0]);
   const skeleton = new THREE.Skeleton(bones, inverse), mats = { head: skinMaterial('head'), body: skinMaterial('body'), briefs: cottonKnit({ unit: info.unit }), eye: null };
-  const meshes = ['head', 'body', 'briefs'].map((name) => {
+  mats.inner = new THREE.MeshPhysicalMaterial({ name: 'mucosa', vertexColors: true, roughness: 0.8, metalness: 0, specularIntensity: 0.1, envMapIntensity: 0.15, side: THREE.DoubleSide });
+  mats.teeth = new THREE.MeshPhysicalMaterial({ name: 'teeth', vertexColors: true, roughness: 0.3, metalness: 0, specularIntensity: 0.5, envMapIntensity: 0.25 });
+  for (const m of [mats.inner, mats.teeth]) dimInside(m);
+  const meshes = ['head', 'body', 'briefs', 'inner'].map((name) => {
     const g = geometryOf(name, k);
+    if (name === 'head' || name === 'inner') data.morphs.dress(g, name, k);
+    if (name === 'inner') g.setAttribute('color', colorOf(data.arr('innerC')));
     if (name === 'briefs') {   // miejsce na materiale (poza spoczynkowa) i odległości od pasa i od nogawki, w metrach
       const R = new THREE.InterleavedBuffer(aligned(data.arr('briefsR')), 8);
       g.setAttribute('aRest', new THREE.InterleavedBufferAttribute(R, 3, 0, true)); g.setAttribute('aEdge', new THREE.InterleavedBufferAttribute(R, 2, 4, true));
@@ -97,9 +109,19 @@ function build(P) {
   const eyes = info.eyes.map(([x, y, z, rad]) => {
     const e = new THREE.Mesh(ball, mats.eye); e.scale.setScalar(rad * k); e.position.set(x * k, y * k, z * k); e.rotation.y = -Math.atan2(x, 2); e.receiveShadow = true; by.head.add(e); return e;
   });
+  // zęby, dziąsła i język: górne na kości głowy, dolne na szczęce, która obraca się jak cel „jawOpen”
+  const toHead = new THREE.Matrix4().copy(inverse[info.bones.findIndex((b) => b[0] === 'head')]), pivot = new THREE.Vector3(...data.face.jaw.pivot).multiplyScalar(k), jaw = new THREE.Group(), mouth = new THREE.Group();
+  toHead.decompose(mouth.position, mouth.quaternion, mouth.scale); by.head.add(mouth); jaw.position.copy(pivot); mouth.add(jaw);
+  for (const n of ['upper', 'lower']) {
+    const t = data.face.mouth[n], P0 = data.faceArr(t.move, Int16Array), at = n === 'lower' ? pivot : new THREE.Vector3(), g = new THREE.BufferGeometry(), p = new Float32Array(P0.length);
+    for (let i = 0; i < p.length; i += 3) { p[i] = P0[i] * info.unit * k - at.x; p[i + 1] = P0[i + 1] * info.unit * k - at.y; p[i + 2] = P0[i + 2] * info.unit * k - at.z; }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', normalOf(data.faceArr(t.normal, Int8Array))); g.setAttribute('color', colorOf(data.faceArr(t.color, Uint8Array))); g.setIndex(new THREE.BufferAttribute(data.faceArr(t.index, Uint16Array), 1));
+    const m = new THREE.Mesh(g, mats.teeth); m.name = 'teeth-' + n; m.receiveShadow = true; (n === 'lower' ? jaw : mouth).add(m);
+  }
   // pasma: kości jako tekstura, liczona po każdej pozie
   const boneTex = boneTexture(skeleton, group), sway = { value: new THREE.Vector3() }, { sets } = data.hair, hair = {};
-  for (const n in sets) hair[n] = makeStrands({ set: sets[n], arr: data.strands, unit: data.hair.unit, scale: k, bones: boneTex.texture });
+  const eyeAt = info.eyes.map(([x, y, z]) => new THREE.Vector3(x * k, y * k, z * k).applyMatrix4(toHead.clone().invert()));   // środki oczu w pozie spoczynkowej
+  for (const n in sets) hair[n] = makeStrands({ set: sets[n], arr: data.strands, unit: data.hair.unit, scale: k, bones: boneTex.texture, morph: data.face.near[n] && { near: data.faceArr(data.face.near[n], Uint16Array), deltas: data.morphs.deltas('head', meshes[0].geometry.attributes.position.count), pivots: n === 'lashes' ? eyeAt : null } });
   const dark = [0.021, 0.0115, 0.0070], strands = {
     head: hair.head.mesh({ color: dark, solid: true, width: 1.15, sway }), headSoft: hair.head.mesh({ color: dark, soft: true, width: 1.15, count: 0.7, far: 15, sway }),
     brows: hair.brows.mesh({ color: [0.020, 0.0115, 0.0075], soft: true, width: 0.95, far: 20 }), lashes: hair.lashes.mesh({ color: [0.008, 0.006, 0.005], soft: true, width: 0.75, far: 4 }),
@@ -110,19 +132,20 @@ function build(P) {
   cast.name = 'hair-shadow'; cast.castShadow = true; cast.frustumCulled = false; cast.bind(skeleton, new THREE.Matrix4()); group.add(cast);
   const swing = hairSwing(by.head, group, k);
   const focus = new THREE.Object3D(); focus.position.set(0, info.eyes[0][1] * k - 0.03 * k, info.eyes[0][2] * k); by.head.add(focus);
+  const face = makeFace({ morphs: data.morphs, meshes: [meshes[0], meshes[3]], eyes, eyeMaterial: mats.eye, jaw, jawAngle: data.face.jaw.angle, teeth: mats.teeth, strands: [hair.brows, hair.lashes, hair.beard], focus });
   const two = (n) => [by[n + 'L'], by[n + 'R']];
   const rig = { pelvis: by.pelvis, spine: by.spine, chest: by.chest, neck: by.neck, head: by.head, upperArm: two('upperArm'), forearm: two('forearm'), hand: two('hand'), thigh: two('thigh'), shin: two('shin'), foot: two('foot') };
   const dims = { s: P.height / 1.75, H: P.height, armA: D.armA };
   for (const n of ['thigh', 'shin', 'ankle', 'heel', 'ball', 'pelvisY', 'hipY']) dims[n] = D[n] * k;
   const half = info.half.map(([h, c]) => [by[h], by[c]]), toes = two('toes');
-  return { group, rig, dims, skeleton, meshes, eyes, strands, focus, bones: by,
+  return { group, rig, dims, skeleton, meshes, face, eyes, strands, focus, bones: by,
     // po pozie chodu: kości połówkowe i palce stóp, które zostają na ziemi, gdy pięta się unosi
     settle(t, dt) {
       for (const [h, c] of half) h.quaternion.identity().slerp(c.quaternion, 0.5);
       toes.forEach((t, i) => { const pitch = -(rig.foot[i].rotation.x + rig.shin[i].rotation.x + rig.thigh[i].rotation.x + rig.pelvis.rotation.x); t.rotation.x = Math.max(-0.9, Math.min(0, pitch)); });
       boneTex.update(); swing(dt, sway.value);
     },
-    mats: { ...mats, dispose() { for (const m of [mats.head, mats.body, mats.briefs, mats.eye, mats.cast]) m.dispose(); for (const n in hair) hair[n].dispose(); boneTex.dispose(); } } };
+    mats: { ...mats, dispose() { for (const m of [mats.head, mats.body, mats.briefs, mats.eye, mats.cast, mats.inner, mats.teeth]) m.dispose(); for (const n in hair) hair[n].dispose(); boneTex.dispose(); } } };
 }
 function hairShell(head, k) {
   const lift = data.strands(data.hair.lift, Uint8Array), g = new THREE.BufferGeometry(), P = head.attributes.position, N = head.attributes.normal, pos = new Float32Array(P.array), ix = head.index.array, out = [];
@@ -149,6 +172,13 @@ function hairSwing(head, group, k) {
     }
     out.copy(o).applyQuaternion(group.getWorldQuaternion(q).invert());
   };
+}
+
+// w głębi ust (ciemna barwa wierzchołka) nie ma też połysku: lampa bez cienia zza głowy nie zaświeci na języku
+function dimInside(m) {
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+	float lit = clamp( diffuseColor.r * 1.6 - 0.25, 0.0, 1.0 ); material.specularColor *= lit; material.specularColorBlended *= lit; material.specularF90 *= lit;`); };
+  m.customProgramCacheKey = () => 'gameLabMouth';
 }
 
 // zapis ma 5 liczb na punkt (miejsce, dwie odległości); karta chce, żeby każda grupa zaczynała się co 4 bajty: [x y z –][pas nogawka – –]

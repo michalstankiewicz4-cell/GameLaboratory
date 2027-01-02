@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.273.0 — 2027-01-02 (Człowiek III: mimika)
+
+- **Laboratorium człowieka 1.8.0: twarz Człowieka III się rusza** — 14 min z suwakami i gotowe miny jak u pozostałych, mruganie, spojrzenia, mówienie i nastrój z warstw
+  ruchu. Powieka idzie po łuku gałki i opada za wzrokiem w dół; brwi, rzęsy i zarost ruszają się ze skórą. W ustach są zęby, dziąsła i język.
+- Ruch ust do mowy (`js/scripts/lipsync.js`) działa na tej twarzy bez zmian.
+- Mruganie, spojrzenia, nastroje i mówienie każdej twarzy LifeKit są w jednym miejscu (`js/models/human/face-life.js`).
+- Poprawione: część pasm zarostu Człowieka III siedziała niewidocznie w ustach; teraz wszystkie są na skórze, więc zarost jest gęstszy.
+
 ## Program 0.272.0 — 2027-01-02 (Człowiek III: włosy i zarost)
 
 - **Laboratorium człowieka 1.7.0: Człowiek III ma włosy** — 83 tysiące osobnych pasm: krótka fryzura, brwi, rzęsy, kilkudniowy zarost i owłosienie ciała. Idą

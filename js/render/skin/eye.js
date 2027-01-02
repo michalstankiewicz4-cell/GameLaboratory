@@ -13,7 +13,7 @@ const clampP = (mm) => Math.max(PUPIL[0], Math.min(PUPIL[1], mm));
 export const pupilFor = (lux) => { const L = Math.max(1e-6, lux * 0.8 / Math.PI); return clampP(4.9 - 3 * Math.tanh(0.4 * Math.log10(L * 0.314))); };   // cd/m² → mililamberty
 
 const HEAD = /* glsl */`
-varying vec3 vEyeP, vEyeV; uniform vec3 eyeIris; uniform float eyePupil, eyeSeed, eyeSize, eyeShade;
+varying vec3 vEyeP, vEyeV; uniform vec3 eyeIris; uniform float eyePupil, eyeSeed, eyeSize, eyeShade; uniform vec2 eyeLid;
 float eyeH(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 // szum zawinięty w kącie (okres n), ciągły dookoła tęczówki
 float eyeN(float a, float r, float n){ a *= n; vec2 i = vec2(floor(a), floor(r)), f = vec2(fract(a), fract(r)); f = f * f * (3.0 - 2.0 * f);
@@ -43,7 +43,8 @@ const COLOR = /* glsl */`
   sc = mix(sc, vec3(0.55, 0.12, 0.10), vein * (1.0 - smoothstep(0.2, 0.75, e.z)) * 0.5);
   diffuseColor.rgb = mix(sc, ir, front * (1.0 - smoothstep(0.98, 1.04, r)));
   // cień powiek i kącików: najmocniejszy pod górną powieką (w promieniach tęczówki od środka oka)
-  vec2 w = e.xy / eyeSize; float lid = (1.0 - smoothstep(-0.5, 0.95, w.y)) * 0.9 + 0.1; lid *= mix(0.55, 1.0, smoothstep(-1.15, -0.6, w.y)) * mix(0.45, 1.0, 1.0 - smoothstep(1.2, 2.5, abs(w.x)));
+  // (powieki nie obracają się z okiem: eyeLid — wzrok w górę w radianach i przymknięcie)
+  vec2 w = vec2(e.x, e.y + eyeLid.x) / eyeSize; w.y += eyeLid.y * 0.8; float lid = (1.0 - smoothstep(-0.5, 0.95, w.y)) * 0.9 + 0.1; lid *= mix(0.55, 1.0, smoothstep(-1.15, -0.6, w.y)) * mix(0.45, 1.0, 1.0 - smoothstep(1.2, 2.5, abs(w.x)));
   diffuseColor.rgb *= mix(1.0, lid * 0.8, eyeShade);
 }
 `;
@@ -51,7 +52,7 @@ const COLOR = /* glsl */`
 // uniformy należą do materiału: zwykłe skopiowanie userData nie robi z materiału oka
 const eyes = new WeakMap();
 export function makeEye({ iris = '#5b3a1d', pupil = 4, seed = 1, size = 0.5, shade = 0 } = {}) {
-  const u = { eyeIris: { value: new THREE.Color(typeof iris === 'string' && /^#[0-9a-f]{6}$/i.test(iris) ? iris : '#5b3a1d') }, eyePupil: { value: clampP(Number.isFinite(pupil) ? pupil : 4) }, eyeSeed: { value: Number.isFinite(seed) ? seed % 97 : 1 }, eyeSize: { value: Number.isFinite(size) ? Math.max(0.2, Math.min(0.6, size)) : 0.5 }, eyeShade: { value: Number.isFinite(shade) ? Math.max(0, Math.min(1, shade)) : 0 } };
+  const u = { eyeIris: { value: new THREE.Color(typeof iris === 'string' && /^#[0-9a-f]{6}$/i.test(iris) ? iris : '#5b3a1d') }, eyePupil: { value: clampP(Number.isFinite(pupil) ? pupil : 4) }, eyeSeed: { value: Number.isFinite(seed) ? seed % 97 : 1 }, eyeSize: { value: Number.isFinite(size) ? Math.max(0.2, Math.min(0.6, size)) : 0.5 }, eyeShade: { value: Number.isFinite(shade) ? Math.max(0, Math.min(1, shade)) : 0 }, eyeLid: { value: new THREE.Vector2() } };
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.38, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, specularIntensity: 0.15, envMapIntensity: 0.45 });   // odbija rogówka; połowę otoczenia zasłaniają powieki i brwi
   m.name = 'eye'; m.userData.eye = u; eyes.set(m, u);
   // kopia z własnym shaderem i własną źrenicą (Material.clone nie przenosi onBeforeCompile)

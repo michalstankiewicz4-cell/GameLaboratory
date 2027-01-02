@@ -66,7 +66,7 @@ Realistyczny człowiek w laboratorium człowieka, `js/models/human/real.js`, opi
 
 - [x] 1. Ciało, skóra, oczy i slipy ze szkieletem; stanie, chód, bieg i warstwy (0.267.0).
 - [x] 2. Włosy, brwi, rzęsy, zarost i owłosienie z osobnych pasm, idące za ciałem (0.272.0).
-- [ ] 3. Mimika, mruganie, wodzenie wzrokiem i mówienie (te same nazwy min co w `face.js`).
+- [x] 3. Mimika, mruganie, wodzenie wzrokiem i mówienie (te same nazwy min co w `face.js`) (0.273.0).
 - [ ] 4. Lżejsza wersja do gry, wpis do edytora sceny i doktor modeli (doktor nie bada brył na kościach — najpierw „upieczenie” pozy jak w `tools/doctor/sources/workshop.js`).
 
 ## Do obgadania — tematy od właściciela (2026-11-21…26)

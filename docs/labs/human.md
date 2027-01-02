@@ -10,6 +10,7 @@ The humans are built on LifeKit (`js/models/life/lifekit.js`, described in `docs
 | `labs/human.html` + `js/labs/human/human.js` | The lab: the humans, MOVEMENT (gait, speed, in place / around), LAYERS, BODY, FACE (expressions, LIVELY, TALK); the Camera window: CLOSE-UP and VIEW (skeleton, wireframe, scale bar); the model's numbers in the standard Performance window. |
 | `js/models/human/walk.js` | Moving on land: a biped's gaits (stand, walk, run, T-pose). Swimming, flying and space come as `move/<medium>.js`. |
 | `js/models/human/face.js` | A humanoid head with a face that moves (`LifeKit.face`): openings for the eyes and the mouth, teeth, a tongue, 14 expressions as morph targets. Used by the human; meant for androids and other humanoids too. |
+| `js/models/human/face-life.js` | What any face does by itself: blinks, glances, moods, talk — shared by `face.js` and `real-face.js`. |
 | `js/models/human/human.js` | The humans: "Human I" (a bust's head and neck) and "Human II" (a made low-poly head); our own round sculpt isn't listed. One file per creature. |
 | `js/models/human/real.js` | "Human III": the realistic man (below). Its data is files (`assets/human/`), fetched when he is chosen. |
 | `js/models/human/data/bust-head.js` | Human I's head and neck: "Lowpoly face model" by void (sketchfab.com/void22), CC BY 4.0, changed — 187 points, 360 triangles. |
@@ -232,7 +233,15 @@ parametr to wzrost.
   - Bujanie (`hairSwing`): masa na sprężynie ok. 6 Hz pchana przyspieszeniem czubka głowy, najwyżej 8 mm; rośnie z kwadratem odległości od nasady, więc
     krótkie boki stoją. Sztywność przyjęta dla krótkiej fryzury, nie z pomiaru.
   - Cień rzuca niewidoczna powłoka głowy odsunięta o grubość fryzury (`lift` w `hair.json`), nie same pasma.
-- **Na razie** twarz się nie rusza. Kolejne etapy: `TODO.md`, „Człowiek III”.
+- **Mimika** (1.8.0; `face.json`, `face.bin`, 0,4 MB; `js/models/human/real-face.js`): kształty min MakeHuman (CC0) pod nazwami z `face.js`, rozdzielone na strony,
+  zagęszczone tak samo jak siatka i zapisane tylko tam, gdzie skóra się rusza. To morfy bryły głowy i jej wnętrza (usta, oczodoły — osobna część `inner`).
+  - Mrugnięcie ma drugi kształt w połowie drogi (`eyeBlinkMid…`, siła 4k(1 − k)), bo powieka idzie po gałce, a nie na wprost. Wzrok w dół opuszcza powieki, w górę je unosi.
+  - Zęby (28, szerokości z anatomii), dziąsła i język są zrobione od zera. Górne siedzą na kości głowy, dolne z językiem na szczęce, która obraca się o kąt dopasowany
+    do celu „jawOpen”. Przy zamkniętych ustach są ciemne, bo nie każda lampa rzuca cień.
+  - Brwi, rzęsy i zarost: każde pasmo zna najbliższy wierzchołek skóry i w shaderze dostaje jego przesunięcie i obrót; rzęsy obracają się wokół środka oka.
+- **Życie twarzy** (mruganie, spojrzenia, nastrój, mówienie) jest wspólne dla wszystkich ludzi: `js/models/human/face-life.js`. Twarz Człowieka III jest też częścią `face`
+  modelu, więc działa na niej skrypt ruchu ust.
+- **Na razie** nie ma wersji do gry i sceny. Kolejny etap: `TODO.md`, „Człowiek III”.
 
 ## Oczy (1.5.0)
 
